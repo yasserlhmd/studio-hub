@@ -106,3 +106,11 @@ def test_say_and_convert_with_fake_routes(tmp_path):
         vl.convert(voice, voice, tmp_path / "x.wav", routes=(down,))
     r = vl.convert(voice, voice, tmp_path / "vc.wav", "noor", routes=(down, fake_vc))
     assert r["route"] == "seed-vc"
+
+
+def test_pick_audio_skips_stream_playlist(tmp_path):
+    pl = tmp_path / "playlist.m3u8"; pl.write_text("#EXTM3U")
+    wav = tmp_path / "audio.wav"; wav.write_bytes(b"RIFF" + b"0" * 2000)
+    assert vl._pick_audio((str(pl), str(wav))) == str(wav)
+    with pytest.raises(vl.Unavailable):
+        vl._pick_audio((str(pl),))

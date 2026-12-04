@@ -236,8 +236,10 @@ def convert_seed_vc(src, target, out, _client=None):
                          api_name="/predict")
     except Exception as e:  # quota, queue or a changed Space
         raise Unavailable(f"Seed-VC Space: {str(e)[:160]}")
-    path = _pick_audio(res)
-    ff("-i", path, "-ar", "48000", "-ac", "1", out)
+    try:
+        ff("-i", _pick_audio(res), "-ar", "48000", "-ac", "1", out)
+    except RuntimeError as e:
+        raise Unavailable(f"Seed-VC returned unreadable audio: {e}")
     return "seed-vc"
 
 
@@ -274,13 +276,17 @@ def convert(src, target, out, consent_profile=None, routes=None):
 
 # ---------------------------------------------------------------- say (your cloned voice, new script)
 def _pick_audio(res):
-    if isinstance(res, (list, tuple)):
-        res = res[0]
-    if isinstance(res, dict):
-        res = res.get("path") or res.get("value") or res.get("name")
-    if not res or not Path(str(res)).exists():
+    """The finished audio file from a Space result. Some Spaces also return a streaming playlist first."""
+    items = res if isinstance(res, (list, tuple)) else [res]
+    paths = []
+    for x in items:
+        if isinstance(x, dict):
+            x = x.get("path") or x.get("value") or x.get("name")
+        if isinstance(x, str) and Path(x).is_file() and not x.endswith((".m3u8", ".m3u")):
+            paths.append(Path(x))
+    if not paths:
         raise Unavailable("the Space returned no audio")
-    return str(res)
+    return str(max(paths, key=lambda p: p.stat().st_size))
 
 
 def split_lines(text, limit=280):
@@ -313,7 +319,10 @@ def say_space(text, voice, lang, out, _client=None, exaggeration=0.5, cfg=0.5, s
         res = cl.predict(text, lang, gc.handle_file(str(voice)), exaggeration, 0.8, seed, cfg, api_name="/generate_tts_audio")
     except Exception as e:
         raise Unavailable(f"Chatterbox Space: {str(e)[:160]}")
-    ff("-i", _pick_audio(res), "-ar", "48000", "-ac", "1", out)
+    try:
+        ff("-i", _pick_audio(res), "-ar", "48000", "-ac", "1", out)
+    except RuntimeError as e:
+        raise Unavailable(f"Chatterbox returned unreadable audio: {e}")
     return "chatterbox-space"
 
 
