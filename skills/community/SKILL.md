@@ -1,6 +1,6 @@
 ---
 name: community
-description: Drafts replies to comments, DMs and mentions for Content Studio in the brand's voice and dialect, sorts them by what they need, flags anything sensitive, and keeps a reusable answer bank per brand. Used after a post is live and when the user pastes or screenshots comments or messages, or says "reply to these", "draft replies", "answer the DMs", "رد على التعليقات", "شنو أرد".
+description: Content Studio replies to comments, DMs and mentions in the brand voice, flags sensitive ones, keeps an answer bank. "reply to these", "draft replies", "رد على التعليقات".
 ---
 
 # Community: comments and DMs to ready replies

@@ -1,6 +1,6 @@
 ---
 name: clipper
-description: Turns a long video (podcast, talk, interview, webinar, live) into ranked vertical short clips for Content Studio, each with a hook, clean cut points, 9:16 reframing that follows the speaker's face, brand captions, loudness levelling and a cover frame. Used when the user sends a long recording and says "make clips", "cut shorts from this", "highlights", "قصّ مقاطع", "طلع ريلز من البودكاست".
+description: Content Studio long video to ranked vertical shorts with hooks, face-following 9:16 and captions. "make clips", "cut shorts from this", "highlights", "طلع ريلز من البودكاست".
 ---
 
 # Clipper: one long video, many shorts

@@ -1,6 +1,6 @@
 ---
 name: source-analysis
-description: Analyzes a post, video, article, image or file the user wants to remix (what it is, its hook and structure, why it works, its claims, and what may legally be reused), then writes an adaptation plan and turns the remix brief into a defined brief for scripting. Used when a Content Studio brief's route is "remix", and when the user shares a link or file and says "make something like this", "remake this", "arabize this", "respond to this", "سوّ مثل هذا", "عرّب هذا البوست".
+description: Content Studio remix: analyses a shared post, video or file, its hook, claims and reuse rights, then plans an adaptation. "make something like this", "remake this", "arabize this", "عرّب هذا البوست".
 ---
 
 # Source analysis: something to remix to an adaptation plan

@@ -1,6 +1,6 @@
 ---
 name: shotlist
-description: Turns an approved Content Studio script into a phone-friendly shot list, teleprompter text and setup checklist for content the user films themselves, then checks the clips and photos they send before production. Used when an approved script has source "real" or "mixed", and when the user says "what should I film", "shot list", "I filmed it", "here are the clips", "شنو أصور", "صورت", "هذي المقاطع".
+description: Content Studio shot list, teleprompter and setup checklist for filming, then checks the clips sent. Real footage briefs, "what should I film", "here are the clips", "شنو أصور", "صورت".
 ---
 
 # Shot list and capture: approved script to usable footage

@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: Sets up a profile for Content Studio (personal, business, a client project or an organization) through a short friendly interview and saves it to the Studio Hub. Used the first time someone uses Content Studio, and when the user says "set up my brand", "add a new profile", "add a new account", "add my business", "I'm doing content for a client", "new project for someone", "change my brand colors", "update my brand", "عرّف حسابي", "أضف حساب جديد", "عدّل هوية البراند".
+description: Content Studio profile setup (personal, business, client, organization) by short interview. First use, "set up my brand", "add a new profile", "update my brand", "عرّف حسابي", "أضف حساب جديد".
 ---
 
 # Onboarding: set up a brand profile

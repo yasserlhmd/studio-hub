@@ -1,6 +1,6 @@
 ---
 name: intake
-description: Turns a content intention into a confirmed brief for Content Studio. Used whenever the user wants to make content, in any words or language, for example "make a reel about...", "I need a post for...", "carousel on...", "something for Ramadan", "remake this post", "prepare a deck for the committee", "بغيت بوست عن...", "سوّ لي ريل", "أبي محتوى عن...". Also used for "new brief" or "/intake". When the user says "continue" and ideas were chosen on the studio page, hand over to the `ideation` skill.
+description: Content Studio entry point: turns any content intention into a confirmed brief. "make a reel about", "I need a post for", "carousel on", "remake this post", "new brief", "سوّ لي ريل", "أبي محتوى عن".
 ---
 
 # Intake: intention to confirmed brief

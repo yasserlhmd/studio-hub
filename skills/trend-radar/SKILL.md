@@ -1,6 +1,6 @@
 ---
 name: trend-radar
-description: Scans what is trending, overall or in a brand's niche and region (topics, news, formats, sounds, hashtags, seasonal moments), judges each trend's stage, fit and risk for the brand, and turns the best ones into on-brand suggestions and backlog ideas for Content Studio. Used weekly, before ideation, and when the user says "what's trending", "trends in my niche", "trend radar", "ride a trend", "شنو الترند", "ترندات مجالي".
+description: Content Studio trends in a niche and region judged for stage, fit and risk, turned into on-brand ideas. Weekly, "what's trending", "trends in my niche", "شنو الترند".
 ---
 
 # Trend radar: what is moving, and what fits this brand

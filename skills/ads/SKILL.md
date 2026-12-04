@@ -1,6 +1,6 @@
 ---
 name: ads
-description: Plans paid promotion for a Content Studio post that already works organically: ad copy and creative variants within each platform's limits, audience, budget cap and stop-loss rules, a test plan, policy checks and step-by-step Ads Manager setup. Never spends money; the user launches and controls any spend. Used when the user says "boost this", "run an ad", "promote this post", "ad plan", "سوّ إعلان ممول", "أبي أروّج البوست".
+description: Content Studio ad plan for a post that already works: variants, audience, budget cap, stop-loss, policy checks, setup steps. Never spends. "boost this", "run an ad", "سوّ إعلان ممول".
 ---
 
 # Ads drafts: free tooling, paid media stays with the user

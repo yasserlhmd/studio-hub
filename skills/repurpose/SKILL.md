@@ -1,6 +1,6 @@
 ---
 name: repurpose
-description: Turns one finished Content Studio piece into more formats and channels (carousel to Reel or TikTok video, square and landscape versions, LinkedIn PDF, story frames, video to cover and stills, carousel to thread) by re-rendering from the design spec, not by cropping. Used after production when a brief has derivatives, and when the user says "make it a reel too", "turn this into a video", "repurpose", "for LinkedIn", "حوله ريل", "سوّ منه نسخ".
+description: Content Studio one piece into more formats and channels by re-rendering, not cropping. "make it a reel too", "repurpose", "for LinkedIn", "حوله ريل", "سوّ منه نسخ".
 ---
 
 # Repurpose: one hero piece to many formats

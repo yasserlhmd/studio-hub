@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Runs the Content Studio quality gate on produced files before anything is posted: platform specs, caption limits, Arabic text, contrast and alt text, claims wording and sources, brand guardrails and licensing, plus a visual review. Fixes what it can and reports the rest. Used right after production, and when the user says "check it", "quality check", "is it ready to post", "افحص", "راجع الجودة".
+description: Content Studio quality gate before posting: specs, caption limits, Arabic text, contrast, alt text, claims, licences, AI and ad labels. After production, "check it", "is it ready", "افحص".
 ---
 
 # QA gate: produced files to a pass, fix, or block
