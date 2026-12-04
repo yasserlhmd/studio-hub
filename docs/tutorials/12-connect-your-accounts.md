@@ -57,3 +57,14 @@ These download free models from huggingface.co, which Claude's workspace blocks 
 - Claude never asks for passwords or keys in the chat.
 - Each profile posts only from its own account. A client's account is never mixed with yours.
 - If a connection expires, Claude shows the reconnect card once and keeps your post pack ready meanwhile.
+
+## Get every new version automatically
+
+When you say "check my setup", Claude also checks how Content Studio was installed. If you uploaded a `.plugin` file, you won't get updates by yourself, so Claude offers this once:
+
+1. In claude.ai (a phone browser works), open **Customize**, then **Plugins**.
+2. Uninstall the uploaded Content Studio. Your Studio Hub and data are kept.
+3. **+**, then **Add marketplace**, then `yasserlhmd/studio-hub`, then **Install**.
+4. Turn on **Sync automatically** for that marketplace.
+
+If you already installed from the marketplace, Claude only reminds you to check that the sync switch is on.

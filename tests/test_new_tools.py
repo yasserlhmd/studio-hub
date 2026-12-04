@@ -176,3 +176,19 @@ def test_auto_source_order_and_status():
     assert mf.AUTO["video"][0] == "pixabay" and "iconify" in mf.AUTO["icon"]
     st = mf.sources_status(env={})
     assert st["nasa"].startswith("ready") and "PIXABAY_KEY" in st["pixabay"]
+
+
+def test_install_source_detects_marketplace_file_and_claude_code(tmp_path):
+    import importlib.util, json
+    spec = importlib.util.spec_from_file_location("check", ROOT / "install" / "check.py")
+    check = importlib.util.module_from_spec(spec); spec.loader.exec_module(check)
+    synced = tmp_path / "synced"; plug = synced / "abc"; plug.mkdir(parents=True)
+    (synced / "abc.meta.json").write_text(json.dumps({"marketplace_name": "content-studio", "marketplace_kind": "account_marketplace"}))
+    assert check.install_source(plug)["source"] == "marketplace"
+    (synced / "abc.meta.json").write_text(json.dumps({"marketplace_name": "uploads", "marketplace_kind": "account_upload"}))
+    r = check.install_source(plug)
+    assert r["source"] == "file" and r["auto_updates"] is False
+    (synced / "abc.meta.json").write_text(json.dumps({"marketplace_name": "acme", "marketplace_kind": "org_marketplace"}))
+    assert check.install_source(plug)["source"] == "org"
+    cc = tmp_path / "home" / ".claude" / "plugins" / "cache" / "content-studio" / "content-studio" / "0.21.0"; cc.mkdir(parents=True)
+    assert check.install_source(cc, tmp_path / "home")["source"] == "marketplace"

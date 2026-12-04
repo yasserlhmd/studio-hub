@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.1
+
+- Setup now checks how Content Studio itself was installed. From the marketplace: nothing to do except confirm "Sync automatically". From an uploaded file: Claude offers, once and after your first piece, to switch to the marketplace so every new version reaches you (new guide, also in Tutorial 12).
+- `install/check.py --json` reports the install source.
+
 ## 0.21.0
 
 - **A brand of its own.** Content Studio now has a logo (the Spark Card), English and Arabic wordmarks, a colour palette and a brand guide ([docs/brand.md](docs/brand.md)). New plugin icon.

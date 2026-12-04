@@ -4,6 +4,7 @@ Checked December 2026. "Fallback" always works with nothing installed.
 
 | Job | Needed? | Options, in order of preference | Fallback |
 |---|---|---|---|
+| Automatic updates of Content Studio | Recommended | Installed from the marketplace `yasserlhmd/studio-hub` with "Sync automatically" on > organization sync | Upload each new `.plugin` file by hand; the Studio Hub still upgrades itself |
 | Studio Hub page | Yes | Claude's artifact tools (built in on claude.ai) | Briefs kept in the conversation and as files; tell the user the page needs a Claude plan with artifacts |
 | Scripts, research, designs, PDFs, decks | Yes | Claude's code workspace, with Playwright and Chromium (installed automatically) | Text-only drafts |
 | Reminders at posting time | Recommended | Phone tools in the Claude app (calendar event) > scheduled tasks | The post pack shows the time |

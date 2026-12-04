@@ -79,6 +79,58 @@ def reachable(host, timeout=6):
         return False
 
 
+MARKETPLACE = "content-studio"
+REPO = "yasserlhmd/studio-hub"
+
+
+def install_source(root=None, home=None):
+    """How this copy of Content Studio was installed, and whether new versions arrive by themselves.
+
+    source: marketplace (added from yasserlhmd/studio-hub, can sync automatically), org (synced by an
+    organization owner), file (uploaded .plugin or another catalog: no automatic updates), clone (a
+    developer's checkout), or unknown. Claude can't see the "Sync automatically" switch itself.
+    """
+    import json
+    import os
+    root = Path(root or os.environ.get("CLAUDE_PLUGIN_ROOT") or Path(__file__).resolve().parents[1])
+    home = Path(home or Path.home())
+    res = {"source": "unknown", "marketplace": None, "auto_updates": None, "root": str(root)}
+    meta = root.parent / f"{root.name}.meta.json"
+    if meta.exists():  # claude.ai and the desktop app keep one per installed plugin
+        try:
+            m = json.loads(meta.read_text())
+        except (OSError, ValueError):
+            m = {}
+        name, kind = m.get("marketplace_name"), str(m.get("marketplace_kind") or "")
+        res["marketplace"] = name
+        if name == MARKETPLACE:
+            res.update(source="marketplace", auto_updates="if_sync_on")
+        elif "org" in kind:
+            res.update(source="org", auto_updates="org_sync")
+        else:
+            res.update(source="file", auto_updates=False)
+        return res
+    parts = root.parts
+    if "cache" in parts and ".claude" in parts:  # Claude Code: ~/.claude/plugins/cache/<marketplace>/<plugin>/<version>
+        i = parts.index("cache")
+        name = parts[i + 1] if len(parts) > i + 1 else None
+        res["marketplace"] = name
+        known = home / ".claude" / "plugins" / "known_marketplaces.json"
+        repo = None
+        try:
+            repo = json.loads(known.read_text()).get(name, {}).get("source", {}).get("repo")
+        except (OSError, ValueError, AttributeError):
+            pass
+        if name == MARKETPLACE or repo == REPO:
+            res.update(source="marketplace", auto_updates="if_sync_on")
+        else:
+            res.update(source="file", auto_updates=False)
+        return res
+    if (root / ".git").exists():
+        res.update(source="clone", auto_updates=False)
+    return res
+
+
 def as_json(net=True):
     import json
     out = {"python": platform.python_version(), "system": platform.system(),
@@ -86,6 +138,7 @@ def as_json(net=True):
            "tools": {t: bool(shutil.which(t)) for t in ("ffmpeg", "ffprobe")},
            "packages": {pip: {"installed": has(mod), "required": req, "for": why} for mod, pip, why, req in PKGS},
            "hosts": {h: {"reachable": reachable(h) if net else None, "for": why} for h, why in HOSTS.items()}}
+    out["install"] = install_source()
     out["ready"] = out["python_ok"] and all(out["tools"].values()) and all(v["installed"] for v in out["packages"].values() if v["required"])
     return json.dumps(out, indent=1)
 

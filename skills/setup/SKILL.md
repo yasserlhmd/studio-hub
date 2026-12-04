@@ -19,7 +19,12 @@ Never ask what you can see. Check, in one pass, without telling the user each ch
 3. **Plugins and skills already installed:** look at the skills list. Note any other content or social media plugin. Never install a second copy of Content Studio, and never install a plugin whose job another installed one already does.
 4. **The code workspace:** run `python3 install/check.py --json` from the plugin folder. It reports Python packages, FFmpeg, and whether the model download hosts are reachable. Install missing Python packages and the Chromium browser in the workspace yourself, quietly, the first time a step needs them (`--install`); this needs no permission and costs nothing.
 5. **The user's computer** (only if the desktop bridge is connected): the same check there, with `device_bash`.
-6. **Profiles:** which channels each profile wants (from the Studio Hub). Only these channels' setup matters.
+6. **How Content Studio itself was installed:** read `install` in the same `check.py --json` result.
+   - `marketplace`: added from `yasserlhmd/studio-hub`, so new versions can arrive by themselves. Claude can't see the "Sync automatically" switch, so add one `optional` item: "Check that Sync automatically is on" (guide 12, last step).
+   - `org`: an organization owner keeps it updated. Nothing to do.
+   - `file` (an uploaded `.plugin` file or another catalog): no automatic updates. Add a `missing` item "Automatic updates" with guide 12. Mention it once, after the first useful result, never before the user's first piece.
+   - `clone` or `unknown`: say nothing.
+7. **Profiles:** which channels each profile wants (from the Studio Hub). Only these channels' setup matters.
 
 ## Step 2: Decide, without duplicates
 

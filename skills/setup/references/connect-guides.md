@@ -79,3 +79,21 @@ Why: captions from speech, the clipper and the free voice download their models 
 ## 11. Remove a duplicate
 
 If two copies of Content Studio (or an older content plugin with the same job) are installed: claude.ai > Settings > Plugins (or Customize) > remove the older one. Data in the Studio Hub is not affected.
+
+## 12. Get every new version automatically (marketplace)
+
+Use when `install.source` is `file`, or to confirm the sync switch. Works from a phone browser.
+1. Open **claude.ai** in a browser (on a phone: Safari or Chrome; turn on the desktop-site view if the menu is cut off). Open **Customize**, then **Plugins**.
+2. If Content Studio is listed as uploaded, remove it first: open it, then **Uninstall**. Your Studio Hub and all your data stay; they live in your artifacts, not in the plugin.
+3. Tap **+**, then **Add marketplace**, and enter `yasserlhmd/studio-hub`.
+4. Tap **Install** on Content Studio.
+5. On the Content Studio marketplace, open its menu and turn on **Sync automatically**.
+6. Start a new chat and say "check my setup". Claude confirms it now comes from the marketplace.
+
+Team and Enterprise: an Owner can do this once for everyone in Organization settings, then **Plugins & skills**, then **Sync from GitHub**.
+
+If it doesn't work:
+- "Cannot access repository": check the spelling; the repository must be public (it is).
+- Two copies listed: remove the uploaded one; keep the marketplace one.
+- Claude Code: `/plugin marketplace add yasserlhmd/studio-hub`, then `/plugin install content-studio@content-studio`.
+
