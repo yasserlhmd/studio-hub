@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""Content Studio captions: speech to word-timed captions, styled and burned into video.
+
+Subcommands
+  transcribe VIDEO|AUDIO --lang ar|en|auto [--model small] --out words.json
+  fix words.json --replace "wrong=right" [...]            (brand names, misheard words)
+  srt words.json --out subs.srt [--max-words 6]
+  ass words.json --video VIDEO --style clean|bold|karaoke --out subs.ass [brand options]
+  burn VIDEO subs.ass --out out.mp4
+  all VIDEO --lang ar --style karaoke --out out.mp4 [brand options]   (does everything)
+
+Free and offline after the first run: faster-whisper (MIT) downloads its model once.
+words.json: {"language","duration","segments":[{"start","end","text","words":[{"start","end","word","p"}]}]}
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "production" / "scripts"))
+
+PUNCT_END = re.compile(r"[.!?؟،,؛;:…]$")
+AR = re.compile(r"[؀-ۿ]")
+
+
+# ---------------- transcription ----------------
+def transcribe(path, lang="auto", model="small", _model_cls=None):
+    """Run faster-whisper with word timestamps. `_model_cls` lets tests inject a fake model."""
+    if _model_cls is None:
+        try:
+            from faster_whisper import WhisperModel as _model_cls
+        except ImportError:
+            sys.exit("faster-whisper is not installed. Run: pip install faster-whisper")
+    m = _model_cls(model, device="cpu", compute_type="int8")
+    segs, info = m.transcribe(
+        str(path),
+        language=None if lang in (None, "", "auto") else lang,
+        word_timestamps=True,
+        vad_filter=True,
+        beam_size=5,
+    )
+    out = {"language": getattr(info, "language", lang), "duration": getattr(info, "duration", None), "model": model, "segments": []}
+    for s in segs:
+        words = [
+            {"start": round(w.start, 3), "end": round(w.end, 3), "word": w.word.strip(), "p": round(getattr(w, "probability", 1.0), 3)}
+            for w in (s.words or [])
+            if w.word.strip()
+        ]
+        out["segments"].append({"start": round(s.start, 3), "end": round(s.end, 3), "text": s.text.strip(), "words": words})
+    return out
+
+
+def all_words(data):
+    return [w for s in data.get("segments", []) for w in s.get("words", [])]
+
+
+def low_confidence(data, threshold=0.5):
+    return [w for w in all_words(data) if w.get("p", 1) < threshold]
+
+
+def apply_fixes(data, pairs):
+    """pairs: list of 'wrong=right'. Matches whole words (case-insensitive for Latin)."""
+    rules = []
+    for p in pairs:
+        if "=" not in p:
+            continue
+        a, b = p.split("=", 1)
+        rules.append((a.strip(), b.strip()))
+    n = 0
+    for s in data.get("segments", []):
+        for w in s.get("words", []):
+            core = w["word"].strip(".,!?؟،")
+            for a, b in rules:
+                if core.lower() == a.lower():
+                    w["word"] = w["word"].replace(core, b)
+                    n += 1
+        s["text"] = " ".join(w["word"] for w in s.get("words", [])) or s.get("text", "")
+    return n
+
+
+# ---------------- grouping ----------------
+def merge_punct(words):
+    """Attach stand-alone punctuation tokens (Whisper sometimes emits them) to the previous word."""
+    out = []
+    for w in words:
+        if out and re.fullmatch(r"[\.!?؟،,؛;:…\"'»«)]+", w["word"]):
+            out[-1] = {**out[-1], "word": out[-1]["word"] + w["word"], "end": w["end"]}
+        else:
+            out.append(dict(w))
+    return out
+
+
+def chunk(words, max_words=4, max_chars=26, max_gap=0.6, max_dur=3.2):
+    """Group words into caption lines. A sentence end always closes a line; pauses, length and
+    duration also break. A lone last word joins the line before it when that stays readable."""
+    words = merge_punct(words)
+    lines, cur = [], []
+    for w in words:
+        if cur:
+            gap = w["start"] - cur[-1]["end"]
+            text_len = len(" ".join(x["word"] for x in cur + [w]))
+            if gap > max_gap or len(cur) >= max_words or text_len > max_chars or w["end"] - cur[0]["start"] > max_dur:
+                lines.append(cur)
+                cur = []
+        cur.append(w)
+        if PUNCT_END.search(w["word"]):
+            lines.append(cur)
+            cur = []
+    if cur:
+        lines.append(cur)
+    merged = []
+    for ln in lines:
+        prev = merged[-1] if merged else None
+        if (len(ln) == 1 and prev and not PUNCT_END.search(prev[-1]["word"]) and len(prev) < max_words + 1
+                and ln[0]["start"] - prev[-1]["end"] <= max_gap
+                and len(" ".join(x["word"] for x in prev + ln)) <= max_chars + 6):
+            prev.extend(ln)
+        else:
+            merged.append(list(ln))
+    for a, b in zip(merged, merged[1:]):
+        if b[0]["start"] - a[-1]["end"] < 0.25:
+            a[-1] = {**a[-1], "end": b[0]["start"]}
+    return merged
+
+
+# ---------------- SRT ----------------
+def ts_srt(t):
+    t = max(0, t)
+    h, r = divmod(int(round(t * 1000)), 3600000)
+    m, r = divmod(r, 60000)
+    s, ms = divmod(r, 1000)
+    return f"{h:02}:{m:02}:{s:02},{ms:03}"
+
+
+def to_srt(data, max_words=7):
+    lines = chunk(all_words(data), max_words=max_words, max_chars=42, max_dur=5)
+    out = []
+    for i, ln in enumerate(lines, 1):
+        out.append(f"{i}\n{ts_srt(ln[0]['start'])} --> {ts_srt(ln[-1]['end'])}\n{' '.join(w['word'] for w in ln)}\n")
+    return "\n".join(out)
+
+
+# ---------------- ASS ----------------
+def ts_ass(t):
+    t = max(0, t)
+    cs = int(round(t * 100))
+    h, r = divmod(cs, 360000)
+    m, r = divmod(r, 6000)
+    s, c = divmod(r, 100)
+    return f"{h}:{m:02}:{s:02}.{c:02}"
+
+
+def ass_color(hexstr, alpha=0):
+    h = (hexstr or "#FFFFFF").lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    r, g, b = h[0:2], h[2:4], h[4:6]
+    return f"&H{alpha:02X}{b}{g}{r}".upper()
+
+
+def ass_escape(s):
+    return s.replace("\\", "⧵").replace("{", "｛").replace("}", "｝")
+
+
+LRM = "\u200e"
+
+
+def is_rtl(words):
+    text = "".join(words)
+    ar = len(AR.findall(text))
+    lat = len(re.findall(r"[A-Za-z]", text))
+    return ar > lat
+
+
+def visual_units(tokens, words_text):
+    """libass reorders Arabic badly when colour tags split a line. For RTL lines we lay out the
+    words ourselves: group runs of non-Arabic words (kept in reading order), reverse the units,
+    and pin the line left-to-right with LRM marks. Each word is still shaped by libass."""
+    units, cur = [], []
+    for tok, raw in zip(tokens, words_text):
+        if AR.search(raw):
+            if cur:
+                units.append(" ".join(cur)); cur = []
+            units.append(tok)
+        else:
+            cur.append(tok)
+    if cur:
+        units.append(" ".join(cur))
+    return LRM + (" " + LRM).join(reversed(units)) + LRM
+
+
+def probe_size(video):
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", str(video)],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+        w, h = out.split("x")[:2]
+        return int(w), int(h)
+    except Exception:
+        return 1080, 1920
+
+
+def to_ass(data, width=1080, height=1920, style="karaoke", font="Readex Pro", text_color="#FFFFFF",
+           accent="#FFD400", outline="#000000", box="#000000", position="lower", max_words=None, uppercase=False):
+    vertical = height > width
+    base = min(width, height)
+    size = int(base * (0.088 if style != "clean" else 0.062))
+    mv = int(height * (0.26 if vertical else 0.08)) if position == "lower" else int(height * 0.45) if position == "middle" else int(height * 0.12)
+    align = 2 if position != "top" else 8
+    mw = max_words or (3 if style in ("bold", "karaoke") else 6)
+    if style == "bold":  # opaque box behind text
+        st = f"Style: Main,{font},{size},{ass_color(text_color)},{ass_color(accent)},{ass_color(box)},{ass_color(box, 0x30)},-1,0,0,0,100,100,0,0,3,{int(size*0.18)},0,{align},60,60,{mv},1"
+    elif style == "clean":
+        st = f"Style: Main,{font},{size},{ass_color(text_color)},{ass_color(accent)},{ass_color(outline)},{ass_color('#000000', 0x80)},-1,0,0,0,100,100,0,0,1,{max(2,int(size*0.07))},{max(1,int(size*0.04))},{align},60,60,{mv},1"
+    else:  # karaoke: outlined, active word in accent
+        st = f"Style: Main,{font},{size},{ass_color(text_color)},{ass_color(accent)},{ass_color(outline)},{ass_color('#000000', 0x60)},-1,0,0,0,100,100,0,0,1,{max(3,int(size*0.09))},{max(1,int(size*0.05))},{align},60,60,{mv},1"
+    head = (
+        "[Script Info]\nScriptType: v4.00+\nWrapStyle: 0\nScaledBorderAndShadow: yes\n"
+        f"PlayResX: {width}\nPlayResY: {height}\nYCbCr Matrix: TV.709\n\n"
+        "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        f"{st}\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+    ev = []
+    for ln in chunk(all_words(data), max_words=mw, max_chars=22 if vertical else 36):
+        raw = [w["word"] for w in ln]
+        words = [ass_escape(r.upper() if uppercase and not AR.search(r) else r) for r in raw]
+        rtl = is_rtl(raw)
+        join = (lambda toks: visual_units(toks, raw)) if rtl else (lambda toks: " ".join(toks))
+        if style == "karaoke":
+            for i, w in enumerate(ln):
+                end = ln[i + 1]["start"] if i + 1 < len(ln) else w["end"]
+                parts = [f"{{\\c{ass_color(accent)}\\fscx106\\fscy106}}{t}{{\\r}}" if j == i else t for j, t in enumerate(words)]
+                ev.append(f"Dialogue: 0,{ts_ass(w['start'])},{ts_ass(max(end, w['start'] + 0.05))},Main,,0,0,0,,{join(parts)}")
+        else:
+            ev.append(f"Dialogue: 0,{ts_ass(ln[0]['start'])},{ts_ass(ln[-1]['end'])},Main,,0,0,0,,{{\\fad(60,40)}}{join(words)}")
+    return head + "\n".join(ev) + "\n"
+
+
+# ---------------- burn ----------------
+def burn(video, ass_path, out, fonts_dir=None, crf=20):
+    vf_path = str(Path(ass_path).resolve()).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
+    vf = f"ass='{vf_path}'"
+    if fonts_dir:
+        fd = str(Path(fonts_dir).resolve()).replace(":", r"\:").replace("'", r"\'")
+        vf += f":fontsdir='{fd}'"
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(video), "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+           "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(out)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:  # audio codec may not copy into mp4: re-encode audio
+        cmd[cmd.index("-c:a") + 1] = "aac"
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit("ffmpeg failed: " + r.stderr[-800:])
+    return out
+
+
+def prepare_font(font, weight=700):
+    try:
+        from fonts_ttf import ttf
+        path, name = ttf(font, weight)
+        return path.parent, name
+    except Exception as e:
+        print(f"note: font '{font}' unavailable ({e}); using a system font", file=sys.stderr)
+        return None, font
+
+
+def brand_args(p):
+    p.add_argument("--style", default="karaoke", choices=["karaoke", "bold", "clean"])
+    p.add_argument("--font", default="Readex Pro")
+    p.add_argument("--text-color", default="#FFFFFF")
+    p.add_argument("--accent", default="#FFD400")
+    p.add_argument("--outline", default="#000000")
+    p.add_argument("--box", default="#000000")
+    p.add_argument("--position", default="lower", choices=["lower", "middle", "top"])
+    p.add_argument("--max-words", type=int)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    t = sub.add_parser("transcribe"); t.add_argument("media"); t.add_argument("--lang", default="auto"); t.add_argument("--model", default="small"); t.add_argument("--out", required=True)
+    f = sub.add_parser("fix"); f.add_argument("words"); f.add_argument("--replace", nargs="+", required=True)
+    s = sub.add_parser("srt"); s.add_argument("words"); s.add_argument("--out", required=True); s.add_argument("--max-words", type=int, default=7)
+    a = sub.add_parser("ass"); a.add_argument("words"); a.add_argument("--video"); a.add_argument("--out", required=True); brand_args(a)
+    b = sub.add_parser("burn"); b.add_argument("video"); b.add_argument("ass"); b.add_argument("--out", required=True); b.add_argument("--font", default="Readex Pro")
+    al = sub.add_parser("all"); al.add_argument("video"); al.add_argument("--lang", default="auto"); al.add_argument("--model", default="small"); al.add_argument("--out", required=True)
+    al.add_argument("--words", help="reuse an existing words.json instead of transcribing"); al.add_argument("--replace", nargs="*", default=[]); brand_args(al)
+    x = ap.parse_args()
+    if not shutil.which("ffmpeg") and x.cmd in ("burn", "all"):
+        sys.exit("ffmpeg is required")
+
+    if x.cmd == "transcribe":
+        d = transcribe(x.media, x.lang, x.model)
+        Path(x.out).write_text(json.dumps(d, ensure_ascii=False, indent=1))
+        lc = low_confidence(d)
+        print(json.dumps({"words": len(all_words(d)), "language": d["language"], "low_confidence": [w["word"] for w in lc][:30]}, ensure_ascii=False))
+    elif x.cmd == "fix":
+        d = json.loads(Path(x.words).read_text())
+        n = apply_fixes(d, x.replace)
+        Path(x.words).write_text(json.dumps(d, ensure_ascii=False, indent=1))
+        print(f"fixed {n} words")
+    elif x.cmd == "srt":
+        Path(x.out).write_text(to_srt(json.loads(Path(x.words).read_text()), x.max_words))
+    elif x.cmd == "ass":
+        w, h = probe_size(x.video) if x.video else (1080, 1920)
+        _, fam = prepare_font(x.font)
+        Path(x.out).write_text(to_ass(json.loads(Path(x.words).read_text()), w, h, x.style, fam, x.text_color, x.accent, x.outline, x.box, x.position, x.max_words))
+    elif x.cmd == "burn":
+        fd, _ = prepare_font(x.font)
+        burn(x.video, x.ass, x.out, fd)
+    elif x.cmd == "all":
+        out = Path(x.out)
+        stem = out.with_suffix("")
+        if x.words:
+            d = json.loads(Path(x.words).read_text())
+        else:
+            d = transcribe(x.video, x.lang, x.model)
+        if x.replace:
+            apply_fixes(d, x.replace)
+        Path(f"{stem}.words.json").write_text(json.dumps(d, ensure_ascii=False, indent=1))
+        Path(f"{stem}.srt").write_text(to_srt(d))
+        w, h = probe_size(x.video)
+        fd, fam = prepare_font(x.font)
+        ass = Path(f"{stem}.ass")
+        ass.write_text(to_ass(d, w, h, x.style, fam, x.text_color, x.accent, x.outline, x.box, x.position, x.max_words))
+        burn(x.video, ass, out, fd)
+        print(json.dumps({"video": str(out), "srt": f"{stem}.srt", "words": len(all_words(d)),
+                          "low_confidence": [w["word"] for w in low_confidence(d)][:30]}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

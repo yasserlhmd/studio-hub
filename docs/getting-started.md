@@ -1,0 +1,53 @@
+# Getting started
+
+About 5 minutes. No technical knowledge needed.
+
+## 1. Install
+
+1. Download `content-studio.plugin` from the latest GitHub release.
+2. Open it in Claude (desktop or web) and press **Accept** on the plugin card.
+3. Check it's there: type `/` in a chat. Skills such as `onboarding` and `intake` should appear.
+
+Full details, including the optional tools for your own computer, are in [Installation and setup](installation.md). You need a Claude plan with artifacts turned on. The Studio Hub is an artifact page. Without artifacts, Content Studio still works, but it keeps your data in a `studio.json` file that you re-attach.
+
+## 2. Set up your brand
+
+Say: **"set up my brand"** (or «جهز هويتي»).
+
+Claude asks three short rounds of questions:
+1. **Who:** brand name, handle, what the account is about, language and dialect, audience.
+2. **How:** tone, channels, content pillars (the 3 to 5 topics you post about), posts-per-week goal.
+3. **Look:** colours, fonts, things to never say or show, and whether someone must approve before posting.
+
+If you have a Content Engine v5 profile, say "import my Content Engine profile" and Claude reuses it.
+
+At the end Claude creates your **Studio Hub**, a private page with everything in one place. Pin it, because you'll come back to it often.
+
+## 3. Make your first piece
+
+Say what you want in one sentence, for example:
+- «كاروسيل عن ٣ أخطاء في قراءة الملصق»
+- "A reel about our new date cake for the bakery"
+- "Turn this article into a LinkedIn post" (paste the link)
+
+Claude turns it into a **brief**, asks at most two quick questions, and starts. Whenever it needs you, the brief shows **Your turn** on the Studio Hub.
+
+## 4. The one word to remember: "continue"
+
+You can approve things by tapping buttons on the Studio Hub. Examples: approve a script, pick a hook, choose an idea, approve for posting.
+
+Then come back to chat and say **"continue"** (or «كمل»). Claude picks up exactly where things stand.
+
+## 5. Posting
+
+Content Studio never posts for you. When a piece is approved:
+1. You get a **post pack** on the Studio Hub, with the files, a caption with a copy button, alt text and steps for each app.
+2. You get a **reminder** at the posting time (phone calendar, or a scheduled message).
+3. You post in each app, then tap **Mark as posted** and paste the links.
+
+At 24 hours and 7 days you get a reminder to send screenshots of the post's insights. Claude reads them and tells you what worked.
+
+## Next
+
+- [Tour of the Studio Hub](studio-hub.md)
+- [Tutorial 1: your first carousel](tutorials/01-first-carousel.md)

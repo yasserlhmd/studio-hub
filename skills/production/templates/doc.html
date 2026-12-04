@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/*__FONTS__*/
+:root{--primary:#1f4e9c;--secondary:#0f2a52;--accent:#3fa9f5;--bg:#ffffff;--text:#0f1b2d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Brand Arabic","Brand Latin",system-ui,sans-serif;color:var(--text);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lat{font-family:"Brand Latin","Brand Arabic",sans-serif;direction:ltr;unicode-bidi:isolate}
+/* PDF guide (A4) */
+.guide @page{size:A4}
+.g-page{width:210mm;min-height:297mm;padding:22mm 20mm 20mm;position:relative;page-break-after:always;display:flex;flex-direction:column}
+.g-page:last-child{page-break-after:auto}
+.g-cover{background:var(--secondary);color:#fff;justify-content:center}
+.g-cover .band{position:absolute;top:0;left:0;right:0;height:10mm;background:var(--accent)}
+.g-cover h1{font-size:34pt;line-height:1.2;font-weight:700;margin:6mm 0}
+.g-cover p{font-size:14pt;opacity:.9;line-height:1.6}
+.g-cover .handle{position:absolute;bottom:18mm;font-size:11pt;opacity:.8}
+.g-sec h2{font-size:20pt;color:var(--primary);margin-bottom:5mm;line-height:1.3}
+.g-sec .num{display:inline-block;min-width:11mm;height:11mm;border-radius:50%;background:var(--primary);color:#fff;text-align:center;line-height:11mm;font-size:12pt;margin-inline-end:3mm;vertical-align:3pt}
+.g-sec p{font-size:12pt;line-height:1.8;margin-bottom:4mm}
+.g-sec ul{margin:2mm 0 5mm;padding-inline-start:7mm}
+.g-sec li{font-size:12pt;line-height:1.8;margin-bottom:1.5mm}
+.callout{border-inline-start:2.2mm solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,#fff);padding:4mm 5mm;border-radius:0 3mm 3mm 0;font-size:12pt;line-height:1.7;margin:3mm 0 6mm}
+.sec+.sec{margin-top:9mm}
+.foot{margin-top:auto;padding-top:6mm;border-top:.4mm solid #d9dee8;font-size:9pt;color:#6b7690;display:flex;justify-content:space-between}
+.sources li{font-size:10pt;line-height:1.6}
+/* Deck (16:9) */
+.d-slide{width:1280px;height:720px;padding:64px 80px;position:relative;page-break-after:always;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.d-slide:last-child{page-break-after:auto}
+.d-title{background:var(--secondary);color:#fff}
+.d-title h1{font-size:58px;line-height:1.2}
+.d-title p{font-size:26px;opacity:.85;margin-top:18px}
+.d-slide .bar{position:absolute;top:0;left:0;right:0;height:14px;background:var(--accent)}
+.d-body h2{font-size:42px;color:var(--primary);margin-bottom:28px;line-height:1.25}
+.d-body ul{padding-inline-start:36px}
+.d-body li{font-size:28px;line-height:1.6;margin-bottom:10px}.d-body ul{margin-bottom:18px}
+.d-body .callout{font-size:24px;padding:18px 24px;border-inline-start-width:10px}
+.d-n{position:absolute;bottom:26px;inset-inline-end:40px;font-size:16px;color:#8a94a8}
+.d-h{position:absolute;bottom:26px;inset-inline-start:40px;font-size:16px;color:#8a94a8}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const SPEC=/*__SPEC__*/null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b=SPEC.brand||{},c=b.colors||{},r=document.documentElement.style;
+for(const k of ['primary','secondary','accent','text']) if(c[k]) r.setProperty('--'+k,c[k]);
+document.documentElement.dir=b.dir||'rtl';document.documentElement.lang=b.lang||'ar';
+const S=SPEC.sections||[],src=SPEC.sources||[];
+let h='';
+if(SPEC.kind==='deck'){
+  h+=`<section class="d-slide d-title"><div class="bar"></div><h1>${esc(SPEC.title)}</h1>${SPEC.subtitle?`<p>${esc(SPEC.subtitle)}</p>`:''}<span class="d-h lat" style="color:#ffffffaa">${esc(b.handle||'')}</span></section>`;
+  S.forEach((s,i)=>{h+=`<section class="d-slide d-body"><h2>${esc(s.title)}</h2>${s.body?`<p style="font-size:30px;line-height:1.6;margin-bottom:20px">${esc(s.body)}</p>`:''}${(s.points||[]).length?`<ul>${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}${s.callout?`<div class="callout">${esc(s.callout)}</div>`:''}<span class="d-h lat">${esc(b.handle||'')}</span><span class="d-n lat">${i+2}</span></section>`});
+  if(src.length)h+=`<section class="d-slide d-body"><h2>${esc(SPEC.sources_title||'المصادر')}</h2><ul>${src.map(x=>`<li class="lat" style="font-size:22px">${esc(x)}</li>`).join('')}</ul></section>`;
+}else{
+  h+=`<section class="g-page g-cover"><div class="band"></div><p>${esc(SPEC.kicker||'')}</p><h1>${esc(SPEC.title)}</h1>${SPEC.subtitle?`<p>${esc(SPEC.subtitle)}</p>`:''}<span class="handle lat">${esc(b.handle||'')}</span></section>`;
+  let page='',n=0,pages=[];
+  S.forEach((s,i)=>{const blk=`<div class="sec"><h2><span class="num lat">${i+1}</span>${esc(s.title)}</h2>${s.body?`<p>${esc(s.body)}</p>`:''}${(s.points||[]).length?`<ul>${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}${s.callout?`<div class="callout">${esc(s.callout)}</div>`:''}</div>`;
+    page+=blk;n++;if(n===(SPEC.per_page||2)){pages.push(page);page='';n=0}});
+  if(page)pages.push(page);
+  pages.forEach((p,i)=>{h+=`<section class="g-page g-sec">${p}<div class="foot"><span class="lat">${esc(b.handle||'')}</span><span class="lat">${i+2}</span></div></section>`});
+  if(src.length)h+=`<section class="g-page g-sec"><div class="sec"><h2>${esc(SPEC.sources_title||'المصادر')}</h2><ul class="sources">${src.map(x=>`<li class="lat">${esc(x)}</li>`).join('')}</ul></div><div class="foot"><span class="lat">${esc(b.handle||'')}</span><span></span></div></section>`;
+}
+document.getElementById('root').innerHTML=h;
+</script>
+</body>
+</html>

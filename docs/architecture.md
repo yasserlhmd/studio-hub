@@ -1,0 +1,77 @@
+# Architecture (for contributors)
+
+## Shape
+
+Content Studio is a Claude plugin: a folder of skills (`skills/<name>/SKILL.md`) with references and small scripts. There is no server.
+
+- **Brain:** Claude, following the skills.
+- **Memory:** the Studio Hub, an artifact page with a small database.
+- **Hands:** free command-line tools (Playwright, FFmpeg, faster-whisper, rembg, Piper).
+
+## Process map (BPMN summary)
+
+Pools:
+- **Creator:** the user, the main stakeholder.
+- **Studio Hub:** the dashboard and database.
+- **Content engine:** the skills.
+- **Platforms and tools:** social apps, trend sources, free engines.
+
+```
+Creator intention -> 1 Intake -> Route?
+   vague  -> 2 Ideation (fed by 16 Trend radar, 17 Creator watch, 18 Series) -> creator picks
+   remix  -> 3 Source analysis + rights -> creator approves plan
+   defined
+-> 4 Research + scripting -> creator approves -> Real footage?
+   yes -> 5 Shot list + footage check -> creator films (long recordings -> 20 Clipper)
+-> 6 Production (+ photo cutouts) -> speech? 19 Captions | narrated? 21 Voiceover -> 19
+-> 7 Repurpose -> 8 QA gate (fix loop to 6) -> 9 Approval (external approver optional)
+-> Crisis mode on? yes: hold light posts | no -> 10 Post pack + reminder -> creator posts
+-> 24 h / 7 d timers -> creator sends screenshots -> 12 Analytics + lessons
+   -> 14 Recycle -> 2 Ideation ; 13 Ads drafts ; lessons -> 2
+Comments -> 11 Community replies
+```
+
+The rendered BPMN with build status per process lives on the roadmap page.
+
+## Data model (Studio Hub database)
+
+| Path | Shape defined in |
+|---|---|
+| `brands/<id>` | `skills/onboarding/references/brand-profile.template.json` |
+| `briefs/<id>` | `skills/intake/references/brief.schema.json`. User-owned fields stay fixed; later processes only add `blocks.*` and change `status` |
+| `ideas/<id>` | `skills/ideation/SKILL.md` (Idea backlog) |
+| `trends/<brand>-<date>` | `skills/trend-radar/SKILL.md` |
+| `watch/<brand>` | `skills/creator-watch/SKILL.md` |
+| `series/<id>` | `skills/series/SKILL.md` |
+| `stats/<brand>`, `faq/<brand>`, `intentions/<id>` | `skills/studio-hub/SKILL.md` |
+| `settings/studio`, `settings/crisis` | `skills/studio-hub/SKILL.md` |
+
+Brief status flow: `draft -> confirmed -> scripting -> producing -> in_qa -> awaiting_approval -> scheduled -> published -> measured`. Private documents go to `delivered`; any brief can become `cancelled`.
+
+## Scripts
+
+| Script | Purpose |
+|---|---|
+| `production/scripts/render.py` | HTML templates to PNG sets, preview sheet, optional reel video |
+| `production/scripts/assemble.py` | Edit spec to vertical video from clips |
+| `production/scripts/render_doc.py` | PDF guides and decks, editable PPTX |
+| `production/scripts/cutout.py` | Background removal and brand placement |
+| `production/scripts/fonts_ttf.py` | Static TTF from Google Fonts for libass |
+| `production/scripts/media_find.py` | Openly licensed photos and sounds (Openverse, Wikimedia Commons) with credits |
+| `product-ad/scripts/product_page.py` | Product facts and media from a product page, in page order |
+| `analytics/scripts/hooks.py` | Hook style memory: which styles win for a brand |
+| `captions/scripts/captions.py` | Transcribe, fix, SRT, styled ASS, burn |
+| `clipper/scripts/clip.py` | Transcript plan, cut, reframe, caption, sheet |
+| `voiceover/scripts/voiceover.py` | Narration, line timings, slides video, music ducking |
+| `shotlist/scripts/footage_check.py` | Clip checks: resolution, loudness, clipping |
+| `repurpose/scripts/repurpose.py` | Re-render into other formats |
+| `qa/scripts/qa.py` | Automated checks (SPEC, CAP, TXT, ACC, CLM, GRD, BRD, LIC) |
+| `analytics/scripts/metrics.py` | Rates, baselines, verdicts |
+
+## Conventions
+
+- Plain language for the user; no paths, ids or JSON in messages.
+- Never use the em-dash character in any output.
+- Every number has a source; claims are "linked to", never "causes", unless the source says so.
+- Free and open tools only; anything paid is an optional add-on and clearly labelled.
+- Tests live in `tests/` (`pytest -q`).

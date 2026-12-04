@@ -1,0 +1,98 @@
+---
+name: intake
+description: Turns a content intention into a confirmed brief for Content Studio. Used whenever the user wants to make content, in any words or language, for example "make a reel about...", "I need a post for...", "carousel on...", "something for Ramadan", "remake this post", "prepare a deck for the committee", "بغيت بوست عن...", "سوّ لي ريل", "أبي محتوى عن...". Also used for "new brief" or "/intake". When the user says "continue" and ideas were chosen on the studio page, hand over to the `ideation` skill.
+---
+
+# Intake: intention to confirmed brief
+
+Output: one brief saved in the Studio Hub, confirmed by the user, with `status: confirmed` and a `route` that tells the next process where to go.
+
+Promise to the user: one sentence in, at most 2 quick questions, one card to approve. Never interview. Never mention fields, JSON, schema or ids.
+
+References in this skill's folder:
+- `references/brief.schema.json`: the brief structure. Follow it exactly.
+- `references/motives.md`: motive signals, success metric, default CTA, motive extras.
+- `references/formats.md`: families, subtypes, presets, effort.
+
+## Step 1: Capture
+
+Take the input exactly as given: typed or dictated text in any language or mix, a link, a forwarded post, a file, an image, or a voice transcript. Store the user's words verbatim in `what.original_request`. Store any link or file in `inputs.source_material`.
+
+## Step 2: Load the studio
+
+Follow the `studio-hub` skill. Load all brands and `settings/studio`.
+- No brands at all: say one line ("Let's set up your brand first, it takes two minutes"), run the `onboarding` skill, then return here with the original request intact.
+
+## Step 3: Identify the account
+
+In this order, stop at the first that works:
+1. The user named it ("for the bakery", "KNPC post", a handle).
+2. The topic clearly fits only one brand's niche or pillars.
+3. Only one brand exists.
+4. `settings/studio.default_brand`.
+Mark it in `trace.assumptions` if it was inferred (cases 2 to 4). From the brand, fill `who.language`, `who.dialect`, `who.approver`, `for_whom.audience`, default `where_when.channels`, `guardrails.must_avoid`, `guardrails.approval_required`.
+
+## Step 4: Parse
+
+Fill everything the request and brand allow:
+- `why.motive_primary` and `motive_secondary` using the signals in `motives.md`. Then `cta` (brand `cta_defaults` first, else the table default, in the brand's language and dialect) and `success_metric`.
+- `what.topic` (short, in the user's language), `what.key_message` if stated or obvious.
+- `what.pillar`: the brand pillar this fits best (exact text from the brand's `pillars`), or null if none fits.
+- `format.family`: what the user named, else `auto`. Resolve `auto` and the preset with `formats.md`. Set `format.source` (`real` if they mention filming or their own photos or products; else the preset default), `format.effort` (`standard` unless they say quick or premium), `format.derivatives` from the preset.
+- `where_when`: `destination` = `private` only for motive `present`. Parse any day or time into an ISO date-time with the brand's timezone; leave `slot` null if none given.
+- `guardrails.claims_check`: true per the rule in `motives.md` or when the brand's `claims_sensitivity` is `high`.
+- `motive_extras`: fill the block for the primary motive from the request.
+- `inputs.facts_to_verify`: every number, statistic, health or safety claim, date or price the user stated.
+
+## Step 5: Gateway, anything critical missing?
+
+Critical means: no topic at all, or a motive extra that the content cannot be made without (for sell: the offer itself; for present: who the audience is; for engage: the question). Price, dates and slot are NOT critical; leave them null.
+- If something critical is missing: ask at most 2 questions in ONE message, with tap options where possible. Record them in `trace.questions_asked`.
+- If the user does not answer, or nothing is critical: proceed with defaults.
+- Record every default you applied in `trace.defaults_used` in plain words (for example "audience from brand profile", "posting time not set").
+
+## Step 6: Gateway, how defined is the idea?
+
+Set `route`:
+- `remix`: the user shared a link, post, image or file to adapt or copy the style of.
+- `vague`: no concrete topic or angle ("something for Ramadan", "a post this week", "ideas for the bakery").
+- `defined`: a concrete topic or angle exists, even without format.
+
+## Step 7: Confirm
+
+Show the brief card in the user's language. Keep it to 6 short lines:
+
+```
+<brand name> · <motive chips>
+<topic>
+<format> (<source>) + <derivatives>
+<channels> · <slot or "time not set">
+<motive extra line, e.g. offer and price>   (only if any)
+Defaults: <short list>   (only if any)
+```
+
+Then offer three options: Approve / Edit / Cancel (tap options where possible).
+- Approve: set `status` to `confirmed`, save, then continue by `route`:
+  - `vague`: go straight into the `ideation` skill with this brief. Do not ask permission.
+  - `defined`: go straight into the `scripting` skill with this brief.
+  - `remix`: go straight into the `source-analysis` skill with this brief.
+- Edit: apply the change, show the card again. At most one more round, then save as `draft` if still unresolved.
+- Cancel: do not save.
+- No reply: save with `status: draft` so it appears under "Needs you" on the studio page.
+
+## Saving
+
+- `id`: `brf-YYYYMMDD-HHMM-<2 to 4 word ascii slug>` using the brand's timezone.
+- `version`: 1. `created` and `updated`: now with timezone offset.
+- `blocks`: `{}`.
+- Validate against `brief.schema.json` before writing. Fix enum values rather than dropping fields.
+- Write to `briefs/<id>` in the hub.
+
+## Batch requests
+
+If one message asks for several pieces ("3 posts for next week", "a reel and a deck"), make one brief per hero piece, show all cards in one message, and confirm them together.
+
+## Language rules
+
+- Card and messages follow the user's language. Arabic uses the brand's dialect for CTAs and examples.
+- Never use the em-dash character in anything shown to the user or saved in a brief.

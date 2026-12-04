@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/*__FONTS__*/
+:root{
+  --w:1080px;--h:1350px;
+  --primary:#1f4e9c;--secondary:#0f2a52;--accent:#3fa9f5;--bg:#ffffff;--text:#0f1b2d;
+  --good:#2e8b57;--bad:#e07a1f;
+  --fa:"Brand Arabic",system-ui,sans-serif;--fl:"Brand Latin","Brand Arabic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--w);height:var(--h);overflow:hidden}
+body{font-family:var(--fa);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.frame{position:relative;width:var(--w);height:var(--h);padding:72px 80px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:30px;font-weight:500;opacity:.75}
+.top .handle{font-family:var(--fl);direction:ltr}
+.main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:36px}
+.kicker{font-size:34px;font-weight:500;color:var(--tone)}
+h1{font-size:var(--hs,104px);line-height:1.18;font-weight:700;letter-spacing:0;white-space:pre-line;text-wrap:balance}
+.body{font-size:var(--bs,44px);line-height:1.6;font-weight:400;max-width:900px;white-space:pre-line}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:30px}
+.dots{display:flex;gap:10px}
+.dots i{display:block;width:40px;height:8px;border-radius:4px;background:currentColor;opacity:.18}
+.dots i.on{opacity:.9}
+.swipe{display:flex;align-items:center;gap:12px;font-weight:500}
+.lat{font-family:var(--fl)}
+/* tones */
+.t-brand{--tone:var(--primary)}.t-good{--tone:var(--good)}.t-bad{--tone:var(--bad)}
+/* layouts */
+.L-cover{background:var(--secondary);color:#fff}
+.L-cover .kicker{color:var(--accent)}
+.L-cover h1{--hs:128px}
+.L-cta{background:var(--primary);color:#fff}
+.L-cta .kicker{color:#fff;opacity:.85}
+.badge{width:120px;height:120px;border-radius:50%;background:var(--tone);display:grid;place-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:22px}
+.chip{font-size:50px;font-weight:500;padding:20px 40px;border-radius:999px;border:4px solid var(--tone);color:var(--text);background:color-mix(in srgb,var(--tone) 10%,transparent)}
+.stat{font-size:200px;line-height:1;font-weight:700;color:var(--tone)}
+.stat small{display:block;font-size:48px;font-weight:500;color:var(--text);margin-top:16px}
+.art{display:flex;justify-content:center;align-items:center}
+.sources{font-size:30px;opacity:.85;line-height:1.5;margin-bottom:28px}
+.bar{height:14px;width:220px;background:var(--tone);border-radius:7px}
+/* story */
+.story .main{justify-content:center;text-align:center;align-items:center}
+.story h1{--hs:120px}
+.story .space{height:420px}
+.reel{padding:260px 80px 360px}.reel h1{--hs:116px}.reel .body{--bs:52px}.reel .chip{font-size:60px;padding:22px 46px}.reel .stat{font-size:230px}.reel .main{gap:48px}
+.has-photo{background-size:cover;background-position:center;color:#fff}
+.has-photo::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.05) 38%,rgba(0,0,0,.1) 60%,rgba(0,0,0,.7) 100%)}
+.has-photo>*{position:relative}
+.has-photo .chip{color:#fff;background:rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const SPEC=/*__SPEC__*/null;
+const I={
+  check:c=>`<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  cross:c=>`<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  save:c=>`<svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>`,
+  arrow:c=>`<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`,
+  plates:()=>{const g='var(--good)',b='var(--bad)',w='#ffffff';return `<svg width="820" height="380" viewBox="0 0 820 380">
+    <circle cx="200" cy="190" r="170" fill="${w}" opacity=".08"/><circle cx="200" cy="190" r="140" fill="${w}" opacity=".12"/>
+    <circle cx="150" cy="150" r="42" fill="${g}"/><circle cx="250" cy="140" r="34" fill="#7cc576"/><circle cx="205" cy="235" r="46" fill="#c9a227"/><circle cx="135" cy="245" r="22" fill="#a0522d"/>
+    <circle cx="620" cy="190" r="170" fill="${w}" opacity=".08"/><circle cx="620" cy="190" r="140" fill="${w}" opacity=".12"/>
+    <rect x="545" y="120" width="26" height="120" rx="6" fill="#f2c14e" transform="rotate(-12 558 180)"/><rect x="585" y="110" width="26" height="130" rx="6" fill="#f2c14e" transform="rotate(6 598 175)"/><rect x="625" y="125" width="26" height="115" rx="6" fill="#f2c14e" transform="rotate(-4 638 182)"/>
+    <rect x="675" y="120" width="70" height="130" rx="14" fill="${b}"/><rect x="690" y="100" width="40" height="22" rx="6" fill="${b}" opacity=".7"/>
+    <path d="M560 265h120" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".5"/></svg>`},
+  arrows:()=>`<svg width="560" height="300" viewBox="0 0 560 300" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="22">
+    <path d="M130 40v200M70 180l60 60 60-60" stroke="var(--good)"/><path d="M430 260V60M370 120l60-60 60 60" stroke="var(--bad)"/></svg>`,
+  label:()=>`<svg width="560" height="360" viewBox="0 0 560 360"><rect x="20" y="10" width="520" height="340" rx="28" fill="none" stroke="var(--text)" stroke-width="6" opacity=".8"/>
+    <rect x="60" y="50" width="240" height="26" rx="13" fill="var(--text)" opacity=".8"/>
+    <rect x="50" y="110" width="460" height="56" rx="12" fill="var(--accent)" opacity=".35"/>
+    <rect x="70" y="128" width="400" height="20" rx="10" fill="var(--text)" opacity=".75"/>
+    <rect x="70" y="200" width="420" height="18" rx="9" fill="var(--text)" opacity=".35"/><rect x="70" y="240" width="360" height="18" rx="9" fill="var(--text)" opacity=".35"/><rect x="70" y="280" width="390" height="18" rx="9" fill="var(--text)" opacity=".35"/></svg>`,
+  checkcross:()=>`<div style="display:flex;gap:40px"><div class="badge" style="--tone:var(--good)">${I.check('#fff')}</div><div class="badge" style="--tone:var(--bad)">${I.cross('#fff')}</div></div>`,
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(spec){
+  const b=spec.brand||{},it=spec.item,c=b.colors||{},r=document.documentElement.style;
+  for(const k of ['primary','secondary','accent','background','text']) if(c[k]) r.setProperty('--'+(k==='background'?'bg':k),c[k]);
+  if(c.good) r.setProperty('--good',c.good); if(c.bad) r.setProperty('--bad',c.bad);
+  r.setProperty('--w',spec.canvas.w+'px');r.setProperty('--h',spec.canvas.h+'px');
+  if(it.headline_size) r.setProperty('--hs',it.headline_size+'px');
+  if(it.body_size) r.setProperty('--bs',it.body_size+'px');
+  document.documentElement.dir=b.dir||'rtl';document.documentElement.lang=b.lang||'ar';
+  const L=it.layout||'statement',tone='t-'+(it.tone||'brand'),total=spec.total||1,n=it.n||1,reel=spec.kind==='reel',story=spec.kind==='story'||reel;
+  const dark=['cover','cta'].includes(L),ink=dark?'#fff':'var(--text)';
+  let art='';
+  if(it.art&&I[it.art]) art=`<div class="art">${I[it.art](ink)}</div>`;
+  let inner='';
+  if(L==='chips') inner=`<div style="display:flex;align-items:center;gap:28px">${it.tone==='bad'?`<div class="badge">${I.cross('#fff')}</div>`:`<div class="badge">${I.check('#fff')}</div>`}<h1>${esc(it.headline)}</h1></div>
+     <div class="chips">${(it.items||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>${it.body?`<p class="body">${esc(it.body)}</p>`:''}`;
+  else if(L==='stat') inner=`${it.kicker?`<div class="kicker">${esc(it.kicker)}</div>`:''}<div class="stat">${esc(it.stat_value)}<small>${esc(it.stat_label)}</small></div>${art}<p class="body">${esc(it.body)}</p>`;
+  else inner=`${it.kicker?`<div class="kicker">${esc(it.kicker)}</div>`:''}${L==='statement'&&!it.kicker?'<div class="bar"></div>':''}<h1>${esc(it.headline)}</h1>${art}${it.body?`<p class="body">${esc(it.body)}</p>`:''}${story&&!reel?'<div class="space"></div>':''}`;
+  const sources=it.sources?`<p class="sources">${esc(it.sources)}</p>`:'';
+  const swipe=!story&&n<total?`<span class="swipe">${esc(b.swipe_text||'اسحب')} ${I.arrow(dark?'#fff':'currentColor')}</span>`:'';
+  const dots=!story&&total>1?`<span class="dots">${Array.from({length:total},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`:'';
+  const ph=typeof it.photo==='string'&&it.photo.startsWith('data:image/')?it.photo:'';
+  document.getElementById('root').innerHTML=`<section class="frame L-${L} ${tone} ${story?'story':''} ${reel?'reel':''} ${ph?'has-photo':''}" ${ph?`style="background-image:url('${ph}')"`:''}>
+    <div class="top"><span class="handle">${esc(b.handle||'')}</span>${!story&&total>1?`<span class="lat">${n}/${total}</span>`:''}</div>
+    <div class="main">${inner}</div>
+    ${sources}
+    <div class="foot">${dots}${swipe}</div>
+  </section>`;
+}
+render(SPEC);
+</script>
+</body>
+</html>

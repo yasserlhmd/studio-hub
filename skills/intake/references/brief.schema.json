@@ -1,0 +1,462 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content-studio/brief.schema.json",
+  "title": "Content Studio Brief",
+  "description": "One brief = one hero piece plus optional derivatives. User-owned fields are set at intake. Later processes only append their own blocks (script, assets, qa, publish, metrics) and never overwrite user-owned fields.",
+  "type": "object",
+  "required": [
+    "id",
+    "status",
+    "version",
+    "who",
+    "why",
+    "what",
+    "format"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "brf-YYYYMMDD-HHMM-<short slug>"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "confirmed",
+        "ideating",
+        "scripting",
+        "producing",
+        "in_qa",
+        "awaiting_approval",
+        "scheduled",
+        "published",
+        "measured",
+        "delivered",
+        "cancelled"
+      ]
+    },
+    "route": {
+      "type": "string",
+      "enum": [
+        "vague",
+        "defined",
+        "remix"
+      ],
+      "description": "vague goes to Ideation, defined goes to Research and Scripting, remix goes to Source Analysis"
+    },
+    "who": {
+      "type": "object",
+      "required": [
+        "account"
+      ],
+      "properties": {
+        "account": {
+          "type": "string",
+          "description": "Brand profile id in the Studio Hub"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "en",
+            "ar+en"
+          ]
+        },
+        "dialect": {
+          "type": "string",
+          "description": "e.g. kuwaiti, gulf, msa, egyptian, en-us"
+        },
+        "approver": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of external approver, or null"
+        }
+      }
+    },
+    "why": {
+      "type": "object",
+      "required": [
+        "motive_primary"
+      ],
+      "properties": {
+        "motive_primary": {
+          "$ref": "#/$defs/motive"
+        },
+        "motive_secondary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/motive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cta": {
+          "type": "string"
+        },
+        "success_metric": {
+          "type": "string",
+          "description": "Derived from motive_primary, see motives.md"
+        }
+      }
+    },
+    "what": {
+      "type": "object",
+      "required": [
+        "topic"
+      ],
+      "properties": {
+        "topic": {
+          "type": "string"
+        },
+        "key_message": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The one takeaway, in one sentence"
+        },
+        "original_request": {
+          "type": "string",
+          "description": "The user's words, verbatim"
+        },
+        "pillar": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "One of the brand's pillars, used for pillar balance on the studio page"
+        },
+        "series": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Set when the brief is an episode of a planned series (series skill)",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "episode": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "id",
+            "episode"
+          ]
+        }
+      }
+    },
+    "format": {
+      "type": "object",
+      "required": [
+        "family"
+      ],
+      "properties": {
+        "family": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "image",
+            "multi_image",
+            "short_video",
+            "long_video",
+            "story",
+            "audio",
+            "text",
+            "document"
+          ]
+        },
+        "subtype": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "e.g. carousel, quote_card, talking_head, product_ad, pdf_guide, deck. See formats.md"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "real",
+            "generated",
+            "animated",
+            "mixed"
+          ]
+        },
+        "preset": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effort": {
+          "type": "string",
+          "enum": [
+            "quick",
+            "standard",
+            "premium"
+          ]
+        },
+        "derivatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "type": "string"
+              },
+              "subtype": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "for_whom": {
+      "type": "object",
+      "properties": {
+        "audience": {
+          "type": "string"
+        }
+      }
+    },
+    "where_when": {
+      "type": "object",
+      "properties": {
+        "destination": {
+          "type": "string",
+          "enum": [
+            "public",
+            "private"
+          ],
+          "description": "private only for motive Present"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "slot": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO date-time with offset, or null"
+        },
+        "deadline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "source_material": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "link",
+                  "file",
+                  "footage",
+                  "note",
+                  "voice"
+                ]
+              },
+              "ref": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "facts_to_verify": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "guardrails": {
+      "type": "object",
+      "properties": {
+        "must_include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "must_avoid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claims_check": {
+          "type": "boolean",
+          "description": "true for health, nutrition, safety, finance, legal, or price claims"
+        },
+        "approval_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "motive_extras": {
+      "type": "object",
+      "description": "Only the block matching the motive is filled",
+      "properties": {
+        "sell": {
+          "type": "object",
+          "properties": {
+            "offer": {
+              "type": "string"
+            },
+            "price": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "valid_until": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "how_to_buy": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "present": {
+          "type": "object",
+          "properties": {
+            "audience": {
+              "type": "string"
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "file_type": {
+              "type": "string",
+              "enum": [
+                "deck",
+                "pdf",
+                "doc"
+              ]
+            }
+          }
+        },
+        "advocate": {
+          "type": "object",
+          "properties": {
+            "campaign": {
+              "type": "string"
+            },
+            "dates": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "engage": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "properties": {
+        "questions_asked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defaults_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "blocks": {
+      "type": "object",
+      "description": "Append-only, one key per later process: ideation, source_analysis, script, shotlist, assets, qa, approval, publish, community, metrics, ads",
+      "additionalProperties": true
+    },
+    "recycle_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Id of the published brief this one refreshes (set by the recycle skill)"
+    }
+  },
+  "$defs": {
+    "motive": {
+      "type": "string",
+      "enum": [
+        "teach",
+        "sell",
+        "inform",
+        "inspire",
+        "engage",
+        "advocate",
+        "present"
+      ]
+    }
+  }
+}

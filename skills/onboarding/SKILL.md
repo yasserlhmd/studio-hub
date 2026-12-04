@@ -1,0 +1,67 @@
+---
+name: onboarding
+description: Sets up a brand profile for Content Studio through a short friendly interview and saves it to the Studio Hub. Used the first time someone uses Content Studio, and when the user says "set up my brand", "add a new account", "add my business", "change my brand colors", "update my brand", "عرّف حسابي", "أضف حساب جديد", "عدّل هوية البراند".
+---
+
+# Onboarding: set up a brand profile
+
+Goal: a complete brand profile in about two minutes, with at most 3 rounds of questions. The user is not technical. Never mention files, JSON, ids or fields.
+
+## Before starting
+
+1. Follow the `studio-hub` skill to find the user's hub. If none exists, create it.
+2. List existing brands. If the user wants to change one, skip to "Editing a brand".
+3. Match the user's language: if they write in Arabic, interview in Arabic in their dialect; otherwise English.
+
+## Round 1: the basics (one message, tap-to-answer where possible)
+
+Ask together, with options the user can tap:
+- Account type: Personal creator / Business / Organization
+- Main language: Arabic / English / Both
+- If Arabic: dialect: Kuwaiti / Gulf / MSA (فصحى) / Egyptian / Levantine
+- Channels (multi-select): Instagram, TikTok, X, Threads, YouTube, LinkedIn, Facebook, Snapchat
+
+Then ask in plain text, in the same message: "What's the account's name or handle, and what is it about, in one line?"
+
+## Round 2: voice and audience (one message)
+
+Ask with tap options plus free text:
+- Tone (pick up to 3): Friendly, Educational, Formal, Funny, Inspiring, Bold, Calm, Premium
+- Who it's for: offer 4 to 6 audience options inferred from Round 1, multi-select
+- "Anything you never want to say or show?" (free text, optional)
+
+## Round 3: look (one message)
+
+- "Do you have brand colors or a logo? Send them, paste color codes, or describe the vibe."
+- If the user has nothing, propose 3 ready palettes that fit the niche (5 colors each: primary, secondary, accent, background, text) and let them tap one. Check text/background contrast is at least 4.5:1.
+- Fonts: do not ask. Default to IBM Plex Sans Arabic + IBM Plex Sans. For a premium or formal tone use Noto Naskh Arabic + Noto Serif. For a playful tone use Tajawal + Poppins. All are free, open fonts.
+- If a logo image is shared, keep it in the conversation and note `logo: "shared in chat"`; logo storage comes in a later version.
+
+## Fill the rest silently
+
+Using the template at `references/brand-profile.template.json` in this skill's folder:
+- `id`: lowercase slug from the name (letters, digits, hyphens), unique among the user's brands.
+- `pillars`: propose 3 to 5 from the niche.
+- `cta_defaults`: write in the brand's language and dialect.
+- `core_hashtags`: 3 to 5, in the brand's language.
+- `claims_sensitivity`: `high` when the niche touches health, nutrition, fitness, medicine, safety, finance or law; otherwise `normal`.
+- `approval.required`: true for Organization accounts; ask for the approver's name only in that case (one short follow-up).
+- `timezone`: from the user's location if known, else `Asia/Kuwait`.
+- `posting_goal_per_week`: ask only if the user mentions a target; otherwise 3. The studio page tracks progress against it.
+
+## Confirm and save
+
+1. Show a short profile card: name, handle, language and dialect, tone, audience, channels, pillars, colors (as swatches with hex), fonts, approval.
+2. Ask for one confirmation: "Save this?" with options Save / Change something.
+3. On Save, write the brand to the hub. If it is the user's first brand, also set `settings/studio.default_brand` to it.
+4. Close with one line: the brand is saved, they can see or edit it on their studio page, and they can now just say what they want to make.
+
+## Editing a brand
+
+When the user asks to change something ("make the bakery color green", "add TikTok"):
+1. Read that brand from the hub, change only what they asked, write it back.
+2. Confirm in one line what changed. Do not re-run the interview.
+
+## Importing from Content Engine v5
+
+If the user mentions an existing Content Engine creator profile, or one is in their memory or shared files, prefill everything from it, show the card, and ask only for what is missing. Never ask a question whose answer is already known.

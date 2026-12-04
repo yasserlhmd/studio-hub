@@ -1,0 +1,129 @@
+{
+ "zip_name": "not-all-plant-based-pack",
+ "brand": {
+  "handle": "@yasserlhmd",
+  "dir": "rtl",
+  "lang": "ar",
+  "swipe_text": "اسحب",
+  "colors": {
+   "primary": "#1f4e9c",
+   "secondary": "#0f2a52",
+   "accent": "#3fa9f5",
+   "background": "#ffffff",
+   "text": "#0f1b2d",
+   "good": "#2e8b57",
+   "bad": "#e07a1f"
+  },
+  "fonts": {
+   "arabic": "IBM Plex Sans Arabic",
+   "latin": "IBM Plex Sans"
+  }
+ },
+ "sets": [
+  {
+   "name": "carousel",
+   "kind": "carousel",
+   "canvas": {
+    "w": 1080,
+    "h": 1350
+   },
+   "items": [
+    {
+     "layout": "cover",
+     "kicker": "تغذية بدون خرافات",
+     "headline": "نباتي = صحي؟\nمو دايماً",
+     "body": "اسحب وشوف الفرق",
+     "art": "plates"
+    },
+    {
+     "layout": "statement",
+     "tone": "brand",
+     "headline": "مو كل نباتي واحد",
+     "body": "البحوث تفرق بين نوعين: نباتي صحي ونباتي مو صحي. والفرق بينهم كبير.",
+     "art": "checkcross"
+    },
+    {
+     "layout": "chips",
+     "tone": "good",
+     "headline": "النباتي الصحي",
+     "items": [
+      "حبوب كاملة",
+      "خضار",
+      "فواكه",
+      "بقوليات",
+      "مكسرات",
+      "زيوت نباتية",
+      "شاي وقهوة"
+     ]
+    },
+    {
+     "layout": "chips",
+     "tone": "bad",
+     "headline": "النباتي مو الصحي",
+     "items": [
+      "مشروبات محلاة",
+      "عصيرات",
+      "خبز ورز أبيض",
+      "بطاطس مقلية",
+      "حلويات"
+     ],
+     "body": "كلها نباتية.. بس مو صحية."
+    },
+    {
+     "layout": "stat",
+     "tone": "brand",
+     "kicker": "أكثر من",
+     "stat_value": "200 ألف",
+     "stat_label": "شخص بتحليل كبير",
+     "art": "arrows",
+     "body": "النباتي الصحي ارتبط بخطر أقل للسكري النوع الثاني وأمراض القلب. والنباتي مو الصحي ارتبط بخطر أعلى.",
+     "body_size": 40
+    },
+    {
+     "layout": "statement",
+     "tone": "brand",
+     "headline": "الجودة أهم من الملصق",
+     "art": "label",
+     "body": "بنفس التحليل، جودة الأكل كانت أهم من درجة التصنيع. اقرا المكونات، مو بس كلمة \"نباتي\"."
+    },
+    {
+     "layout": "cta",
+     "kicker": "خله معاك وقت المقاضي",
+     "headline": "احفظ البوست\nوارجع له",
+     "art": "save",
+     "body": "تابعني للمزيد",
+     "sources": "المصادر: Nutrients 2026، NUTRITION 2026، Harvard T.H. Chan"
+    }
+   ]
+  },
+  {
+   "name": "story",
+   "kind": "story",
+   "canvas": {
+    "w": 1080,
+    "h": 1920
+   },
+   "items": [
+    {
+     "layout": "cover",
+     "kicker": "سؤال سريع",
+     "headline": "نباتي = صحي؟",
+     "art": "plates"
+    },
+    {
+     "layout": "cta",
+     "headline": "الجواب\nبالبوست الجديد",
+     "body": "اضغط الرابط تحت",
+     "art": "save"
+    }
+   ]
+  }
+ ],
+ "texts": {
+  "instagram-caption.txt": "نباتي يعني صحي؟ مو دايماً 👇\nالبحوث تفرق بين أكل نباتي صحي (حبوب كاملة، خضار، فواكه، بقوليات، مكسرات) وأكل نباتي مو صحي (مشروبات محلاة، خبز أبيض، حلويات، بطاطس مقلية).\nالأول ارتبط بخطر أقل للسكري وأمراض القلب، والثاني بخطر أعلى.\nاحفظ البوست وارجع له وقت المقاضي.\n\nالمصادر: Nutrients 2026، NUTRITION 2026، Harvard T.H. Chan\n#نباتي #الكويت #تغذية #أكل_صحي",
+  "tiktok-caption.txt": "نباتي = صحي؟ مو دايماً. شوف الفرق بين النباتي الصحي والنباتي مو الصحي، واحفظ البوست لين تروح المقاضي.\nالمصادر: Nutrients 2026، NUTRITION 2026، Harvard\n#نباتي #تغذية #أكل_صحي #الكويت",
+  "x-thread.txt": "نباتي = صحي؟ مو دايماً.\nالبحوث تفرق بين نوعين من الأكل النباتي، والفرق بينهم كبير 🧵\n\n---\n\nالنباتي الصحي: حبوب كاملة، خضار، فواكه، بقوليات، مكسرات، زيوت نباتية، وحتى الشاي والقهوة.\nالنباتي مو الصحي: مشروبات محلاة، عصيرات، خبز ورز أبيض، بطاطس مقلية، وحلويات.\n\n---\n\nتحليل على أكثر من 200 ألف شخص (عُرض بمؤتمر NUTRITION 2026): النباتي الصحي ارتبط بخطر أقل للسكري النوع الثاني وأمراض القلب، ومو الصحي ارتبط بخطر أعلى.\n\n---\n\nوالمفاجأة: جودة الأكل كانت أهم من درجة التصنيع. يعني اقرا المكونات، مو بس كلمة \"نباتي\" على العلبة.\nالمصادر: Nutrients 2026، Harvard T.H. Chan",
+  "alt-text.txt": "Slide 1: صحنين نباتيين جنب بعض: واحد فيه خضار وحبوب كاملة، والثاني فيه بطاطس مقلية ومشروب غازي. النص: نباتي = صحي؟ مو دايماً\nSlide 2: أيقونة صح وأيقونة خطأ. النص يشرح إن البحوث تفرق بين نباتي صحي ونباتي مو صحي\nSlide 3: أيقونات للحبوب الكاملة والخضار والفواكه والبقوليات والمكسرات والزيوت النباتية والشاي والقهوة\nSlide 4: أيقونات للمشروبات المحلاة والعصيرات والخبز والرز الأبيض والبطاطس المقلية والحلويات\nSlide 5: سهم أخضر نازل للنباتي الصحي وسهم برتقالي طالع للنباتي مو الصحي، مع نص عن خطر السكري وأمراض القلب\nSlide 6: ملصق منتج غذائي مع قائمة المكونات مظللة. النص: الجودة أهم من الملصق\nSlide 7: أيقونة حفظ واسم الحساب مع المصادر",
+  "how-to-post.txt": "How to post this pack\n\nInstagram feed (carousel)\n1. New post, select carousel-01.png to carousel-07.png in order.\n2. Paste instagram-caption.txt.\n3. Advanced settings, accessibility: paste each slide's alt text from alt-text.txt.\n\nInstagram story\n1. Post story-01.png. Add a Poll sticker in the empty lower half: \"إي\" / \"مو دايماً\".\n2. After the carousel is live, post story-02.png with a Link sticker to the carousel in the empty lower half.\n\nTikTok (photo mode)\n1. Upload carousel-01.png to carousel-07.png as a photo post.\n2. Paste tiktok-caption.txt.\n\nX\nPost x-thread.txt as a thread: each part between the --- lines is one post.\n"
+ }
+}

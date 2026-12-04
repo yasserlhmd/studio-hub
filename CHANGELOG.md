@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.15.0 (unreleased)
+
+- New: **collab** skill for creator collabs, customer and staff videos and guests: partner brief, consent text, disclosure, usage rights, Kuwait licence note, tracking checklist on the hub.
+- New: **product-ad** skill and `product_page.py`: product facts and media in page order, rights guide, maker's claims labelled.
+- New: **hook memory** (`hooks.py`): hook styles saved with every script, winners learned from results and head-to-head tests (Instagram trial reels, YouTube A/B tests); used in scripting and idea scores; shown on brand cards.
+- New: **free media finder** (`media_find.py`): Openverse and Wikimedia Commons, business-safe licences by default, credits recorded.
+- QA: ad disclosure check (GRD-3), credits for open images (LIC-2), non-commercial images blocked in commercial posts (LIC-4).
+- Docs: tutorials 9 and 10; all 10 tutorials and the install guide in Arabic; allowed-domains tip.
+
+## 0.14.0
+
+- New: **captions** from speech (faster-whisper), in karaoke, bold and clean styles. Arabic and mixed lines keep the correct word order. SRT export.
+- New: **clipper**, long video to ranked 9:16 shorts with face-following crop, captions, loudness levelling and covers.
+- New: **voiceover**, offline narration (Piper, espeak-ng draft fallback), line timings, slides-to-reel, music ducking.
+- New: **photo cutouts** (rembg) placed on the brand background with a soft shadow.
+- New: **creator watch**, patterns from up to 5 watched accounts per brand, turned into your own ideas.
+- New: **series planner**, recurring series with a fixed look, structure and numbering.
+- New: **crisis mode**, posting holds for light posts, set by the trend radar or from the page; only you turn it off.
+- Studio Hub: Arabic interface toggle, results-over-time chart per brand, series and watch panels, crisis banner, Pause posting.
+- QA: caption check for speech videos (ACC-4); draft voices blocked from posting (LIC-3).
+- Docs: README, getting started, Studio Hub tour, 8 tutorials, FAQ, troubleshooting, licences, architecture, Arabic quick start.
+
+## 0.13.0
+
+- Trend radar with stage, fit, risk and verdicts; Trends tab; ideation reads the radar.
+
+## 0.12.0 and earlier
+
+- Onboarding, Studio Hub, intake, ideation, source analysis, scripting with fact checks, shot list and footage check, production (slides, stories, video from clips, documents), repurpose, QA gate, publish with post packs and reminders, community replies, analytics from screenshots, recycle, ads drafts.

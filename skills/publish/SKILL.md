@@ -1,0 +1,69 @@
+---
+name: publish
+description: Final approval, posting time, ready-to-post pack and posting reminder for Content Studio, then records the post once it is live. Used after the QA gate passes, and when the user says "approve", "approved", "schedule it", "when should I post", "remind me to post", "I posted it", "اعتمد", "متى أنزله", "ذكرني أنزله", "نزلته".
+---
+
+# Approval and posting (easy tier: you tap post)
+
+Output: an approved brief with a posting time, a per-channel post pack on the Studio Hub (files, captions with copy buttons, alt text, steps), a reminder at the posting time, and, after the user posts, `status: published` with the post links. Free: no posting service, no API keys. Posting itself is one tap by the user in each app.
+
+Reference in this skill's folder: `references/best-times.md`.
+
+## Step 1: Load
+
+Follow the `studio-hub` skill. Load the brief and brand. Require `blocks.qa.result` of `pass` or `pass_with_warnings` and `status: awaiting_approval`. If QA has not run, run the `qa` skill first.
+
+## Step 2: Build the post pack (before asking for approval)
+
+For each channel in `where_when.channels`, plus each derivative's channel, build one entry:
+`{ "channel", "label", "files": [asset file names in posting order], "caption", "alt": [one per image, in order], "steps": [numbered, plain, in the user's language], "extras": [text derivatives such as thread posts] }`
+- Files and captions come from `blocks.assets` and `blocks.script`; alt text from the production pack.
+- Steps say exactly what to tap, including stickers, alt text, and where to paste the caption. For X, each thread post is its own copy block.
+- A channel with no fitting file (for example a feed carousel on Snapchat) is skipped with a one-line note.
+
+Pick a suggested time with `references/best-times.md` unless the brief already has `where_when.slot`.
+
+Save `blocks.publish = { "suggested_slot", "slot": null, "channels": [ ... ], "reminder": null, "posted_at": null, "links": {} }`.
+
+## Step 3: Ask for approval
+
+Show in 4 lines: the preview sheet (send it as a file if not already sent in this conversation), the QA verdict, the suggested time with one short reason, and the options (tap where possible): Approve for that time / Approve and pick another time / Changes needed.
+
+External approver (`guardrails.approval_required` with `who.approver`): before the user's final approval, ask whether the approver already said yes. If not, write a short approval request message for the user to send them (preview sheet + caption + time), and set `blocks.approval.external = "requested"`. Record the approver's answer when the user relays it. Never mark external approval yourself.
+
+- Approve: set `blocks.approval = { "approved": true, "at": "<iso>", "external": "<status or null>" }`, `where_when.slot` and `blocks.publish.slot` to the chosen time, `status: scheduled`. Then step 4.
+- Changes needed: record `blocks.approval.changes_requested` in the user's words. Words or facts go back to `scripting`, look and layout to `production`, then QA again. Status stays `awaiting_approval` until the new version is approved.
+- The user may also approve with the "Approve for posting" button on the studio page; when the user next says "continue", treat that as approval at the suggested time unless they name another.
+
+## Step 4: Reminder at the posting time
+
+First read `settings/crisis`. If `active` is true and the brief's motive is sell, engage or inspire (or its tone is playful), do not set a reminder: tell the user in one line that the post is on hold because of crisis mode, keep `status: scheduled`, and set `blocks.publish.on_hold = "crisis"`. When crisis mode ends or the user says to post anyway, remove `on_hold` and continue with this step.
+
+
+Use the first that is available, and tell the user which one in one line:
+1. **Phone calendar** (Claude mobile app device tools): create an event at the slot, 15 minutes long, titled "Post: <topic>", with a 10-minute alert. In the notes put the studio page link and the first caption line.
+2. **Scheduled task**: a one-time scheduled task at the slot whose prompt says: open the user's Studio Hub, find brief `<id>`, and send the user a short message that it is time to post, listing the channels in order. Turn on push notification.
+3. Neither available: tell the user the time and that the post pack is waiting on the studio page.
+
+Save `blocks.publish.reminder = { "type": "calendar | scheduled_task | none", "ref": "<id or null>", "at": "<slot>" }`.
+
+## Step 4b: Extra formats
+
+For each approved item in `blocks.repurpose.items` without a reminder: add its channels to the post pack (files, the reused or shortened caption, steps), set its own reminder at its slot as in step 4, and save `reminder` on the item.
+
+## Step 5: After posting
+
+When the user says they posted, or taps "Mark as posted" on the studio page:
+- Ask once for the post links (optional; they help analytics later).
+- Set `status: published`, `blocks.publish.posted_at`, `blocks.publish.links = { "<channel>": "<url>" }`.
+- Mark the idea in the backlog as used if it came from one.
+- Set two check-ins at 24 hours and 7 days after `posted_at` (or after the slot, if the user has not marked it posted yet), using the same reminder method as step 4. The event notes say which insights screens to screenshot per channel. Save them in `blocks.publish.checkins`.
+- If a reminder call times out or its result is unknown, do not repeat it; tell the user it may or may not have been created and offer to add it again once they confirm.
+- Say in one line when the check-ins are; at each one the `analytics` skill takes over.
+- Say the user can paste or screenshot comments and DMs any time for reply drafts (the `community` skill).
+
+## Rules
+
+- Never post on the user's behalf in this tier. Never ask for passwords.
+- Never change approved content after approval; any change means a new approval.
+- Never use the em-dash character.

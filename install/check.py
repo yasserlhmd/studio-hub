@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Content Studio setup check. Run on your computer:  python3 install/check.py [--install] [--models]
+
+  (no flags)  report what is installed and what is missing
+  --install   install the missing Python packages and the Chromium browser for Playwright
+  --models    pre-download the speech model (small), the cutout model and the default voices,
+              so later steps work offline
+Nothing here is required to use Content Studio inside Claude; it makes the video, caption,
+voice and cutout tools available on your own machine too.
+"""
+import argparse
+import importlib.util
+import platform
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PKGS = [  # (import name, pip name, what for, required)
+    ("playwright", "playwright", "slides, stories, PDFs", True),
+    ("PIL", "pillow", "images and previews", True),
+    ("pptx", "python-pptx", "editable decks", True),
+    ("pypdf", "pypdf", "PDF checks", True),
+    ("fontTools", "fonttools", "fonts for captions", True),
+    ("faster_whisper", "faster-whisper", "captions from speech", False),
+    ("rembg", "rembg[cpu]", "photo cutouts", False),
+    ("cv2", "opencv-python-headless", "face-following crops", False),
+    ("piper", "piper-tts", "offline voiceover", False),
+]
+FFMPEG_HINT = {
+    "Linux": "Arch/CachyOS: sudo pacman -S ffmpeg   Debian/Ubuntu: sudo apt install ffmpeg   Fedora: sudo dnf install ffmpeg",
+    "Darwin": "brew install ffmpeg   (Homebrew: https://brew.sh)",
+    "Windows": "winget install Gyan.FFmpeg   then open a new terminal",
+}
+
+
+def has(mod):
+    return importlib.util.find_spec(mod) is not None
+
+
+def report():
+    ok = True
+    print(f"Python {platform.python_version()} on {platform.system()}")
+    if sys.version_info < (3, 10):
+        print("  ! Python 3.10 or newer is needed"); ok = False
+    for tool in ("ffmpeg", "ffprobe"):
+        p = shutil.which(tool)
+        print(f"  {'ok ' if p else 'MISSING'} {tool}{'' if p else '   -> ' + FFMPEG_HINT.get(platform.system(), 'install FFmpeg')}")
+        ok &= bool(p)
+    for mod, pipname, why, req in PKGS:
+        h = has(mod)
+        tag = "ok " if h else ("MISSING" if req else "optional, not installed")
+        print(f"  {tag} {pipname:24} {why}")
+        if req and not h:
+            ok = False
+    return ok
+
+
+def install():
+    missing = [p for m, p, _, _ in PKGS if not has(m)]
+    if missing:
+        cmd = [sys.executable, "-m", "pip", "install", *missing]
+        if platform.system() == "Linux" and not (sys.prefix != sys.base_prefix):
+            print("note: not in a virtual environment; using --user. A venv is cleaner: python3 -m venv ~/.content-studio && source ~/.content-studio/bin/activate")
+            cmd.insert(4, "--user")
+        print("installing:", " ".join(missing))
+        r = subprocess.run(cmd)
+        if r.returncode != 0 and platform.system() == "Linux":
+            print("retrying with --break-system-packages (Arch, CachyOS and Debian block system-wide pip)")
+            subprocess.run(cmd + ["--break-system-packages"])
+    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"])
+
+
+def models():
+    if has("faster_whisper"):
+        print("speech model (small, about 500 MB)...")
+        from faster_whisper import WhisperModel
+        WhisperModel("small", device="cpu", compute_type="int8")
+    if has("rembg"):
+        print("cutout model (isnet-general-use, about 180 MB)...")
+        from rembg import new_session
+        new_session("isnet-general-use")
+    if has("piper"):
+        sys.path.insert(0, str(ROOT / "skills" / "voiceover" / "scripts"))
+        import voiceover
+        for v in ("ar_JO-kareem-medium", "en_US-lessac-medium"):
+            print(f"voice {v}...")
+            voiceover.ensure_voice(v)
+    sys.path.insert(0, str(ROOT / "skills" / "production" / "scripts"))
+    try:
+        from fonts_ttf import ttf
+        for f in ("Readex Pro", "IBM Plex Sans Arabic"):
+            ttf(f, 700)
+        print("caption fonts ready")
+    except Exception as e:
+        print("fonts skipped:", e)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--install", action="store_true")
+    ap.add_argument("--models", action="store_true")
+    a = ap.parse_args()
+    if a.install:
+        install()
+    if a.models:
+        models()
+    ok = report()
+    print("\nReady." if ok else "\nSome required pieces are missing (see above). Run with --install, and install FFmpeg.")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

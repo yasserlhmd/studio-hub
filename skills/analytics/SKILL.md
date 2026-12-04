@@ -1,0 +1,64 @@
+---
+name: analytics
+description: Reads post results from insight screenshots, compares each post with the brand's own past posts, explains what worked in plain words, and feeds the lessons back into ideas and posting times for Content Studio. Used at the 24-hour and 7-day check-ins after posting, when the user shares insights screenshots, and when they ask "how did it do", "what's working", "weekly report", "شلون سوى البوست", "شنو اللي ينجح عندي".
+---
+
+# Analytics and feedback (easy tier: screenshots)
+
+Output: `blocks.metrics` and `blocks.lessons` on each measured brief, a rolling `stats/<brand-id>` document in the Studio Hub, new ideas in the backlog, and updated posting times. Free: no API keys and no analytics service. The user shares screenshots; Claude reads them.
+
+In this skill's folder:
+- `references/metrics.md`: what to read per platform, the formulas, baselines and verdicts.
+- `scripts/metrics.py`: computes rates, baselines and verdicts. Always use it for the math.
+
+## Step 1: Ask for the right screenshots
+
+At a check-in (24 hours or 7 days after `blocks.publish.posted_at`), or when the user asks, name the exact screens per channel the brief was posted on, for example "Instagram: open the post, tap View insights, screenshot the whole page (scroll for the second half)". Keep it to one message. The user can also send them whenever they like.
+
+## Step 2: Read the numbers
+
+For each screenshot: identify the platform, the post (match by image or caption to a published brief; ask once if unclear), and the date shown. Read every visible number into the fields in `references/metrics.md`. Never guess a hidden or cut-off number: leave it out and note it. Read back the numbers in one compact line per channel so the user can correct a misread.
+
+## Step 3: Compute
+
+1. Write `post.json` for this brief and checkpoint, and `history.json` from the brand's earlier briefs that have `blocks.metrics` (same checkpoint).
+2. Run `python3 scripts/metrics.py --post post.json --history history.json`.
+3. Save `blocks.metrics.<checkpoint> = { "read_at", "channels": { "<channel>": { raw numbers } }, "computed": <script output>, "source": "screenshots" }`.
+4. At the 7-day checkpoint set `status: measured`.
+
+## Step 4: Explain (plain words, no jargon)
+
+In at most 5 lines:
+1. The headline result for the brief's success metric ("Saved by 4.1% of people who saw it").
+2. The verdict against the brand's usual, or "This post sets your starting point" when fewer than 3 earlier posts exist.
+3. What most likely drove it: compare hook, format, topic pillar, posting time and channel with the brand's other posts. Call it a likely reason, not a fact, unless the pattern holds across 3 or more posts.
+4. One thing to repeat and one thing to try differently next time.
+
+Never inflate results, never call a post viral, never blame the platform without evidence.
+
+## Step 5: Feed it back
+
+- Save `blocks.lessons = { "<checkpoint>": { "worked": [...], "try_next": [...], "confidence": "starting point | early signal | solid" } }`.
+- Update `stats/<brand-id>` in the hub: `{ "brand", "updated", "posts_measured", "medians": { "<channel>": { "<rate>": value } }, "best_hours": { "<channel>": ["HH:00", ...] }, "best_formats": [...], "best_pillars": [...] }`. `best_hours` only once 10 or more posts are measured on that channel; until then leave it empty so posting times stay on defaults.
+- Hook memory: add this post to the brand's hook history (`hook_style` = `blocks.script.hook_styles[0]` for the hook that was posted, `format`, `ratio` = the primary ratio from the 7-day result, else 24-hour). Run `python3 scripts/hooks.py --history hooks.json [--tests tests.json]` and save the result as `stats/<brand-id>.hook_styles`. Say a style "works for you" only when the script says so; it needs at least 3 posts or 2 head-to-head wins.
+- Write 1 to 3 new ideas to the idea backlog (shape in the `ideation` skill) built on what worked, with `why_now` "lesson from <topic>". Ideation's scoring already adds +10 for pillars and formats that beat the brand's average.
+- If the brief came from an idea, nothing else changes; the idea is already marked used.
+- If the post is above the brand's usual on its success metric, offer in one line to plan a paid boost with the `ads` skill, and mention that evergreen winners become `recycle` candidates after 30 days.
+
+## Hook tests (optional, free)
+
+When the user wants to learn faster, run a head-to-head test with the platforms' own free tools, one variable at a time:
+- **Instagram trial reels:** post the same reel twice as trial reels, only the hook (first 2 seconds and on-screen text) different. Trial reels go to non-followers first, so the test does not tire the followers. After 72 hours, compare views and average watch time from the screenshots; share the winner with followers.
+- **YouTube:** the A/B test in desktop YouTube Studio compares up to 3 titles or thumbnails and picks the winner by watch time. Record the winning option's style.
+- **Elsewhere:** same post, two hooks, a day apart at the same hour; weaker evidence, mark it `confidence: weak`.
+Save each test in `blocks.script.hook_test = { "test_id", "method", "variants": [ { "hook", "hook_style", "views", "primary" } ], "winner" }` and in the brand's test list for `hooks.py --tests`.
+
+## Weekly digest (optional)
+
+If the user wants it, set up a weekly scheduled task (Saturday morning in the brand's timezone) that reads the hub and sends: posts published this week, 3 wins, 3 lessons, and 5 suggested ideas from the backlog. Off by default.
+
+## Rules
+
+- Numbers only from what the user showed or confirmed. Never fabricate, extrapolate, or quote industry benchmarks as if they were the user's.
+- Small samples: say so.
+- Never use the em-dash character.

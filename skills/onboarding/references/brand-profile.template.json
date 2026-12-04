@@ -1,0 +1,57 @@
+{
+  "id": "brand-slug",
+  "name": "Display name",
+  "handle": "@handle",
+  "account_type": "personal | business | organization",
+  "niche": "What the account is about, one line",
+  "language": "ar | en | ar+en",
+  "dialect": "kuwaiti | gulf | msa | egyptian | levantine | en",
+  "tone": [
+    "friendly",
+    "educational"
+  ],
+  "audience": "Who follows and buys, one or two lines",
+  "channels": [
+    "instagram",
+    "tiktok",
+    "x",
+    "threads",
+    "youtube",
+    "linkedin",
+    "facebook",
+    "snapchat"
+  ],
+  "pillars": [
+    "3 to 5 recurring themes"
+  ],
+  "colors": {
+    "primary": "#000000",
+    "secondary": "#000000",
+    "accent": "#000000",
+    "background": "#ffffff",
+    "text": "#111111"
+  },
+  "fonts": {
+    "arabic": "IBM Plex Sans Arabic",
+    "latin": "IBM Plex Sans"
+  },
+  "logo": null,
+  "cta_defaults": {
+    "sell": "",
+    "teach": "",
+    "follow": ""
+  },
+  "core_hashtags": [],
+  "must_include": [],
+  "must_avoid": [],
+  "claims_sensitivity": "normal | high",
+  "approval": {
+    "required": false,
+    "approver_name": null,
+    "approver_contact": null
+  },
+  "posting_times": [],
+  "timezone": "Asia/Kuwait",
+  "notes": "",
+  "posting_goal_per_week": 3
+}

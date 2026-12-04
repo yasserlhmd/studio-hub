@@ -1,0 +1,76 @@
+{
+  "_note": "Limits change. Keep these conservative and update when a platform rejects a file. Checked against public platform help pages in 2026.",
+  "instagram": {
+    "feed_ratios": {
+      "min": 0.8,
+      "max": 1.91
+    },
+    "story_ratio": 0.5625,
+    "min_width": 1080,
+    "carousel_max_items": 20,
+    "image_max_mb": 30,
+    "formats": [
+      "png",
+      "jpg",
+      "jpeg"
+    ],
+    "caption_max": 2200,
+    "caption_first_line_aim": 125,
+    "hashtags_max_recommended": 5,
+    "hashtags_hard_max": 30
+  },
+  "tiktok": {
+    "photo_ratio_preferred": [
+      0.5625,
+      0.8
+    ],
+    "photo_max_items": 35,
+    "formats": [
+      "png",
+      "jpg",
+      "jpeg",
+      "webp"
+    ],
+    "caption_max": 4000,
+    "hashtags_max_recommended": 5
+  },
+  "x": {
+    "post_max": 280,
+    "images_per_post_max": 4,
+    "image_max_mb": 5,
+    "hashtags_max_recommended": 2
+  },
+  "threads": {
+    "post_max": 500,
+    "hashtags_max_recommended": 1
+  },
+  "linkedin": {
+    "caption_max": 3000,
+    "hashtags_max_recommended": 3
+  },
+  "youtube": {
+    "title_max": 100,
+    "description_max": 5000
+  },
+  "facebook": {
+    "caption_max": 63206
+  },
+  "story_safe_zone": {
+    "top_px": 250,
+    "bottom_px": 340,
+    "canvas_h": 1920
+  },
+  "text_min_px_at_1080": 28,
+  "contrast_min": {
+    "normal": 4.5,
+    "large": 3.0,
+    "large_px": 48
+  },
+  "video": {
+    "w": 1080,
+    "h": 1920,
+    "codec": "h264",
+    "max_s": 180,
+    "recommended_max_s": 90
+  }
+}

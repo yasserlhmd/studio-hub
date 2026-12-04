@@ -1,0 +1,177 @@
+"""Studio Hub in a real browser with a mock db: renders, language toggle, buttons and writes."""
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+pw = pytest.importorskip("playwright.sync_api")
+from hub.seed import seed  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+HUB = ROOT / "skills" / "studio-hub" / "assets" / "hub.html"
+MOCK = (Path(__file__).parent / "hub" / "mock_db.js").read_text()
+
+
+@pytest.fixture()
+def page(tmp_path):
+    with pw.sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 1280, "height": 900})
+        ctx.route(re.compile(r"https://fonts\.(googleapis|gstatic)\.com/.*"), lambda r: r.fulfill(status=200, body=""))
+        ctx.add_init_script("window.__SEED__=" + json.dumps(seed(), ensure_ascii=False) + ";" + MOCK)
+        pg = ctx.new_page()
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        pg.goto(HUB.as_uri())
+        pg.wait_for_function("document.querySelector('#sBrands').textContent==='2'")
+        pg.wait_for_timeout(150)
+        pg.errors = errors
+        yield pg
+        b.close()
+
+
+def writes(pg):
+    return pg.evaluate("window.__writes")
+
+
+def test_renders_without_errors_and_counts(page):
+    assert page.errors == []
+    assert page.inner_text("#sNeed") != "0"
+    assert page.locator("#crisis").is_visible()
+    assert page.locator("#crisisOn").is_hidden()
+
+
+def test_crisis_hold_shown_for_sell_post_only(page):
+    page.click("[data-f=all]")
+    sell = page.locator("article[data-bid=b-sched-sell]")
+    teach = page.locator("article", has_text="مو كل نباتي صحي")
+    assert "On hold" in sell.inner_text()
+    assert "On hold" not in teach.inner_text()
+
+
+def test_resume_post_writes_flag(page):
+    page.click("[data-f=all]")
+    page.locator("article[data-bid=b-sched-sell]").locator("[data-a=resume-crisis]").click()
+    page.wait_for_timeout(50)
+    w = writes(page)[-1]
+    assert w["path"] == "briefs/b-sched-sell" and w["d"]["blocks"]["publish"]["resume_in_crisis"] is True
+    # deep merge kept the rest of the publish block
+    assert page.evaluate("window.__store.briefs['b-sched-sell'].blocks.publish.channels.length") == 1
+
+
+def test_crisis_off_then_two_tap_on(page):
+    page.click("[data-a=crisis-off]")
+    page.wait_for_timeout(50)
+    assert page.locator("#crisis").is_hidden()
+    btn = page.locator("#crisisOn")
+    btn.click()
+    assert writes(page)[-1]["d"]["active"] is False  # first tap only arms
+    btn.click()
+    page.wait_for_timeout(50)
+    assert writes(page)[-1]["d"]["active"] is True and page.locator("#crisis").is_visible()
+
+
+def test_confirm_and_hook_and_script(page):
+    page.locator("[data-a=confirm][data-id=b-draft]").click()
+    page.wait_for_timeout(30)
+    assert writes(page)[-1] == {"op": "update", "path": "briefs/b-draft", "d": writes(page)[-1]["d"]} and writes(page)[-1]["d"]["status"] == "confirmed"
+    page.locator("[data-a=hook][data-id=b-script][data-k='1']").click()
+    page.wait_for_timeout(30)
+    assert page.evaluate("window.__store.briefs['b-script'].blocks.script.hooks[0]").startswith("١٪")
+    page.locator("[data-a=approve-script][data-id=b-script]").click()
+    page.wait_for_timeout(30)
+    s = page.evaluate("window.__store.briefs['b-script'].blocks")
+    assert s["script"]["approved"] is True and s["research"]["claims"]  # research kept
+
+
+def test_mark_as_posted_with_link(page):
+    page.click("[data-f=all]")
+    card = page.locator("article", has_text="مو كل نباتي صحي")
+    card.locator("input[name=l_instagram]").fill("https://instagram.com/p/x")
+    card.locator("input[name=l_x]").fill("not a url")
+    card.locator("form.posted button").click()
+    page.wait_for_timeout(50)
+    b = page.evaluate("window.__store.briefs['b-sched-teach']")
+    assert b["status"] == "published" and b["blocks"]["publish"]["links"] == {"instagram": "https://instagram.com/p/x"}
+
+
+def test_unsafe_links_dropped(page):
+    page.goto(page.url.split("#")[0] + "#trends")
+    page.wait_for_timeout(100)
+    html = page.inner_html("main")
+    assert "javascript:" not in html and "https://example.com/a" in html and "https://example.com/p1" in html
+
+
+def test_trend_to_idea_and_series_pause(page):
+    page.goto(page.url.split("#")[0] + "#trends")
+    page.wait_for_timeout(80)
+    page.click("[data-a=trend-idea]")
+    page.wait_for_timeout(30)
+    w = writes(page)[-1]
+    assert w["op"] == "set" and w["path"].startswith("ideas/idea-") and w["d"]["status"] == "picked_on_page"
+    page.goto(page.url.split("#")[0] + "#ideas")
+    page.wait_for_timeout(80)
+    page.click("[data-a=series-pause]")
+    page.wait_for_timeout(30)
+    assert page.evaluate("window.__store.series['series-myth'].status") == "paused"
+
+
+def test_results_chart_has_bars_and_median(page):
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    card = page.locator("article.bc", has_text="@yasserlhmd")
+    assert card.locator("svg.chart rect").count() == 4
+    assert "median" in card.locator("svg.chart").text_content()
+
+
+def test_arabic_toggle(page):
+    page.click("#langBtn")
+    page.wait_for_timeout(80)
+    assert page.evaluate("document.documentElement.dir") == "rtl"
+    assert page.inner_text("#tBriefs") == "الطلبات"
+    assert page.inner_text("#langBtn") == "English"
+    assert page.evaluate("localStorage.getItem('cs_lang')") == "ar"
+    assert writes(page)[-1] == {"op": "update", "path": "settings/studio", "d": {"lang": "ar"}}
+    # no leftover English UI labels in the briefs view (brand data aside)
+    txt = page.inner_text("#vBriefs")
+    leftovers = [w for w in ["Your turn", "Details", "Confirm", "Cancel", "Approve", "Needs you", "All brands", "Milestones", "On hold", "Post pack"] if w in txt]
+    assert leftovers == []
+    assert page.errors == []
+
+
+def test_open_sections_and_typing_survive_live_updates(page):
+    page.click("[data-f=all]")
+    card = page.locator("article", has_text="مو كل نباتي صحي")
+    card.locator("summary", has_text="Details").click()
+    card.locator("input[name=l_instagram]").fill("https://instagram.com/p/keep")
+    page.evaluate("window.__store.briefs['b-draft'].updated='x'")
+    page.locator("[data-a=confirm][data-id=b-draft]").click()  # triggers a snapshot and re-render
+    page.wait_for_timeout(80)
+    card = page.locator("article", has_text="مو كل نباتي صحي")
+    assert card.locator("details:has(summary:text('Details'))").get_attribute("open") is not None
+    assert card.locator("input[name=l_instagram]").input_value() == "https://instagram.com/p/keep"
+
+
+def test_mobile_arabic_no_horizontal_overflow(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click("#langBtn")
+    for tab in ("", "#calendar", "#trends", "#ideas", "#brands"):
+        page.goto(page.url.split("#")[0] + tab)
+        page.wait_for_timeout(80)
+        over = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        assert over <= 1, f"{tab or '#briefs'} overflows by {over}px"
+
+
+def test_collab_checklist_and_hook_styles(page):
+    page.click("[data-f=all]")
+    card = page.locator("article", has_text="فيديو زبون")
+    assert "Collab" in card.inner_text() and "Gifted" in card.inner_text()
+    card.locator("[data-a=collab-ck][data-k=consent]").click()
+    page.wait_for_timeout(50)
+    ck = page.evaluate("window.__store.briefs['b-collab'].blocks.collab.checklist")
+    assert ck == {"brief_sent": True, "consent": True}
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    assert "Myth flip, Question" in page.locator("article.bc", has_text="@yasserlhmd").inner_text()

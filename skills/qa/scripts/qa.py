@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""Content Studio QA gate: automated pre-posting checks.
+
+Usage:
+  python3 qa.py --design design.json --brief brief.json --pack OUTDIR [--visual visual.json] [--report qa-report.json]
+
+design.json: the production design spec (brand, sets, texts).
+brief.json:  the brief (who, where_when, guardrails, blocks.research, blocks.script).
+visual.json: optional list of visual checks Claude made by looking at the renders:
+             [{"id": "VIS-1", "area": "arabic", "status": "pass|warn|fail", "detail": "..."}]
+Exit code 0 = pass or warnings only, 1 = at least one fail.
+"""
+import argparse, json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SPECS = json.loads((HERE.parent / "references" / "platform-specs.json").read_text(encoding="utf-8"))
+OFL_FONTS = {"IBM Plex Sans Arabic", "IBM Plex Sans", "Tajawal", "Noto Naskh Arabic", "Noto Serif",
+             "Poppins", "Cairo", "Noto Sans Arabic"}
+EMDASH = "\u2014"
+AR_DIGITS = re.compile(r"[٠-٩۰-۹]")
+LAT_DIGITS = re.compile(r"[0-9]")
+HASHTAG = re.compile(r"#[\w؀-ۿ_]+")
+RISKY_EN = re.compile(r"\b(causes?|prevents?|cures?|guarantee[sd]?|proven to|100% safe)\b", re.I)
+RISKY_AR = re.compile(r"(يعالج|يشفي|يمنع|يسبب|مضمون|علاج نهائي|يقضي على)")
+
+checks = []
+
+
+def add(cid, area, status, detail, fix=None):
+    checks.append({"id": cid, "area": area, "status": status, "detail": detail, **({"fix": fix} if fix else {})})
+
+
+def lum(hexc):
+    h = hexc.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def contrast(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--design", required=True)
+    ap.add_argument("--brief", required=True)
+    ap.add_argument("--pack", required=True)
+    ap.add_argument("--visual")
+    ap.add_argument("--report", default=None)
+    a = ap.parse_args()
+
+    design = json.loads(Path(a.design).read_text(encoding="utf-8"))
+    brief = json.loads(Path(a.brief).read_text(encoding="utf-8"))
+    pack = Path(a.pack)
+    brand = design.get("brand", {})
+    colors = brand.get("colors", {})
+    channels = brief.get("where_when", {}).get("channels", []) or []
+    texts = design.get("texts", {}) or {}
+    blocks = brief.get("blocks", {}) or {}
+    script = blocks.get("script", {}) or {}
+    claims = (blocks.get("research", {}) or {}).get("claims", []) or []
+    guard = brief.get("guardrails", {}) or {}
+
+    # ---------- SPEC: files ----------
+    from PIL import Image
+
+    for s in design.get("sets", []):
+        kind = s.get("kind", "carousel")
+        files = sorted(pack.glob(f"{s['name']}-[0-9][0-9].png"))
+        if len(files) != len(s.get("items", [])):
+            add("SPEC-0", "specs", "fail", f"{s['name']}: expected {len(s['items'])} files, found {len(files)}", "re-render")
+        bad = []
+        for f in files:
+            with Image.open(f) as im:
+                w, h = im.size
+            ratio = w / h
+            mb = f.stat().st_size / 1e6
+            if kind in ("story", "reel"):
+                ok = abs(ratio - SPECS["instagram"]["story_ratio"]) < 0.01
+            else:
+                ok = SPECS["instagram"]["feed_ratios"]["min"] - 0.005 <= ratio <= SPECS["instagram"]["feed_ratios"]["max"]
+            if not ok or w < SPECS["instagram"]["min_width"] or mb > SPECS["x"]["image_max_mb"]:
+                bad.append(f"{f.name} {w}x{h} {mb:.1f}MB")
+        if bad:
+            add("SPEC-1", "specs", "fail", f"{s['name']}: size, ratio or file size out of range: " + "; ".join(bad), "re-render at the right canvas")
+        else:
+            add("SPEC-1", "specs", "pass", f"{s['name']}: {len(files)} files, sizes and ratios fit {kind} on all channels")
+        if kind == "carousel":
+            n = len(files)
+            if "instagram" in channels and n > SPECS["instagram"]["carousel_max_items"]:
+                add("SPEC-2", "specs", "fail", f"Instagram carousels allow {SPECS['instagram']['carousel_max_items']} items, this has {n}")
+            elif "tiktok" in channels and n > SPECS["tiktok"]["photo_max_items"]:
+                add("SPEC-2", "specs", "fail", f"TikTok photo posts allow {SPECS['tiktok']['photo_max_items']} items, this has {n}")
+            else:
+                add("SPEC-2", "specs", "pass", f"{n} slides is within carousel limits")
+
+    # ---------- SPEC: videos ----------
+    import subprocess as _sp
+    for v in sorted(pack.glob("*.mp4")):
+        pr = json.loads(_sp.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(v)],
+                                capture_output=True, text=True).stdout or "{}")
+        vs = next((x for x in pr.get("streams", []) if x.get("codec_type") == "video"), {})
+        has_a = any(x.get("codec_type") == "audio" for x in pr.get("streams", []))
+        w, h = int(vs.get("width", 0) or 0), int(vs.get("height", 0) or 0)
+        dur = float(pr.get("format", {}).get("duration", 0) or 0)
+        vspec = SPECS.get("video", {})
+        probs = []
+        OK_SIZES = {(1080, 1920): "9:16 reel", (1080, 1350): "4:5 feed video", (1080, 1080): "square feed video", (1920, 1080): "landscape video"}
+        if (w, h) not in OK_SIZES:
+            probs.append(f"{w}x{h} (use 1080x1920 for Reels, Shorts and TikTok; 1080x1350 or 1080x1080 for feed video)")
+        elif (w, h) != (1080, 1920) and re.search(r"reel|short|tiktok|story", v.name, re.I):
+            probs.append(f"{w}x{h} is a {OK_SIZES[(w, h)]}; this file is named as a vertical video and needs 1080x1920")
+        elif (w, h) != (1080, 1920):
+            add("SPEC-3b", "specs", "warn", f"{v.name}: {OK_SIZES[(w, h)]}; posts in the feed, not full screen. Use the reel version for Reels")
+        if vs.get("codec_name") != "h264":
+            probs.append(f"codec {vs.get('codec_name')} (H.264 is safest)")
+        if dur > vspec.get("max_s", 180):
+            probs.append(f"{dur:.0f}s is longer than {vspec.get('max_s', 180)}s")
+        add("SPEC-3", "specs", "fail" if probs else "pass",
+            f"{v.name}: " + ("; ".join(probs) if probs else f"{w}x{h} H.264, {dur:.1f}s"))
+        if dur > vspec.get("recommended_max_s", 90):
+            add("SPEC-4", "specs", "warn", f"{v.name}: {dur:.0f}s; short-form performs best under {vspec.get('recommended_max_s', 90)}s")
+        if not has_a:
+            add("SPEC-5", "specs", "warn", f"{v.name}: no audio track; some apps reject silent uploads")
+        else:
+            r = _sp.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(v), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
+            mv = re.findall(r"mean_volume:\s+(-?[\d.]+) dB", r.stderr)
+            if mv and float(mv[-1]) < -60:
+                add("SPEC-5", "specs", "warn", f"{v.name}: silent; add a sound in the app (Instagram and TikTok offer licensed music for free)")
+
+    # ---------- SPEC: documents ----------
+    for d in sorted(pack.glob("*.pdf")):
+        try:
+            from pypdf import PdfReader
+            n = len(PdfReader(str(d)).pages)
+            add("SPEC-6", "specs", "pass" if n else "fail", f"{d.name}: {n} pages")
+        except Exception as e:  # noqa: BLE001
+            add("SPEC-6", "specs", "warn", f"{d.name}: could not open to count pages ({e.__class__.__name__})")
+
+    # ---------- CAPTIONS ----------
+    caps = {c.get("channel"): c.get("text", "") + ("\n" + " ".join(c.get("hashtags", [])) if c.get("hashtags") and not HASHTAG.search(c.get("text", "")) else "")
+            for c in script.get("captions", [])}
+    for fname, t in texts.items():
+        m = re.match(r"(\w+)-caption\.txt$", fname)
+        if m:
+            caps[m.group(1)] = t
+    limits = {"instagram": SPECS["instagram"]["caption_max"], "tiktok": SPECS["tiktok"]["caption_max"],
+              "threads": SPECS["threads"]["post_max"], "linkedin": SPECS["linkedin"]["caption_max"],
+              "facebook": SPECS["facebook"]["caption_max"], "x": SPECS["x"]["post_max"]}
+    for ch, t in caps.items():
+        lim = limits.get(ch)
+        n = len(t)
+        tags = len(HASHTAG.findall(t))
+        rec = SPECS.get(ch, {}).get("hashtags_max_recommended")
+        if lim and n > lim:
+            add("CAP-1", "captions", "fail", f"{ch} caption is {n} characters, limit {lim}", "shorten caption")
+        else:
+            add("CAP-1", "captions", "pass", f"{ch} caption {n} characters" + (f" (limit {lim})" if lim else ""))
+        if rec is not None and tags > rec:
+            add("CAP-2", "captions", "warn", f"{ch}: {tags} hashtags, {rec} or fewer recommended")
+        if ch == "instagram":
+            first = t.strip().split("\n")[0]
+            if len(first) > SPECS["instagram"]["caption_first_line_aim"]:
+                add("CAP-3", "captions", "warn", f"Instagram first line is {len(first)} characters; only about 125 show before 'more'")
+    for fname, t in texts.items():
+        if "thread" in fname:
+            parts = [p.strip() for p in re.split(r"\n-{3,}\n", t) if p.strip()]
+            over = [f"post {i} = {len(p)}" for i, p in enumerate(parts, 1) if len(p) > SPECS["x"]["post_max"]]
+            add("CAP-4", "captions", "fail" if over else "pass",
+                ("X posts over 280: " + ", ".join(over)) if over else f"X thread: {len(parts)} posts, all within 280")
+
+    # ---------- TEXT: em-dash, digits ----------
+    all_design_text = []
+    for s in design.get("sets", []):
+        for it in s.get("items", []):
+            for k in ("kicker", "headline", "body", "stat_value", "stat_label", "sources"):
+                if it.get(k):
+                    all_design_text.append(str(it[k]))
+            all_design_text += [str(x) for x in it.get("items", [])]
+    everything = "\n".join(all_design_text + list(texts.values()) + list(caps.values()))
+    add("TXT-1", "text", "fail" if EMDASH in everything else "pass",
+        "Em-dash found in text" if EMDASH in everything else "No em-dash anywhere", "replace with comma, colon or period" if EMDASH in everything else None)
+    if AR_DIGITS.search(everything) and LAT_DIGITS.search(everything):
+        add("TXT-2", "text", "warn", "Mixed Arabic-Indic and Western digits; use one style")
+    else:
+        add("TXT-2", "text", "pass", "Digit style consistent")
+    has_ar = bool(re.search(r"[؀-ۿ]", " ".join(all_design_text)))
+    if has_ar and brand.get("dir", "rtl") != "rtl":
+        add("TXT-3", "text", "fail", "Arabic content rendered left-to-right", "set brand.dir to rtl")
+    else:
+        add("TXT-3", "text", "pass", "Text direction matches language")
+
+    # ---------- ACCESSIBILITY ----------
+    feed_imgs = sum(len(s.get("items", [])) for s in design.get("sets", []) if s.get("kind", "carousel") != "story")
+    alt = texts.get("alt-text.txt", "")
+    alt_lines = [l for l in alt.splitlines() if l.strip()]
+    if feed_imgs and len(alt_lines) < feed_imgs:
+        add("ACC-1", "accessibility", "fail", f"Alt text for {len(alt_lines)} of {feed_imgs} feed images", "write the missing alt text")
+    else:
+        add("ACC-1", "accessibility", "pass", f"Alt text present for all {feed_imgs} feed images")
+
+    C = {"primary": colors.get("primary", "#1f4e9c"), "secondary": colors.get("secondary", "#0f2a52"),
+         "accent": colors.get("accent", "#3fa9f5"), "bg": colors.get("background", "#ffffff"),
+         "text": colors.get("text", "#111111"), "good": colors.get("good", "#2e8b57"), "bad": colors.get("bad", "#e07a1f")}
+    pairs = {}
+    for s in design.get("sets", []):
+        for it in s.get("items", []):
+            L = it.get("layout", "statement")
+            tone = C.get(it.get("tone", "brand"), C["primary"]) if it.get("tone") in ("good", "bad") else C["primary"]
+            if L == "cover":
+                pairs[("headline/body", "#ffffff", C["secondary"], True)] = 1
+                if it.get("kicker"):
+                    pairs[("kicker", C["accent"], C["secondary"], False)] = 1
+            elif L == "cta":
+                pairs[("text", "#ffffff", C["primary"], False)] = 1
+            else:
+                pairs[("body", C["text"], C["bg"], False)] = 1
+                if it.get("kicker"):
+                    pairs[("kicker", tone, C["bg"], False)] = 1
+                if L == "stat":
+                    pairs[("big number", tone, C["bg"], True)] = 1
+    low = []
+    for (role, fg, bg, large) in pairs:
+        r = contrast(fg, bg)
+        need = SPECS["contrast_min"]["large" if large else "normal"]
+        if r < need:
+            low.append(f"{role} {fg} on {bg} = {r:.1f}:1 (needs {need})")
+    add("ACC-2", "accessibility", "fail" if low else "pass",
+        ("Low contrast: " + "; ".join(low)) if low else f"All {len(pairs)} text and background pairs meet contrast minimums",
+        "darken the text color or lighten the background" if low else None)
+    small = []
+    for s in design.get("sets", []):
+        for idx, it in enumerate(s.get("items", []), 1):
+            for k in ("headline_size", "body_size"):
+                if it.get(k) and it[k] < SPECS["text_min_px_at_1080"]:
+                    small.append(f"{s['name']} item {idx} {k}={it[k]}")
+    add("ACC-3", "accessibility", "fail" if small else "pass", ("Text too small: " + ", ".join(small)) if small else "All text at or above 28px")
+
+    # ACC-4: videos with speech should carry captions (most viewers watch muted)
+    fmt = brief.get("format", {}) or {}
+    speech = fmt.get("source") in ("real", "mixed") or bool(blocks.get("footage")) or bool(blocks.get("voiceover"))
+    vids = list(pack.glob("*.mp4"))
+    if vids and speech:
+        capb = blocks.get("captions") or {}
+        if capb.get("srt_file") or capb.get("words_file") or capb.get("skipped_reason"):
+            add("ACC-4", "accessibility", "pass", "Speech video has captions" if not capb.get("skipped_reason") else f"Captions skipped: {capb['skipped_reason']}")
+        else:
+            add("ACC-4", "accessibility", "warn", "Video with speech has no captions recorded", "run the captions skill, or record why they are skipped")
+    v = blocks.get("voiceover") or {}
+    if v.get("draft_voice"):
+        add("LIC-3", "licenses", "fail", "Narration uses the espeak draft voice", "regenerate with a Piper voice or the user's own recording")
+
+    # ---------- CLAIMS ----------
+    used = [c for c in claims if c.get("status") in ("verified", "corrected", "user_supplied")]
+    bad_status = [c for c in claims if c.get("status") == "unverified"]
+    has_sources = bool(re.search(r"(المصادر|المصدر|Sources?:)", everything))
+    if used and not has_sources:
+        add("CLM-1", "claims", "fail", "Content uses researched claims but has no sources line", "add sources line to last slide and caption")
+    else:
+        add("CLM-1", "claims", "pass", "Sources line present" if used else "No researched claims used")
+    risky = sorted(set(RISKY_EN.findall(everything) + RISKY_AR.findall(everything)))
+    if risky:
+        add("CLM-2", "claims", "fail" if guard.get("claims_check") else "warn",
+            "Cause-and-effect or promise words found: " + ", ".join(risky), "use 'linked to' or 'associated with' wording")
+    else:
+        add("CLM-2", "claims", "pass", "No cause-and-effect or promise wording")
+    if bad_status:
+        add("CLM-3", "claims", "fail", f"{len(bad_status)} unverified claim(s) still in research; confirm they are not used", "drop or verify")
+    else:
+        add("CLM-3", "claims", "pass", f"{len(used)} claims verified or supplied; none left unverified")
+    user_sup = [c["claim"] for c in claims if c.get("status") == "user_supplied"]
+    if user_sup:
+        add("CLM-4", "claims", "warn", "Please double-check your own facts: " + "; ".join(user_sup))
+
+    # ---------- GUARDRAILS ----------
+    miss = [m for m in guard.get("must_include", []) if m and m.lower() not in everything.lower()]
+    hit = [m for m in guard.get("must_avoid", []) if m and m.lower() in everything.lower()]
+    add("GRD-1", "brand", "fail" if miss else "pass", ("Missing required: " + ", ".join(miss)) if miss else "Required phrases present (or none set)")
+    add("GRD-2", "brand", "fail" if hit else "pass", ("Contains avoided: " + ", ".join(hit)) if hit else "No avoided words")
+    # GRD-3: paid, gifted or barter content must be disclosed in every caption
+    collab = blocks.get("collab") or {}
+    paid = (collab.get("pay") or {}).get("kind") in ("paid", "gifted", "barter") or (brief.get("why") or {}).get("paid_promotion")
+    if paid:
+        caps = {k: v for k, v in texts.items() if "caption" in k or "thread" in k}
+        undisclosed = [k for k, v in caps.items() if not re.search(r"(#ad\b|#إعلان|إعلان|paid partnership|شراكة مدفوعة)", str(v)[:200], re.I)]
+        add("GRD-3", "brand", "fail" if undisclosed or not caps else "pass",
+            ("No ad disclosure at the start of: " + ", ".join(undisclosed or ["any caption"])) if (undisclosed or not caps) else "Ad disclosure present in every caption",
+            "add إعلان or #ad at the start, and turn on the platform's paid partnership label")
+    add("BRD-1", "brand", "pass" if brand.get("handle") else "warn", "Handle on every frame" if brand.get("handle") else "No handle on frames")
+
+    # ---------- LICENSING ----------
+    fonts = set((brand.get("fonts") or {}).values())
+    nonfree = [f for f in fonts if f not in OFL_FONTS]
+    ext_imgs = [it for s in design.get("sets", []) for it in s.get("items", []) if any(k in it for k in ("image", "photo", "image_url")) and it.get("photo_source") != "user"]
+    add("LIC-1", "licensing", "fail" if nonfree else "pass",
+        ("Fonts not on the free list: " + ", ".join(nonfree)) if nonfree else "Fonts are open-licensed (SIL OFL): " + ", ".join(sorted(fonts)))
+    open_imgs = [it for it in ext_imgs if it.get("photo_source") in ("openverse", "wikimedia", "maker") and it.get("photo_credit")]
+    unknown = [it for it in ext_imgs if it not in open_imgs]
+    def _creator(it):
+        c = it.get("photo_credit", "")
+        return c.split(" by ", 1)[1].split(",")[0].strip().lower() if " by " in c else ""
+    uncredited = [it for it in open_imgs if it.get("photo_license") not in ("cc0", "pdm") and (not _creator(it) or _creator(it) not in everything.lower())]
+    nc = [it for it in open_imgs if str(it.get("photo_license", "")).startswith("by-nc")]
+    if unknown:
+        add("LIC-2", "licensing", "warn", f"{len(unknown)} items use outside images with no recorded source and licence", "use your own photos or the free media finder, which records the licence")
+    elif uncredited:
+        add("LIC-2", "licensing", "fail", f"{len(uncredited)} openly licensed images need a credit in the caption or sources line", "add the CREDITS.txt line")
+    else:
+        add("LIC-2", "licensing", "pass", (f"{len(open_imgs)} openly licensed images, credited where required" if open_imgs else "No outside images; art is original vector shapes or the user's own photos"))
+    if nc and (brief.get("why") or {}).get("motive_primary") in ("sell", "advocate") or (nc and (blocks.get("collab") or {}).get("pay")):
+        add("LIC-4", "licensing", "fail", "Non-commercial licensed images in a commercial post", "replace them with CC0, CC BY or your own photos")
+
+    # ---------- VISUAL (from Claude's look) ----------
+    if a.visual:
+        for v in json.loads(Path(a.visual).read_text(encoding="utf-8")):
+            checks.append(v)
+
+    fails = [c for c in checks if c["status"] == "fail"]
+    warns = [c for c in checks if c["status"] == "warn"]
+    result = "fail" if fails else ("pass_with_warnings" if warns else "pass")
+    report = {"result": result, "counts": {"pass": sum(c["status"] == "pass" for c in checks), "warn": len(warns), "fail": len(fails)}, "checks": checks}
+    out = Path(a.report) if a.report else pack / "qa-report.json"
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({"result": result, **report["counts"], "report": str(out)}))
+    for c in fails + warns:
+        print(f"{c['status'].upper():5} {c['id']:6} {c['detail']}")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

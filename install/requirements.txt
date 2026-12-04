@@ -1,0 +1,13 @@
+# Content Studio optional local tools (all free and open). Install with:
+#   python3 -m pip install -r install/requirements.txt
+playwright>=1.40        # rendering slides, PDFs (Apache-2.0)
+pillow>=10              # images (MIT-CMU)
+python-pptx>=0.6.21     # editable decks (MIT)
+pypdf>=4                # PDF checks (BSD-3)
+fonttools>=4.40         # fonts for captions (MIT)
+faster-whisper>=1.0     # captions from speech (MIT)
+rembg[cpu]>=2.0.50      # photo cutouts (MIT)
+opencv-python-headless>=4.8  # face-following crops (Apache-2.0)
+piper-tts>=1.2          # offline voiceover (GPL-3.0, optional)
+auto-editor>=24         # removing pauses (Unlicense, optional)
+pytest>=7               # tests, for contributors
