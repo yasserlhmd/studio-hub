@@ -1,0 +1,42 @@
+---
+name: character-lab
+description: Puts the same person or character into new images and videos for a profile, with consent. From a few photos or a short video of the user, someone who agreed in writing, or an original character, it makes new images of them in new scenes, talking videos from a voice track, and short clips. Used when the user says "use my face", "make a video of me saying this", "my avatar", "a character for my page", "put me in a cafe", "same character in a new scene", "شخصيتي", "فيديو لي وأنا أتكلم", "أفاتار", "نفس الشخصية في مكان ثاني".
+---
+
+# Character lab: you or your character, in new images and videos
+
+Script: `scripts/character.py` in this skill's folder. Characters live in `~/.content-studio/characters/<id>/` (consent, reference stills, a short description). Keep the chosen reference stills as Studio Hub assets and the character in the profile (`characters` list) so it survives a new session.
+
+## Step 0: who is it, and consent
+
+Ask once: is this you, someone who agreed in writing, or an original character you own?
+- `consent --id ID --name "..." --relation self`
+- `--relation consented --note "where the written consent is"` for anyone else (a staff member, a client's spokesperson).
+- `--relation original --note "who created it"` for a character the user made or commissioned and owns.
+Never make images or videos of a public figure, a celebrity, a politician, a child who isn't the user's own (and even then, ask whether it's wise), or a character owned by someone else (from films, games, cartoons or brands). Never make someone appear to say or endorse something they didn't. If asked, explain in one sentence and offer an original character instead.
+
+## Step 1: register
+
+`character.py register --id ID photo1.jpg photo2.jpg clip.mp4 --describe "short beard, navy shirt"`
+- Best from 3 to 6 clear photos (face visible, good light, different angles) or a 10 to 30 second video; the sharpest frames with a visible face are kept.
+- Show the chosen reference stills and ask "these ones?" before using them.
+
+## Step 2: make
+
+| Want | Command | Notes |
+|---|---|---|
+| A new image in a new place | `image --id ID --prompt "in a bright cafe, holding a cup" --out dir` | Qwen-Image-Edit (Apache-2.0), keeps the face and look |
+| The character saying a voice track | `talk --id ID --audio vo.wav --out talk.mp4` | Lip-synced on a free Space (about 9 s per part, joined); if the free allowance is out, a moving still with the voice, clearly marked not lip-synced |
+| A short clip from a new image | `scene --id ID --image new.png --prompt "turns and smiles" --out clip.mp4` | Wan 2.2 (Apache-2.0), 3 to 5 seconds |
+
+Voice for `talk` comes from the voice lab: the user's cleaned reading, another voice with their pronunciation, or their cloned voice.
+
+Look at every result before showing it: the face matches the references, no extra fingers or warped text, the mouth moves with the words (for `talk`). Make it again with a new seed or another reference if not.
+
+## Rules
+
+- No consent record, nothing is made. The script refuses, and so do you.
+- Every output gets `<file>.ai.json` with the consent; `qa` checks it (AI-5, AI-6) and the post pack adds the platform's AI label step. The caption says the video is AI-made when a real person appears to speak words they didn't record.
+- A character belongs to one profile. Never reuse a client's character elsewhere.
+- Free Spaces share a small daily GPU allowance: when it's out, say so and offer later, the user's computer, or filming for real.
+- Never use the em-dash character.

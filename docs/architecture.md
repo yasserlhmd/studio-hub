@@ -25,7 +25,8 @@ Creator intention -> 1 Intake -> Route?
 -> 4 Research + scripting -> creator approves -> Real footage?
    yes -> 5 Shot list + footage check -> creator films (long recordings -> 20 Clipper)
 -> 6 Production (+ photo cutouts, 23 free stock, 24 AI media) -> 6d Cinema finish -> 6e Motion graphics
-   -> speech? 19 Captions | narrated? 21 Voiceover -> 19
+   -> speech? 19 Captions (34 script-guided) | narrated? 21 Voiceover (32 Voice lab: teleprompter read) -> 19
+   -> on screen? 33 Character lab (consent, images, talking video)
 -> 7 Repurpose -> 8 QA gate (fix loop to 6) -> 9 Approval (external approver optional)
 -> Crisis mode on? yes: hold light posts | no -> 10 Post pack + reminder -> creator posts
 -> 24 h / 7 d timers -> creator sends screenshots -> 12 Analytics + lessons
@@ -64,6 +65,8 @@ Brief status flow: `draft -> confirmed -> scripting -> producing -> in_qa -> awa
 | `production/scripts/media_find.py` | Free stock photos, video, sound and icons (Openverse, Wikimedia, NASA, AIC, Cleveland, Iconify; Pixabay, Pexels, Freesound with keys) with credits |
 | `production/scripts/grade.py` | Colour looks, LUT export, auto exposure, stabilizing, grain, vignette, letterbox, transitions, speed |
 | `production/scripts/motion.py` | Animated icons and Lottie rendering |
+| `voice-lab/scripts/voicelab.py` | Consent, clean reading, script alignment and pronunciation notes, voice conversion, cloned voice for new scripts, splice |
+| `character-lab/scripts/character.py` | Consent, reference stills from photos or video, new images, talking videos, short clips |
 | `inspiration/scripts/board.py` | Are.na references, palette with contrast pairs, moodboard image |
 | `install/check.py` | Package, model and download-host checks (`--json` for the setup skill) |
 | `install/validate_plugin.py` | Release checks and the version guard |

@@ -11,6 +11,8 @@ Everything in `../onboarding/references/brand-profile.template.json`, plus:
 | `kind` | `personal`, `business`, `client` (a project for someone else) or `organization`. Older profiles have `account_type` instead; read that when `kind` is missing. |
 | `status` | `active` (default) or `archived` (hidden from pickers, data kept). |
 | `client` | For `client` profiles: `{ name, contact, ends, billing_note }`. |
+| `voice` | From the voice lab: `{ "consent": {"name", "relation", "date"}, "sample_asset": "<hub asset>", "notes": { "script word": "spoken spelling" }, "choice": "own" | "converted" | "cloned" }`. Notes are only the ones the user confirmed. |
+| `characters` | From the character lab: `[ { "id", "name", "relation": "self" | "consented" | "original", "consent_note", "refs": ["<hub asset>"], "describe" } ]`. Never shared with another profile. |
 | `accounts` | The social accounts this profile posts from and reads results from: `{ "<channel>": { "via": "<connector>", "handle": "@x", "account_id": "<id>" } }`. Only accounts listed here are used for this profile. |
 | `autopilot` | Settings for this profile only (same keys as `settings/studio.autopilot`). Anything not set here uses the studio defaults. |
 

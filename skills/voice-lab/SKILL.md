@@ -1,0 +1,59 @@
+---
+name: voice-lab
+description: Gets the user's real dialect into narration. The user reads the script once on the teleprompter; Content Studio keeps that reading's pronunciation and can clean it, switch it to another voice with the same pronunciation, or clone the user's voice to say new scripts, with consent and AI labels. Used when the user says "read it in my voice", "use my voice", "clone my voice", "a different voice but my accent", "the AI voice says it wrong", "fix the pronunciation", "اقرأ بصوتي", "استنسخ صوتي", "صوت ثاني بنفس اللهجة", "النطق غلط".
+---
+
+# Voice lab: your dialect, your voice, or another voice with your pronunciation
+
+Arabic dialects aren't handled well by speech and voice models yet. So the voice lab starts from a person: the user reads the approved script once (teleprompter), and that recording is the source of truth for pronunciation, rhythm and feeling. Everything else is built from it.
+
+Script: `scripts/voicelab.py` in this skill's folder (it uses `../captions/scripts/captions.py`). Voices, notes and consent live in `~/.content-studio/voices/<profile>/`; keep a copy of the voice sample as a Studio Hub asset and the confirmed pronunciation notes in the profile (`voice.notes`), so they survive a new session.
+
+## Step 0: consent, once per voice
+
+Before anything is cloned or converted, record whose voice it is:
+- `consent --profile ID --name "..." --relation self` for the user's own voice.
+- `--relation consented --note "where the written consent is"` for someone else, such as a team member or a client. Ask for that consent to be in writing; never accept "they won't mind".
+- `--relation synthetic` for a built-in or generated voice.
+Never clone a public figure, a celebrity, a voice actor's work, or anyone who hasn't agreed, even as a joke or a parody. If the request is to sound like a famous person, offer an original voice instead.
+
+## Step 1: the reading
+
+1. Put the approved script on the teleprompter (Studio Hub, the brief's Teleprompter button, or `blocks.shotlist.teleprompter`). Lines of about 6 words, in the brand dialect exactly as approved.
+2. Ask the user to record it on their phone (voice memo, or a video if they're on camera): quiet room, phone 20 cm away, one take is fine, small mistakes are fine. Stopping and repeating a line is fine too; the alignment keeps the last good take.
+3. They send the file in the chat.
+
+## Step 2: learn from it
+
+`voicelab.py learn take.m4a --script script.txt --profile ID --lang ar`
+- The speech is transcribed, then aligned to the script: the script gives the spelling, the audio gives the timing (`aligned.words.json`, also used for captions with `captions.py all ... --script`).
+- A clean 10 to 20 second voice sample is cut from the best stretch.
+- Words the speech model heard differently are listed as **suggestions**. Many are recognition mistakes, not pronunciation. Show the user at most 8, in a short table (script word / heard), and add only the ones they confirm: `note --profile ID --add "قال=گال"`. Confirmed notes are written into future scripts so a voice model says them the dialect way.
+- `coverage` under 0.9 means lines were skipped: list `not_said` and ask for those lines only, then `splice` them in.
+
+## Step 3: choose the voice (say these three options plainly)
+
+| Option | Command | When |
+|---|---|---|
+| **Keep my voice** (recommended for dialect) | `clean take.m4a --out vo.wav` | Best pronunciation; nothing is generated, so no AI label for the voice |
+| **Another voice, my pronunciation** | `convert take.m4a --to other-voice.wav --out vo.wav --consent ID` | A narrator voice, a character, or privacy; keeps exact words, timing and feeling |
+| **My cloned voice, a new script** | `say new-script.txt --voice voice-sample.wav --out vo.wav --profile ID` | When there's no time to record; good for MSA and close to the dialect with confirmed notes |
+
+For a cloned script, play it back before using it. If a word sounds wrong, either add a pronunciation note and run `say` again, or record just that word and `splice base.wav --at 3.2-3.9 --with patch.wav`.
+
+Then hand the audio to `voiceover` (slide timing, music ducking) or to production as the narration track, and to `captions` with `--script`.
+
+## Free routes and limits
+
+- `clean`: FFmpeg only, offline, unlimited.
+- `convert`: Seed-VC on a free Hugging Face Space (GPL-3.0 code), then Chatterbox VC (MIT) on the user's computer.
+- `say`: Chatterbox Multilingual (MIT, Arabic, zero-shot cloning; outputs carry an inaudible watermark) on a free Space, then the same model on the user's computer (`pip install chatterbox-tts`).
+- Free Spaces share a small daily GPU allowance. When it runs out, the script says so: offer to try later, to use the user's computer, or to keep the user's own cleaned voice. A free Hugging Face token (set on their computer, never pasted in chat) gives more.
+
+## Rules
+
+- No consent record, no cloning or converting. The script refuses, and so do you.
+- Every generated voice gets a record (`<file>.ai.json`) with the consent; `qa` checks it (AI-5) and the post pack includes the platform's AI label step.
+- Use a cloned voice only for the profile it belongs to, never to put words in someone's mouth they didn't approve, and never for ads that pretend to be a real customer.
+- A teleprompter reading is for content; never use it to make the user sound like they said something else.
+- Never use the em-dash character.

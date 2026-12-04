@@ -11,7 +11,9 @@ def seed(now=None):
     d = lambda **k: iso(now + timedelta(**k))
     brand = {"id": "creator", "name": "Sample Creator", "handle": "@sample.creator", "niche": "plant-based, tech", "language": "ar", "dialect": "kuwaiti",
              "tone": ["friendly"], "channels": ["instagram", "x"], "pillars": ["nutrition", "tech", "productivity"], "posting_goal_per_week": 3,
-             "colors": {"primary": "#1e4fa3", "secondary": "#0f2a56", "accent": "#e8a33d", "background": "#ffffff", "text": "#13232a"}, "approval": {"required": False}}
+             "colors": {"primary": "#1e4fa3", "secondary": "#0f2a56", "accent": "#e8a33d", "background": "#ffffff", "text": "#13232a"}, "approval": {"required": False},
+             "voice": {"choice": "cloned", "consent": {"name": "Sample Creator", "relation": "self", "date": "2026-12-05"}, "notes": {"قال": "گال", "كذا": "چذي"}},
+             "characters": [{"id": "mira", "name": "Mira", "relation": "original", "consent_note": "drawn by the creator"}]}
     bakery = {"id": "bakery", "name": "Sample Bakery", "handle": "@sample.bakery", "language": "ar", "pillars": ["products", "behind the scenes"],
               "colors": {"primary": "#b45f16"}, "posting_goal_per_week": 2}
     def m(v, metric="save_rate"):

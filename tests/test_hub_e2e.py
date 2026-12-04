@@ -317,3 +317,16 @@ def test_inspiration_board_shows_on_ideas_tab(page):
     b = page.locator("#boardList")
     assert "Calm premium carousel" in b.inner_text() and "In use" in b.inner_text() and "one big number" in b.inner_text()
     assert b.locator(".sw i").count() == 3
+
+
+def test_profile_card_shows_voice_and_characters(page):
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    card = page.locator("article.bc[data-pid=creator]")
+    t = card.inner_text()
+    assert "Your cloned voice" in t and "2 pronunciation notes" in t and "Mira (original character)" in t
+    page.click("#langBtn")
+    page.wait_for_timeout(80)
+    t = page.locator("article.bc[data-pid=creator]").inner_text()
+    assert "صوتك المستنسخ" in t and "شخصية أصلية" in t
+    assert not page.errors

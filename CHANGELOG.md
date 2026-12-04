@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.22.0
+
+- **Voice lab** (new skill): read the script once on the teleprompter and that reading sets the pronunciation, even in dialect. Keep your own voice (cleaned), switch to another voice with the same pronunciation (Seed-VC on a free Space), or let your cloned voice read new scripts (Chatterbox Multilingual, MIT, Arabic). Pronunciation notes are suggested from your reading and saved only when you confirm them. Re-record one word and splice it in. Consent record required for every voice.
+- **Character lab** (new skill): you, someone who agreed in writing, or an original character in new images (Qwen-Image-Edit), talking videos from a voice track (LeapTalk on a free Space, joined in parts; a clearly marked moving still when the free allowance is out) and short clips (Wan 2.2). Consent record required; public figures and characters owned by others are never cloned.
+- **Script-guided captions:** when a script was read, captions use the script's spelling and keep the speech timing (`captions.py script`, or `--script` on `all`). Tested on real Levantine Arabic speech: every misspelt dialect word fixed.
+- Quality check: AI-5 fails a cloned voice or character without a consent record; AI-6 warns when a talking video is not lip-synced.
+- Real-media test bench: real Arabic captions and a real 5-minute video cut into shorts in a cloud workspace. Fixes from it:
+  - face following now works on OpenCV 5 (YuNet face model, MIT, with the old cascade as a fallback) and explains the headless OpenCV fix;
+  - clips no longer open on the last word of the previous sentence or end on the first word of the next one;
+  - Hugging Face tokens work with newer gradio clients (AI media and the labs).
+- Profiles can hold a voice (consent, sample, confirmed notes) and characters.
+- Tutorials 15 (voice lab) and 16 (character lab) in English and Arabic, with pictures.
+
 ## 0.21.1
 
 - Setup now checks how Content Studio itself was installed. From the marketplace: nothing to do except confirm "Sync automatically". From an uploaded file: Claude offers, once and after your first piece, to switch to the marketplace so every new version reaches you (new guide, also in Tutorial 12).

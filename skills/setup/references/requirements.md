@@ -14,6 +14,8 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | Free AI images and video | Optional | Hugging Face connector with Spaces switched on > `ai_media.py` in a workspace or computer with internet | Free media finder, vector art, motion from stills |
 | Paid AI media | Never required | Connector platform's paid image and video tools | Free routes |
 | Captions, clipper, voiceover models | Optional | Claude's workspace with `huggingface.co` allowed > the user's computer (`install/check.py --models`) | Captions typed from the script; the user's own voice |
+| Voice lab: another voice or a cloned voice | Optional | Free Hugging Face Spaces (Seed-VC, Chatterbox Multilingual) > Chatterbox on the user's computer | The user's own cleaned reading (always free) |
+| Character lab: new images and talking videos | Optional | Free Hugging Face Spaces (Qwen-Image-Edit, LeapTalk, Wan 2.2) | A moving still with the voice; filming for real |
 | Photo cutouts | Optional | Workspace or computer with GitHub reachable (model downloads once) | Photos used as they are |
 | The user's own files and footage | Optional | Attach in chat > the desktop app's connected folders | Attach in chat |
 

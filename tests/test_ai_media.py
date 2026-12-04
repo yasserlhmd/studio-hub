@@ -200,3 +200,21 @@ def test_qa_ai_label_soft_draft_and_noncommercial(pack, tmp_path):
     for f in (pack / "ai").iterdir():
         f.unlink()
     (pack / "ai").rmdir()
+
+
+@needs_ffmpeg
+def test_qa_cloned_voice_and_character_need_consent(pack, tmp_path):
+    d = json.loads((FX / "design.json").read_text())
+    b = json.loads((FX / "brief.json").read_text())
+    d["texts"]["how-to-post.txt"] = d["texts"].get("how-to-post.txt", "") + "\n5. Turn on the AI label (AI voice and video)."
+    (pack / "vo").mkdir(exist_ok=True)
+    (pack / "vo" / "say.wav.ai.json").write_text(json.dumps({"ai_generated": True, "route": "chatterbox-space", "voice_sample": "s.wav"}))
+    s = _qa(tmp_path, pack, d, b)
+    assert s["AI-5"] == "fail" and s["AI-1"] == "pass"
+    (pack / "vo" / "say.wav.ai.json").write_text(json.dumps({"ai_generated": True, "route": "chatterbox-space", "voice_sample": "s.wav", "consent": {"name": "Noor", "relation": "self"}}))
+    (pack / "vo" / "talk.mp4.ai.json").write_text(json.dumps({"ai_generated": True, "route": "still-motion", "reference": "r.png", "lip_synced": False, "consent": {"name": "Noor", "relation": "self"}}))
+    s = _qa(tmp_path, pack, d, b)
+    assert s["AI-5"] == "pass" and s["AI-6"] == "warn"
+    for f in (pack / "vo").iterdir():
+        f.unlink()
+    (pack / "vo").rmdir()

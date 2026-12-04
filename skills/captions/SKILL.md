@@ -12,7 +12,7 @@ Script: `scripts/captions.py` in this skill's folder (run with `--help` for opti
 ## Steps
 
 1. **Transcribe.** `captions.py transcribe VIDEO --lang <brand language or auto> --model small --out words.json`. Use `medium` for Arabic dialect or noisy audio when time allows. The result lists low-confidence words.
-2. **Check the words.** Read the transcript against the script (if the brief has one) and the brand's names list. Fix brand names, product names, people's names and misheard words with `captions.py fix words.json --replace "wrong=right" ...`. Ask the user only about words you cannot resolve (tap choices where possible), at most 5.
+2. **Check the words.** If the speaker read a script (teleprompter, or the brief's approved script), let the script fix the spelling first: `captions.py script words.json script.txt` (or `--script script.txt` on `all`). It keeps the speech timing and uses the script's spelling; on real dialect speech it fixes most misheard words. Then read the rest against the script (if the brief has one) and the brand's names list. Fix brand names, product names, people's names and misheard words with `captions.py fix words.json --replace "wrong=right" ...`. Ask the user only about words you cannot resolve (tap choices where possible), at most 5.
 3. **Style from the brand.** Pick per format:
    - Reels and Shorts with one speaker: `karaoke` (brand text colour, active word in the brand accent).
    - Busy footage or a brand that wants calm: `bold` (text on a brand-colour box).

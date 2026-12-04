@@ -15,7 +15,7 @@
 
 You write one sentence, for example "a reel about our Ramadan offer" or «كاروسيل عن ٣ أخطاء في قراءة الملصق». Content Studio turns it into a finished, on-brand post: researched and fact-checked script, designed slides or an edited video with captions, a quality check, and your approval. Then it posts, or reminds you to post, reads the results after a day and a week, drafts replies to comments, and suggests what to make next.
 
-It is a Claude plugin: 26 skills, a set of free tools, and a private dashboard page (the **Studio Hub**). It works from the Claude phone app; a computer is optional.
+It is a Claude plugin: 28 skills, a set of free tools, and a private dashboard page (the **Studio Hub**). It works from the Claude phone app; a computer is optional.
 
 <p align="center"><img src="docs/images/how-it-works.png" alt="How it works: you say it, brief, script, make, check, approve, post, learn, in a loop" width="100%"></p>
 
@@ -34,7 +34,7 @@ It is a Claude plugin: 26 skills, a set of free tools, and a private dashboard p
 9. [Profiles, autopilot and setup](#profiles-autopilot-and-setup)
 10. [How updates reach you](#how-updates-reach-you)
 11. [Privacy and your data](#privacy-and-your-data)
-12. [The 26 skills](#the-26-skills)
+12. [The 28 skills](#the-28-skills)
 13. [Documentation](#documentation)
 14. [Contributing and licence](#contributing-and-licence)
 
@@ -140,6 +140,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 
 **Write**
 - Fact-checked scripts with sources, three hook styles, captions per platform, alt text, and threads.
+- Captions spelled exactly like your script when you read one, with your speech timing.
 - Your voice and dialect; brand rules and words to avoid.
 
 **Make**
@@ -148,6 +149,8 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 - **Cinema finish:** 11 colour grades (film, teal and orange, golden, moody, vintage, black and white and more), auto exposure, stabilizing, film grain, vignette, letterbox, 16 transitions, slow motion. Export the look as a `.cube` file for CapCut or LumaFusion.
 - **Motion graphics:** animated icons (pop, draw, float and more) and Lottie animations rendered frame by frame.
 - Shorts from long videos with a face-following crop; narration with a free voice; product photos with the background removed.
+- **Voice lab:** read the script once on the teleprompter and your reading sets the pronunciation, even in dialect. Keep your voice (cleaned), switch to another voice with the same pronunciation, or let your cloned voice read new scripts.
+- **Character lab:** you, someone who agreed in writing, or an original character in new images, lip-synced talking videos and short clips. Consent first, AI label always.
 - **Free stock library:** photos, video, sound and icons from Openverse, Wikimedia Commons, NASA, two art museums and Iconify with no key; Pixabay, Pexels and Freesound with a free key. Licences and credits are recorded for you.
 - **AI images and video**, free first, paid only if you allow it.
 
@@ -189,7 +192,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 - Claude never asks for passwords or API keys in chat. Keys you create stay in your connector or your own computer.
 - To remove everything: uninstall the plugin, then delete the Studio Hub page from your artifacts.
 
-## The 26 skills
+## The 28 skills
 
 | Skill | What it does |
 |---|---|
@@ -209,6 +212,8 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | captions | Speech to word-timed captions in your brand style, plus SRT |
 | clipper | Long video to ranked shorts with a face-following crop |
 | voiceover | Free narration timed to your slides, with music ducking |
+| voice-lab | Read once on the teleprompter: keep your voice, switch to another voice with your pronunciation, or clone it for new scripts |
+| character-lab | You, someone who agreed, or an original character in new images, talking videos and clips, with consent |
 | ai-media | AI images and video, free first, paid only by choice |
 | repurpose | One piece into more formats |
 | qa | Specs, limits, Arabic direction, contrast, facts, licences, ad and AI labels |
@@ -231,7 +236,8 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 <tr><td width="33%" valign="top"><a href="docs/tutorials/04-podcast-to-shorts.md"><img src="docs/images/tut-04.jpg" alt="Podcast to shorts"></a><br><b>4. <a href="docs/tutorials/04-podcast-to-shorts.md">Podcast to shorts</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/05-narrated-reel.md"><img src="docs/images/tut-05.jpg" alt="Narrated reel"></a><br><b>5. <a href="docs/tutorials/05-narrated-reel.md">Narrated reel</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/06-product-photos.md"><img src="docs/images/tut-06.jpg" alt="Product photos"></a><br><b>6. <a href="docs/tutorials/06-product-photos.md">Product photos</a></b></td></tr>
 <tr><td width="33%" valign="top"><a href="docs/tutorials/07-trends-ideas-series.md"><img src="docs/images/tut-07.jpg" alt="Trends, ideas and series"></a><br><b>7. <a href="docs/tutorials/07-trends-ideas-series.md">Trends, ideas and series</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/08-results.md"><img src="docs/images/tut-08.jpg" alt="Results and recycling"></a><br><b>8. <a href="docs/tutorials/08-results.md">Results and recycling</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/09-collabs-and-product-ads.md"><img src="docs/images/tut-09.jpg" alt="Collabs and product ads"></a><br><b>9. <a href="docs/tutorials/09-collabs-and-product-ads.md">Collabs and product ads</a></b></td></tr>
 <tr><td width="33%" valign="top"><a href="docs/tutorials/10-hook-tests.md"><img src="docs/images/tut-10.jpg" alt="Hooks that work for you"></a><br><b>10. <a href="docs/tutorials/10-hook-tests.md">Hooks that work for you</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/11-ai-images-and-video.md"><img src="docs/images/tut-11.jpg" alt="AI images and video"></a><br><b>11. <a href="docs/tutorials/11-ai-images-and-video.md">AI images and video</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/12-connect-your-accounts.md"><img src="docs/images/tut-12.jpg" alt="Connect your accounts"></a><br><b>12. <a href="docs/tutorials/12-connect-your-accounts.md">Connect your accounts</a></b></td></tr>
-<tr><td width="33%" valign="top"><a href="docs/tutorials/13-cinema-finish-and-motion.md"><img src="docs/images/tut-13.jpg" alt="Cinema finish and motion graphics"></a><br><b>13. <a href="docs/tutorials/13-cinema-finish-and-motion.md">Cinema finish and motion graphics</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/14-inspiration-and-free-stock.md"><img src="docs/images/tut-14.jpg" alt="Inspiration boards and free stock"></a><br><b>14. <a href="docs/tutorials/14-inspiration-and-free-stock.md">Inspiration boards and free stock</a></b></td></tr>
+<tr><td width="33%" valign="top"><a href="docs/tutorials/13-cinema-finish-and-motion.md"><img src="docs/images/tut-13.jpg" alt="Cinema finish and motion graphics"></a><br><b>13. <a href="docs/tutorials/13-cinema-finish-and-motion.md">Cinema finish and motion graphics</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/14-inspiration-and-free-stock.md"><img src="docs/images/tut-14.jpg" alt="Inspiration boards and free stock"></a><br><b>14. <a href="docs/tutorials/14-inspiration-and-free-stock.md">Inspiration boards and free stock</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/15-voice-lab.md"><img src="docs/images/tut-15.jpg" alt="Voice lab: your dialect, your voice"></a><br><b>15. <a href="docs/tutorials/15-voice-lab.md">Voice lab: your dialect, your voice</a></b></td></tr>
+<tr><td width="33%" valign="top"><a href="docs/tutorials/16-character-lab.md"><img src="docs/images/tut-16.jpg" alt="Character lab: you or your character"></a><br><b>16. <a href="docs/tutorials/16-character-lab.md">Character lab: you or your character</a></b></td></tr>
 </table>
 
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Free tools and licences](docs/tools-and-licenses.md), [How updates work](docs/updates.md)

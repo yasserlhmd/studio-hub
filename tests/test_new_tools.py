@@ -197,7 +197,7 @@ def test_install_source_detects_marketplace_file_and_claude_code(tmp_path):
 def test_face_detector_works_on_this_opencv():
     import numpy as np
     pytest = __import__("pytest")
-    cv2 = pytest.importorskip("cv2")
+    pytest.importorskip("cv2")
     import clip
     try:
         detect = clip.face_detector()

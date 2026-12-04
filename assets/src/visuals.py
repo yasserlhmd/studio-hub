@@ -395,11 +395,65 @@ def brandsheet():
     return w, h, "light", body
 
 
+def avatar(bg="#F6EFE1", scarf="#1E5A45", mouth="smile", size=220, extra=""):
+    """An original flat character (no real person), for the character lab pictures."""
+    m = {"smile": '<path d="M88 132 Q100 144 112 132" stroke="#5a3a2a" stroke-width="4" fill="none" stroke-linecap="round"/>',
+         "open": '<ellipse cx="100" cy="136" rx="10" ry="8" fill="#5a3a2a"/>'}[mouth]
+    return f'''<svg width="{size}" height="{size * 1.2:.0f}" viewBox="0 0 200 240" style="display:block"><rect width="200" height="240" rx="18" fill="{bg}"/>{extra}
+      <path d="M30 240 Q30 175 100 168 Q170 175 170 240 Z" fill="{scarf}"/>
+      <path d="M52 112 Q52 46 100 44 Q148 46 148 112 Q150 170 100 182 Q50 170 52 112 Z" fill="{scarf}"/>
+      <ellipse cx="100" cy="112" rx="36" ry="44" fill="#C99D7A"/>
+      <circle cx="86" cy="106" r="4.5" fill="#2b1d16"/><circle cx="114" cy="106" r="4.5" fill="#2b1d16"/>
+      <path d="M78 94 Q86 89 94 93 M106 93 Q114 89 122 94" stroke="#2b1d16" stroke-width="3" fill="none" stroke-linecap="round"/>{m}</svg>'''
+
+
+def t15():
+    w, h = 1600, 900
+    lines = ("هلا والله، اليوم", "بعلمكم ثلاث طرق", "تخلون شغلكم أسرع.", "الطريقة الأولى:", "رتبوا مهامكم من الليل.")
+    prompter = f'''<div style="background:#0E1512;height:100%;padding:96px 18px 18px;color:#fff;font-size:24px;line-height:1.7;text-align:center;direction:rtl">
+      {''.join(f'<div style="opacity:{1 if i == 1 else 0.45}">{t}</div>' for i, t in enumerate(lines))}
+      <div style="position:absolute;bottom:40px;left:50%;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center"><div style="width:46px;height:46px;border-radius:50%;background:#E5484D"></div></div></div>'''
+    import random
+    random.seed(7)
+    bars = "".join(f'<i style="display:inline-block;width:4px;margin-right:3px;height:{random.randint(6, 54)}px;background:var(--saffron);border-radius:2px;vertical-align:middle"></i>' for _ in range(70))
+    pairs = (("علوم", "تلومي"), ("توظفت", "توزضت"), ("هندسة", "حندسة"), ("نيويورك", "نويورك"))
+    opts = (("Keep my voice", "Cleaned reading. Best for dialect. Nothing AI-made.", "var(--leaf)"),
+            ("Another voice, my pronunciation", "Same words, same way of saying them, a different voice.", "var(--gold)"),
+            ("My cloned voice, new script", "No recording next time. Plays for you first.", "var(--saffron)"))
+    body = tut_head(15, "Your dialect, your voice", "Read the script once on the teleprompter. Your reading decides how every word sounds.")
+    body += f'''{phone(None, 270, 500, "position:absolute;left:84px;top:270px", prompter)}
+    <div class="card" style="position:absolute;left:400px;top:290px;width:520px;padding:22px 24px">
+      <div class="kick" style="font-size:16px">Script fixes the spelling, your voice keeps the timing</div>
+      <div style="height:64px;overflow:hidden;white-space:nowrap;margin:12px 0">{bars}</div>
+      {''.join(f'<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee;font-size:21px" dir="rtl"><span><b>{a}</b></span><span style="opacity:.55;text-decoration:line-through">{b}</span></div>' for a, b in pairs)}
+      <div style="font-size:16px;opacity:.65;margin-top:10px">Real result on recorded Levantine Arabic speech</div></div>
+    <div style="position:absolute;left:960px;top:290px;display:grid;gap:16px;width:576px">
+      {''.join(f'<div class="card" style="padding:20px 22px;border-left:8px solid {c}"><b style="font-size:24px">{t}</b><div style="font-size:18px;opacity:.75;margin-top:6px">{d}</div></div>' for t, d, c in opts)}</div>'''
+    return w, h, "cream", body + footer(False)
+
+
+def t16():
+    w, h = 1600, 900
+    cafe = '<rect x="0" y="150" width="200" height="90" fill="#8B5E3C"/><rect x="18" y="40" width="50" height="70" rx="6" fill="#ffffff55"/><rect x="132" y="40" width="50" height="70" rx="6" fill="#ffffff55"/>'
+    body = tut_head(16, "You or your character, anywhere", "Register a face once, with consent. Then new images, talking videos and short clips with the same look.", True)
+    body += f'''<div class="card" style="position:absolute;left:64px;top:290px;width:330px;padding:22px;color:var(--ink)">
+      <div class="kick" style="font-size:16px;color:var(--ember)">Consent record</div>
+      <div style="font-size:20px;margin-top:10px;line-height:1.6"><b>Mira</b><br>Original character<br><span style="opacity:.7">Created by the profile owner</span></div>
+      <div style="display:flex;gap:8px;margin-top:16px">{avatar(size=88)}{avatar("#EAD9C3", size=88)}{avatar("#DCE7DF", size=88)}</div>
+      <div style="font-size:15px;opacity:.65;margin-top:10px">Reference stills: sharpest frames with a face</div></div>
+    <div style="position:absolute;left:440px;top:290px;display:flex;gap:26px">
+      <div>{avatar("#D9A066", extra=cafe, size=300)}<div class="lbl">New image: in a cafe</div></div>
+      <div>{phone(None, 220, 390, "", '<div style="background:#1E5A45;height:100%;display:grid;place-items:center">' + avatar("#1E5A45", "#123A2C", "open", 196) + '<div style="position:absolute;bottom:70px;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:22px;direction:rtl">أهلاً، أنا ميرا</div></div>')}<div class="lbl">Talking video, lip-synced</div></div>
+      <div>{avatar("#F2C46D", size=300)}<div class="lbl">Short clip from a new image</div></div></div>
+    <div style="position:absolute;left:440px;top:780px;display:flex;gap:12px"><span class="tag">Never public figures</span><span class="tag">AI label on every post</span><span class="tag">One character, one profile</span></div>'''
+    return w, h, "dark", body
+
+
 ALL = {"hero": (hero, "png"), "social-preview": (social, "png"), "how-it-works": (loop, "png"), "showcase": (showcase, "jpg"),
        "install-phone": (install, "png"), "brand-sheet": (brandsheet, "png"),
        "tut-01": (t01, "jpg"), "tut-02": (t02, "jpg"), "tut-03": (t03, "jpg"), "tut-04": (t04, "jpg"), "tut-05": (t05, "jpg"),
        "tut-06": (t06, "jpg"), "tut-07": (t07, "jpg"), "tut-08": (t08, "jpg"), "tut-09": (t09, "jpg"), "tut-10": (t10, "jpg"),
-       "tut-11": (t11, "jpg"), "tut-12": (t12, "jpg"), "tut-13": (t13, "jpg"), "tut-14": (t14, "jpg")}
+       "tut-11": (t11, "jpg"), "tut-12": (t12, "jpg"), "tut-13": (t13, "jpg"), "tut-14": (t14, "jpg"), "tut-15": (t15, "jpg"), "tut-16": (t16, "jpg")}
 
 
 def main(names):

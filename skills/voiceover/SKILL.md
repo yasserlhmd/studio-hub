@@ -11,7 +11,7 @@ Script: `scripts/voiceover.py` in this skill's folder. Engine: Piper (`pip insta
 
 ## Steps
 
-1. **Ask once: whose voice?** The user's own recorded voice is always better for trust and reach. Offer: record it (send a voice note per line or one take; the teleprompter on the studio page helps), or use a synthetic voice. If the brand's audience is local and dialect matters, say that the free Arabic voices speak a neutral, non-Gulf Arabic.
+1. **Ask once: whose voice?** The user's own recorded voice is always better for trust and reach. Offer: record it (send a voice note per line or one take; the teleprompter on the studio page helps), or use a synthetic voice. If the brand's audience is local and dialect matters, say that the free Arabic voices speak a neutral, non-Gulf Arabic, and offer the **voice lab** (`../voice-lab/SKILL.md`): the user reads once, then keeps their cleaned voice, switches to another voice with the same pronunciation, or uses their cloned voice for new scripts.
 2. **Write lines.** From the approved script: one line per slide or scene, short sentences (under 14 words), numbers written as words where the voice stumbles. Add diacritics only where a word is ambiguous. Save as `lines.json`.
 3. **Generate.** `voiceover.py say --lines lines.json --voice <voice> --out vo.wav`. If the result says `draft_voice: true`, tell the user in one line that the real voice could not be loaded here, and that the final file should be made on their computer or with their own recording.
 4. **Build the video.**

@@ -331,7 +331,7 @@ def main():
             ai_recs.append(r)
     if ai_imgs or ai_recs:
         n_ai = len(ai_imgs) + len([r for r in ai_recs if r.get("file") not in {Path(str(i.get("photo", ""))).name for i in ai_imgs}])
-        labelled = re.search(r"(AI info|AI label|AI-generated|AI image|AI video|بالذكاء الاصطناعي|ذكاء اصطناعي)", everything, re.I)
+        labelled = re.search(r"(AI info|AI label|AI-generated|AI image|AI video|AI voice|بالذكاء الاصطناعي|ذكاء اصطناعي)", everything, re.I)
         add("AI-1", "licensing", "pass" if labelled else "fail",
             f"{n_ai} AI-generated items, AI label instruction present" if labelled else f"{n_ai} AI-generated items with no AI label instruction",
             None if labelled else "add the AI label step to how-to-post.txt (Instagram: Advanced settings, AI info)")
@@ -345,6 +345,19 @@ def main():
         if nc_ai and commercial:
             add("AI-3", "licensing", "fail", "AI media from a non-commercial model in a commercial post: " + ", ".join(nc_ai),
                 "regenerate with FLUX.1 schnell, Qwen-Image or Wan 2.2 (Apache-2.0) or a paid tool")
+        # cloned voices and characters: a consent record must travel with the file
+        cloned = [r for r in ai_recs if r.get("route") in ("chatterbox-space", "chatterbox-local", "seed-vc", "chatterbox-vc",
+                                                            "qwen-edit", "leaptalk", "still-motion", "wan") and ("voice_sample" in r or "target_voice" in r or "reference" in r or "image" in r)]
+        no_consent = [r.get("file") or r.get("audio") or r.get("route") for r in cloned if not r.get("consent")]
+        if cloned:
+            add("AI-5", "licensing", "fail" if no_consent else "pass",
+                ("Cloned voice or character with no consent record: " + ", ".join(map(str, no_consent))) if no_consent
+                else f"{len(cloned)} cloned voice or character items, each with a consent record",
+                "make it again through the voice lab or character lab after recording consent" if no_consent else None)
+            fake_sync = [r for r in cloned if r.get("lip_synced") is False]
+            if fake_sync:
+                add("AI-6", "visual", "warn", "A talking video is a moving still, not lip-synced",
+                    "fine for a voice-over style post; for real lip sync, try again later on the free Space or with a free HF_TOKEN")
         cost = round(sum(float(r.get("cost_usd", 0) or 0) for r in ai_recs), 3)
         if cost:
             add("AI-4", "licensing", "pass", f"Paid AI media in this pack: ${cost}")
