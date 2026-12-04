@@ -52,6 +52,18 @@ STYLE = {
 }
 
 
+def _hf_client(Client, space, token=None):
+    """gradio_client renamed hf_token to token; accept both."""
+    if not token:
+        return Client(space)
+    for kw in ("token", "hf_token"):
+        try:
+            return Client(space, **{kw: token})
+        except TypeError:
+            continue
+    return Client(space)
+
+
 class Unavailable(Exception):
     """This route is not set up or is over its free allowance: try the next one."""
 
@@ -99,7 +111,7 @@ def gen_hf(prompt, w, h, seed, opener=None, env=os.environ, _client=None):
         raise Unavailable("gradio_client not installed (pip install gradio_client)")
     space = env.get("CS_HF_IMAGE_SPACE", "black-forest-labs/FLUX.1-schnell")
     try:
-        c = Client(space, hf_token=env.get("HF_TOKEN")) if env.get("HF_TOKEN") else Client(space)
+        c = _hf_client(Client, space, env.get("HF_TOKEN"))
         k = min(1.0, 1024 / max(w, h))
         res = c.predict(prompt=prompt, seed=seed or 0, randomize_seed=seed is None,
                         width=int(w * k) // 32 * 32, height=int(h * k) // 32 * 32,
@@ -242,7 +254,7 @@ def video(still, prompt, out, dur=3.5, size="1080x1920", env=os.environ, _client
         raise Unavailable("gradio_client not installed (pip install gradio_client)")
     space = env.get("CS_HF_VIDEO_SPACE", "zerogpu-aoti/wan2-2-fp8da-aoti-faster")
     try:
-        c = Client(space, hf_token=env.get("HF_TOKEN")) if env.get("HF_TOKEN") else Client(space)
+        c = _hf_client(Client, space, env.get("HF_TOKEN"))
         res = c.predict(input_image=handle_file(str(still)), prompt=prompt, duration_seconds=dur, steps=6,
                         randomize_seed=True, api_name="/generate_video")
     except Exception as e:
