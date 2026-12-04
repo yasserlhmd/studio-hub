@@ -41,7 +41,7 @@
 | art | any | `plates`, `arrows`, `label`, `checkcross`, `save` (see below) |
 | sources | any, usually the last item | Small sources line at the bottom |
 | photo | any | Path to the user's own photo, used as a full-bleed background with a dark gradient; set `photo_source: "user"` |
-| photo_source | with photo | `user` for the user's own photos, `openverse` or `wikimedia` for media from the free media finder; anything else is flagged by QA for a license record |
+| photo_source | with photo | `user` for the user's own photos, `openverse` or `wikimedia` for media from the free media finder, `ai` for images from the `ai-media` skill (QA then checks the AI label); anything else is flagged by QA for a license record |
 | photo_license | with an open photo | `cc0`, `pdm`, `by`, `by-sa` (or `by-nc` for personal accounts only) |
 | photo_credit | with an open photo | The CREDITS.txt line; the creator's name must appear in the caption or sources line unless the licence is CC0 or Public Domain |
 | headline_size, body_size | any | Pixel overrides when text is long (defaults: 104 headline, 128 on cover, 120 in story, 44 body) |

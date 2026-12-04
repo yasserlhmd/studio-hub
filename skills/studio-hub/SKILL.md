@@ -20,7 +20,8 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `series/<series-id>` | Recurring series plans and episodes (shape in the `series` skill) | series |
 | `settings/crisis` | Crisis mode: `{ "active", "reason", "since", "review_at", "set_by", "sources" }` | trend-radar, the page |
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
-| `settings/studio` | `{ "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.16.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
+| `settings/studio.ai_budget` | `{ "monthly_cap_usd": 5, "spent": { "2026-12": 0.7 } }`: paid AI media spend by month, only written when a paid route runs | ai-media |
+| `settings/studio` | `{ "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.17.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
 
 The user never sees paths, ids or JSON. Talk about "your studio", "your brands", "your briefs".
 
@@ -35,7 +36,7 @@ The user never sees paths, ids or JSON. Talk about "your studio", "your brands",
 1. Read `assets/hub.html` in this skill's folder. Publish it unchanged as a new artifact titled `Studio Hub` with icon `board`.
 2. Declare the page's capabilities with exactly:
    `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}}`
-3. Write `settings/studio` with `created` set to now and `plugin_version` `0.16.0`.
+3. Write `settings/studio` with `created` set to now and `plugin_version` `0.17.0`.
 4. Tell the user in one line that their studio page is ready and that they can open it any time to see brands and briefs.
 
 ## Keep the page up to date

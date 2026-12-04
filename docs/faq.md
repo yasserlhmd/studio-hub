@@ -22,7 +22,10 @@ Yes. Turn on "Someone must approve before posting" in the brand settings. Claude
 Yes. Any Google Fonts family works everywhere. Colours come from your brand profile and can be edited on the Brands tab.
 
 **Does it make AI images or AI video?**
-Not yet. Those need a GPU; it's a planned optional add-on. Today it designs with your photos, your clips, open fonts and clean layouts, and can remove photo backgrounds.
+Yes, free first, with no GPU needed. It uses free shared services (Hugging Face, Cloudflare's free tier, Pollinations) with open models, plus unlimited free motion from any still. Each free service has a daily allowance; when it runs out, Content Studio waits, uses the free motion, or (only if you allow it) a paid tool with the price shown first. See [Tutorial 11](tutorials/11-ai-images-and-video.md).
+
+**Do I need a server for automatic posting?**
+No. Posting goes through a connector you already use in Claude, after a one-time yes, and scheduled tasks run in Claude's cloud. Without a connector you get a post pack and a reminder.
 
 **Can I use the synthetic voice for my business?**
 The free Arabic and English voices come from datasets whose licences do not clearly allow commercial use. For a business account, use your own voice; synthetic voices are fine for personal accounts and drafts.

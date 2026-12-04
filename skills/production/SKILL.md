@@ -54,6 +54,10 @@ When the video has speech, run the `captions` skill on the assembled file (most 
 
 For animated or slide-based reels with narration: render the frames (Step 3, kind `reel`), then follow the `voiceover` skill to time each frame to its line and add music. Frames that already carry the message as text need no captions.
 
+## Step 2g: No photo or footage? Generate it
+
+When a slide, cover or scene needs a picture the user does not have and the free media finder has nothing fitting, follow the `ai-media` skill: free routes first, paid only when the user's setting allows it. Generated images go into the design spec with `photo_source: "ai"`; generated clips go into the edit spec like footage. Real product, dish and result shots always come from the user.
+
 ## Step 2e: Product and dish photos
 
 When the user sends product or food photos for a sell or inform post, cut out the subject for clean brand layouts:

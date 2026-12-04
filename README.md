@@ -34,6 +34,7 @@ New to it? Start with [Tutorial 1: your first carousel](docs/tutorials/01-first-
 | A collab or customer video | A one-page partner brief, a ready message, consent text and a checklist |
 | An ad from a product page | Features in the page's order, the real price, the product's media where rights allow |
 | A photo you don't have | Openly licensed photos and sounds with the credit line ready |
+| A picture or scene nobody can photograph | Free AI images and short AI clips, labelled as AI, with paid options only if you choose |
 
 ## How it works
 
@@ -47,7 +48,7 @@ Intention -> Brief -> Ideas / Remix plan -> Fact-checked script -> (Film) -> Des
 
 The full process map (BPMN) and how the pieces fit are in [docs/architecture.md](docs/architecture.md).
 
-## The skills (23)
+## The skills (24)
 
 | Skill | What it does |
 |---|---|
@@ -74,16 +75,17 @@ The full process map (BPMN) and how the pieces fit are in [docs/architecture.md]
 | ads | Ad drafts with budget and stop-loss rules; never spends money |
 | collab | Briefs for creator collabs, customer and staff videos and guests, with disclosure, consent, rights and a tracking checklist |
 | product-ad | A product page into a feature-by-feature carousel or reel, with rights checks and the maker's claims labelled |
+| ai-media | AI images and short AI video, free first (Hugging Face, Cloudflare free tier, Pollinations), unlimited free motion from stills, paid tools only with your OK |
 
 ## Free tools inside
 
-Chromium via Playwright, Fontsource and Google Fonts (SIL OFL), Pillow, FFmpeg, faster-whisper, Piper, rembg, OpenCV, auto-editor, python-pptx and pypdf. They run in Claude's workspace or on your own computer, and the speech, voice and cutout models download once. Full list with licences: [docs/tools-and-licenses.md](docs/tools-and-licenses.md).
+Chromium via Playwright, Fontsource and Google Fonts (SIL OFL), Pillow, FFmpeg, faster-whisper, Piper, rembg, OpenCV, auto-editor, python-pptx, pypdf and gradio_client. Free AI image and video models (FLUX.1 schnell, Qwen-Image, Wan 2.2, all Apache-2.0) run on free shared services, so no GPU is needed. They run in Claude's workspace or on your own computer, and the speech, voice and cutout models download once. Full list with licences: [docs/tools-and-licenses.md](docs/tools-and-licenses.md).
 
 ## What is not free, and how the plugin handles it
 
-- **Auto-posting:** official posting APIs are paid or restricted. So the plugin prepares a post pack and a reminder, and you tap post. A self-hosted Postiz add-on is planned as an optional pro path.
+- **Auto-posting:** works through a connector you already use in Claude (for example Composio with Instagram, Facebook, LinkedIn, YouTube), after a one-time yes. No connector: a post pack and a reminder, and you tap post. No server to run.
 - **Paid ads:** drafted for you; the spend and the launch are yours.
-- **Generated images and video:** these need a GPU. Planned as an optional add-on.
+- **AI images and video:** free routes first, each with a daily allowance. When they run out, Content Studio either waits for tomorrow, uses unlimited free motion from a still, or (only if you allow it) a paid tool with the price shown first and a monthly cap. See [Tutorial 11](docs/tutorials/11-ai-images-and-video.md).
 
 ## Documentation
 
@@ -101,6 +103,7 @@ Chromium via Playwright, Fontsource and Google Fonts (SIL OFL), Pillow, FFmpeg, 
   8. [Results and recycling](docs/tutorials/08-results.md)
   9. [Collabs, customer videos and product ads](docs/tutorials/09-collabs-and-product-ads.md)
   10. [Learn which hooks work for you](docs/tutorials/10-hook-tests.md)
+  11. [AI images and video, free first](docs/tutorials/11-ai-images-and-video.md)
 - [FAQ](docs/faq.md) and [Troubleshooting](docs/troubleshooting.md)
 - [دليل البداية بالعربي](docs/ar/README.md)
 - For contributors: [Architecture](docs/architecture.md) and [CONTRIBUTING.md](CONTRIBUTING.md)

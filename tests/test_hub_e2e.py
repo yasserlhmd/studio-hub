@@ -204,3 +204,16 @@ def test_extra_format_skip_and_undo(page):
     page.wait_for_timeout(60)
     it = page.evaluate("window.__store.briefs['b-sched-teach'].blocks.repurpose.items[0]")
     assert it["skip"] is True and it["approved"] is False
+
+
+def test_ai_media_setting_and_spend_line(page):
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    ap = page.locator("#autopilot")
+    assert "AI images and video" in ap.inner_text()
+    assert page.locator("[data-a=ap-set][data-k=ai_media][data-v=ask]").get_attribute("aria-pressed") == "true"  # default: free, then ask
+    assert "AI spend this month" in ap.inner_text()
+    page.locator("[data-a=ap-set][data-k=ai_media][data-v=free]").click()
+    page.wait_for_timeout(80)
+    assert page.evaluate("window.__store.settings.studio.autopilot.ai_media") == "free"
+    assert "AI spend this month" not in page.locator("#autopilot").inner_text()  # free only and nothing spent: no money line

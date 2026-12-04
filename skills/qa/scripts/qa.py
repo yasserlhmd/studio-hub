@@ -299,6 +299,8 @@ def main():
     ext_imgs = [it for s in design.get("sets", []) for it in s.get("items", []) if any(k in it for k in ("image", "photo", "image_url")) and it.get("photo_source") != "user"]
     add("LIC-1", "licensing", "fail" if nonfree else "pass",
         ("Fonts not on the free list: " + ", ".join(nonfree)) if nonfree else "Fonts are open-licensed (SIL OFL): " + ", ".join(sorted(fonts)))
+    ai_imgs = [it for it in ext_imgs if it.get("photo_source") == "ai"]
+    ext_imgs = [it for it in ext_imgs if it.get("photo_source") != "ai"]
     open_imgs = [it for it in ext_imgs if it.get("photo_source") in ("openverse", "wikimedia", "maker") and it.get("photo_credit")]
     unknown = [it for it in ext_imgs if it not in open_imgs]
     def _creator(it):
@@ -314,6 +316,35 @@ def main():
         add("LIC-2", "licensing", "pass", (f"{len(open_imgs)} openly licensed images, credited where required" if open_imgs else "No outside images; art is original vector shapes or the user's own photos"))
     if nc and (brief.get("why") or {}).get("motive_primary") in ("sell", "advocate") or (nc and (blocks.get("collab") or {}).get("pay")):
         add("LIC-4", "licensing", "fail", "Non-commercial licensed images in a commercial post", "replace them with CC0, CC BY or your own photos")
+
+    # ---------- AI MEDIA ----------
+    ai_recs = []
+    for rf in sorted(pack.rglob("*.ai.json")):
+        try:
+            r = json.loads(rf.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if r.get("ai_generated"):
+            ai_recs.append(r)
+    if ai_imgs or ai_recs:
+        n_ai = len(ai_imgs) + len([r for r in ai_recs if r.get("file") not in {Path(str(i.get("photo", ""))).name for i in ai_imgs}])
+        labelled = re.search(r"(AI info|AI label|AI-generated|AI image|AI video|بالذكاء الاصطناعي|ذكاء اصطناعي)", everything, re.I)
+        add("AI-1", "licensing", "pass" if labelled else "fail",
+            f"{n_ai} AI-generated items, AI label instruction present" if labelled else f"{n_ai} AI-generated items with no AI label instruction",
+            None if labelled else "add the AI label step to how-to-post.txt (Instagram: Advanced settings, AI info)")
+        soft = [r.get("file", "?") for r in ai_recs if float(r.get("upscale", 1) or 1) > 1.3]
+        if soft:
+            add("AI-2", "visual", "warn", "AI images enlarged from a small draft and may look soft: " + ", ".join(soft),
+                "regenerate on a full-size free route (Hugging Face or Cloudflare) or use them only as backgrounds")
+        commercial = (brief.get("why") or {}).get("motive_primary") in ("sell", "advocate") or (blocks.get("collab") or {}).get("pay")
+        nc_ai = [r.get("file", "?") for r in ai_recs if re.search(r"non-?commercial|\bdev\b", str(r.get("licence", "")) + " " + str(r.get("model", "")), re.I)]
+        nc_ai += [str(i.get("photo", "?")) for i in ai_imgs if re.search(r"non-?commercial", str(i.get("photo_license", "")), re.I)]
+        if nc_ai and commercial:
+            add("AI-3", "licensing", "fail", "AI media from a non-commercial model in a commercial post: " + ", ".join(nc_ai),
+                "regenerate with FLUX.1 schnell, Qwen-Image or Wan 2.2 (Apache-2.0) or a paid tool")
+        cost = round(sum(float(r.get("cost_usd", 0) or 0) for r in ai_recs), 3)
+        if cost:
+            add("AI-4", "licensing", "pass", f"Paid AI media in this pack: ${cost}")
 
     # ---------- VISUAL (from Claude's look) ----------
     if a.visual:

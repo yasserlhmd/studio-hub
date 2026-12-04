@@ -9,6 +9,7 @@ Content Studio asks the user for as little as possible. Every step has an ideal 
 | `replies` | `draft` | Reply drafts appear on the brief card. `send`: Claude posts replies to simple, positive comments (thanks, emoji, "where to buy" answered from the answer bank); anything sensitive is always left for the user. |
 | `extras` | `with_parent` | Extra formats made from already approved content (Reel from a carousel, square, story) are approved with it, at their suggested slots. `ask`: each needs a tap. |
 | `radar` | `ask` once, then `weekly` | Weekly trend radar on Sunday morning, top 3 ideas saved. |
+| `ai_media` | `ask` | Pictures and clips the user does not have are made with free AI routes first (see the `ai-media` skill). `free`: never spend. `ask`: when today's free allowance is used up, show the paid price and wait for a yes. `paid`: spend without asking up to `settings/studio.ai_budget.monthly_cap_usd` (default 5) a month. |
 | `stale_drafts_days` | 14 | Drafts and sample briefs with no activity for this many days are cancelled (restorable on the page). |
 | `filming_fallback_days` | 5 | If the clips for a filmed brief have not arrived after this many days, Claude prepares a no-filming version (animated or narrated, or a quote card from the same script) and offers it in one line. |
 

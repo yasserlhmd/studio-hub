@@ -1,6 +1,21 @@
 # Changelog
 
-## 0.16.0 (unreleased)
+## 0.17.0 (unreleased)
+
+- New: **ai-media** skill and `ai_media.py`: AI images and short AI video, free first.
+  - Free image routes, tried in order: Cloudflare Workers AI free tier (about 150 images a day), Hugging Face Spaces (no account needed), Pollinations (no account, always available).
+  - Inside Claude: the Hugging Face connector when its Spaces tools are on.
+  - Free AI video: Wan 2.2 image to clip on Hugging Face, fitted to 1080x1920 with a silent track.
+  - Unlimited free motion from any still (slow zoom and pan), offline.
+  - Paid tools (Gemini, MiniMax through the user's connector) only when allowed, price shown first, monthly cap (default $5), spend tracked.
+  - Every output carries a record: provider, model, licence, prompt, seed, cost.
+- Autopilot: new `ai_media` setting (free only / free, then ask / paid allowed), default "free, then ask"; Studio Hub shows it with this month's AI spend.
+- QA: AI label instruction required for AI media (AI-1), soft upscaled drafts flagged (AI-2), non-commercial models blocked in commercial posts (AI-3), paid spend listed (AI-4).
+- Production: Step 2g sends missing pictures and scenes to ai-media; design spec accepts `photo_source: "ai"`.
+- Auto-posting needs no self-hosting: README updated; Postiz stays an optional idea for people who want a calendar app.
+- Docs: tutorial 11 in English and Arabic.
+
+## 0.16.0
 
 - Generic for every user: sample brand in tests and examples; timezone, region, posting times, moments and local advertising rules follow the user's region (no built-in location).
 

@@ -27,6 +27,7 @@ PKGS = [  # (import name, pip name, what for, required)
     ("rembg", "rembg[cpu]", "photo cutouts", False),
     ("cv2", "opencv-python-headless", "face-following crops", False),
     ("piper", "piper-tts", "offline voiceover", False),
+    ("gradio_client", "gradio_client", "free AI images and video", False),
 ]
 FFMPEG_HINT = {
     "Linux": "Arch/CachyOS: sudo pacman -S ffmpeg   Debian/Ubuntu: sudo apt install ffmpeg   Fedora: sudo dnf install ffmpeg",

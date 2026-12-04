@@ -10,4 +10,5 @@ rembg[cpu]>=2.0.50      # photo cutouts (MIT)
 opencv-python-headless>=4.8  # face-following crops (Apache-2.0)
 piper-tts>=1.2          # offline voiceover (GPL-3.0, optional)
 auto-editor>=24         # removing pauses (Unlicense, optional)
+gradio_client>=1.0      # free AI images and video on Hugging Face (Apache-2.0, optional)
 pytest>=7               # tests, for contributors

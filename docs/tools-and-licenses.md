@@ -21,6 +21,11 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | espeak-ng | Draft narration fallback (robotic, never for posting) | GPL-3.0 |
 | Openverse, Wikimedia Commons | Finding openly licensed photos and sounds | Each file keeps its own licence (CC0, Public Domain, CC BY, CC BY-SA by default); credits recorded |
 | auto-editor | Removing pauses in talking-head clips | Unlicense / public domain |
+| gradio_client | Calling free AI models on Hugging Face Spaces | Apache-2.0 |
+| FLUX.1 schnell | AI images (Hugging Face, Cloudflare, Pollinations) | Apache-2.0, commercial use allowed |
+| Qwen-Image | AI images that handle layout well | Apache-2.0 |
+| Wan 2.2 (image to video) | Short AI clips from a still | Apache-2.0 |
+| FLUX.1 dev, FLUX Krea dev | Not used for business posts | Non-commercial licence; QA blocks them in commercial posts |
 | Mermaid | The process map on the roadmap page | MIT |
 
 ## Platform rules still apply
@@ -31,4 +36,4 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 
 ## Not included on purpose
 
-Paid services (Blotato, Buffer, OpusClip, ElevenLabs and similar), paid stock libraries and API keys. A self-hosted Postiz (AGPL-3.0) auto-posting add-on is planned as optional.
+Paid services are never required: no Blotato, Buffer, OpusClip, ElevenLabs or paid stock libraries. Free services with daily allowances (Hugging Face Spaces, Cloudflare Workers AI free tier, Pollinations) are used for AI media, each optional, each replaceable by the next. Paid AI tools run only through a connector the user already has, only when the user allows it, with the price shown first. A self-hosted Postiz (AGPL-3.0) calendar stays an optional idea, not needed for posting.

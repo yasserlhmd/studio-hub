@@ -63,6 +63,7 @@ Brief status flow: `draft -> confirmed -> scripting -> producing -> in_qa -> awa
 | `captions/scripts/captions.py` | Transcribe, fix, SRT, styled ASS, burn |
 | `clipper/scripts/clip.py` | Transcript plan, cut, reframe, caption, sheet |
 | `voiceover/scripts/voiceover.py` | Narration, line timings, slides video, music ducking |
+| `ai-media/scripts/ai_media.py` | Free-first AI images (Cloudflare, Hugging Face, Pollinations), motion from stills, AI clips (Wan 2.2), records for QA |
 | `shotlist/scripts/footage_check.py` | Clip checks: resolution, loudness, clipping |
 | `repurpose/scripts/repurpose.py` | Re-render into other formats |
 | `qa/scripts/qa.py` | Automated checks (SPEC, CAP, TXT, ACC, CLM, GRD, BRD, LIC) |

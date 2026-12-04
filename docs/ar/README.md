@@ -43,6 +43,6 @@
 
 ## أسئلة؟
 
-شوف [الأسئلة الشائعة](../faq.md) و[حل المشاكل](../troubleshooting.md). الدروس بالعربي: [١ أول كاروسيل](tutorials/01-first-carousel.md) · [٢ ريل من مقاطعك](tutorials/02-reel-from-your-clips.md) · [٣ الترجمة](tutorials/03-captions.md) · [٤ بودكاست لمقاطع](tutorials/04-podcast-to-shorts.md) · [٥ تعليق صوتي](tutorials/05-narrated-reel.md) · [٦ صور المنتجات](tutorials/06-product-photos.md) · [٧ الترندات والسلاسل](tutorials/07-trends-ideas-series.md) · [٨ النتائج](tutorials/08-results.md) · [٩ التعاونات وإعلانات المنتجات](tutorials/09-collabs-and-product-ads.md) · [١٠ اختبار الافتتاحيات](tutorials/10-hook-tests.md)
+شوف [الأسئلة الشائعة](../faq.md) و[حل المشاكل](../troubleshooting.md). الدروس بالعربي: [١ أول كاروسيل](tutorials/01-first-carousel.md) · [٢ ريل من مقاطعك](tutorials/02-reel-from-your-clips.md) · [٣ الترجمة](tutorials/03-captions.md) · [٤ بودكاست لمقاطع](tutorials/04-podcast-to-shorts.md) · [٥ تعليق صوتي](tutorials/05-narrated-reel.md) · [٦ صور المنتجات](tutorials/06-product-photos.md) · [٧ الترندات والسلاسل](tutorials/07-trends-ideas-series.md) · [٨ النتائج](tutorials/08-results.md) · [٩ التعاونات وإعلانات المنتجات](tutorials/09-collabs-and-product-ads.md) · [١٠ اختبار الافتتاحيات](tutorials/10-hook-tests.md) · [١١ صور وفيديو بالذكاء الاصطناعي](tutorials/11-ai-images-and-video.md)
 
 </div>
