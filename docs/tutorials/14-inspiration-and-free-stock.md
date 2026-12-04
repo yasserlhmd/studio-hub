@@ -1,5 +1,7 @@
 # Tutorial 14: inspiration boards and free stock
 
+![A moodboard with patterns, palette and free stock sources](../images/tut-14.jpg)
+
 ## Inspiration boards (like Pinterest, for your brand)
 
 1. Say **"make an inspiration board for a calm, premium carousel"**, or send screenshots and Pinterest links of posts you like.

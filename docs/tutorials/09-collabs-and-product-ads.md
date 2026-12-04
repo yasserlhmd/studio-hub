@@ -1,5 +1,7 @@
 # Tutorial 9: collabs, customer videos and product ads
 
+![A collab brief checklist and product carousel](../images/tut-09.jpg)
+
 ## A collab or customer video
 
 1. Say «أبي أتعاون مع @...» or "brief for a customer video".

@@ -1,5 +1,7 @@
 # Installation and setup
 
+![Install from your phone in six steps](images/install-phone.png)
+
 This guide covers every way to install Content Studio, what each setting does, how updates arrive, and how to fix the usual problems. If you only want the short version: [README, Install in 5 minutes](../README.md#install-in-5-minutes-from-your-phone).
 
 ## Contents

@@ -1,5 +1,7 @@
 # Tutorial 8: results, lessons and recycling
 
+![Results card with a chart and lessons for next week](../images/tut-08.jpg)
+
 ## After you post
 
 1. **24 hours later:** you get a reminder. Open the post's insights in each app and screenshot them (reach, likes, comments, saves, shares, and for reels, watch time).

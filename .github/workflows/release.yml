@@ -27,7 +27,7 @@ jobs:
       - name: Build the plugin file and release notes
         if: steps.exists.outputs.skip == 'false'
         run: |
-          zip -qr content-studio.plugin . -x ".git/*" "tests/*" ".github/*" "*__pycache__*" "*.pytest_cache*"
+          zip -qr content-studio.plugin . -x ".git/*" "tests/*" ".github/*" "assets/*" "docs/images/*" "*__pycache__*" "*.pytest_cache*"
           python3 - <<'PY'
           import json, re
           v = json.load(open(".claude-plugin/plugin.json"))["version"]

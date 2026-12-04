@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><radialGradient id="glow" cx="30%" cy="20%" r="90%"><stop offset="0" stop-color="#1E5A45"/><stop offset="1" stop-color="#123A2C"/></radialGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <defs><clipPath id="cardclip"><rect x="88" y="150" width="336" height="262" rx="44"/></clipPath></defs>
+  <rect x="88" y="150" width="336" height="262" rx="44" fill="#F6EFE1"/>
+  <rect x="88" y="150" width="336" height="64" fill="#D4651F" clip-path="url(#cardclip)"/>
+  <circle cx="132" cy="182" r="9" fill="#F6EFE1" opacity=".9"/><circle cx="160" cy="182" r="9" fill="#F6EFE1" opacity=".6"/>
+  <rect x="124" y="244" width="72" height="132" rx="18" fill="#3E7A5C"/>
+  <rect x="220" y="232" width="72" height="156" rx="18" fill="#EDB44A"/>
+  <path d="M245 287 L271 310 L245 333 Z" fill="#123A2C"/>
+  <rect x="316" y="244" width="72" height="132" rx="18" fill="#B4501A"/>
+  <path d="M396.0,76.0 L417.0,125.0 L466.0,146.0 L417.0,167.0 L396.0,216.0 L375.0,167.0 L326.0,146.0 L375.0,125.0 Z" fill="#EDB44A" stroke="#123A2C" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

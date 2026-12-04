@@ -1,5 +1,7 @@
 # Tutorial 12: connect your accounts (the hard parts, step by step)
 
+![The setup card and what each connection needs](../images/tut-12.jpg)
+
 You don't need any of this to start: Content Studio designs, writes and reminds you with nothing connected. Connecting lets Claude post for you and read your results.
 
 Say **"check my setup"**. Claude looks at what you already have and shows only what's missing for the channels you use. Below is what to expect for the parts people find hard.

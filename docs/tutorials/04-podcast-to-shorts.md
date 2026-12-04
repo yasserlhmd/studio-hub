@@ -1,5 +1,7 @@
 # Tutorial 4: podcast or talk to shorts
 
+![A long recording with three moments picked and cut into vertical shorts](../images/tut-04.jpg)
+
 Turn one long recording into 3 to 5 vertical clips.
 
 ## Steps

@@ -1,8 +1,12 @@
 # The Studio Hub page
 
+![The Studio Hub on a computer](images/hub-desktop.png)
+
 Your private dashboard. Claude reads and updates it as you work, and you can edit it too. To find it, say "open my studio" («افتح الاستوديو»).
 
 ## Top band
+
+<p><img src="images/hub-phone.png" alt="The top band on a phone" width="32%"> <img src="images/hub-phone-briefs.png" alt="Briefs on a phone" width="32%"> <img src="images/hub-phone-ar.png" alt="Arabic layout" width="32%"></p>
 
 - **Working on:** the profile you are working on (personal, business, a client project or an organization). Pick another and the whole page switches to it; pick "All profiles" to see everything. Claude uses the same choice in chat, so switching here or saying "switch to …" in chat does the same thing.
 - **Counts:** how many briefs need you, are in progress, or are done, for the profile you're on, and how many profiles you have.
@@ -34,9 +38,13 @@ Your private dashboard. Claude reads and updates it as you work, and you can edi
 
 ## Calendar tab
 
+![Calendar tab](images/hub-desktop-calendar.png)
+
 Post times, extra-format suggestions, 24-hour and 7-day result check-ins, deadlines, and idea expiry dates. It covers the last week and the next five.
 
 ## Trends tab
+
+![Trends tab](images/hub-desktop-trends.png)
 
 - The latest trend radar per brand. Each card shows a verdict (Ride it, Adapt it, Watch), stage, hook, angle, format, deadline and sources.
 - **Make it an idea** saves it to your Ideas tab.
@@ -45,10 +53,14 @@ Post times, extra-format suggestions, 24-hour and 7-day result check-ins, deadli
 
 ## Ideas tab
 
+![Ideas tab](images/hub-desktop-ideas.png)
+
 - **Series:** your recurring series, their cadence, episodes posted, and the next episode. You can pause or resume each one.
 - **Saved ideas,** strongest first. **Use this** marks one to start, **Dismiss** removes it. Then say "continue".
 
 ## Profiles tab
+
+![Profiles tab](images/hub-desktop-brands.png)
 
 - **Autopilot** (top): choose who posts, whether results are read automatically, whether simple comment replies are sent, whether extra formats are approved with the post, the weekly trend radar and AI media. With a profile picked, these settings apply to that profile only (for example: Claude posts for your personal account, but a client's posts wait for you). With "All profiles", they are the defaults for every profile.
 - **Your profiles:** the one you're working on comes first. Each card shows its type, who a client project is for, and which account it posts from. A profile with no linked account gets a post pack instead, so nothing is ever posted from the wrong account.
@@ -60,6 +72,12 @@ Post times, extra-format suggestions, 24-hour and 7-day result check-ins, deadli
 - **Results over time:** a bar per measured post on your main metric, with your median line.
 - **Hooks that work:** the opening styles that have won for you (after enough posts or tests).
 - **Edit:** change anything about the brand.
+
+## What's new after an update
+
+![The New in Content Studio note](images/hub-whats-new.png)
+
+After each update, the page shows a short note once. Tap **Got it** to hide it.
 
 ## Crisis mode
 

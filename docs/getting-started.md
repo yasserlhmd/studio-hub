@@ -1,11 +1,13 @@
 # Getting started
 
+![How it works: one sentence and two taps](images/how-it-works.png)
+
 About 5 minutes. No technical knowledge needed.
 
 ## 1. Install
 
-1. Download `content-studio.plugin` from the latest GitHub release.
-2. Open it in Claude (desktop or web) and press **Accept** on the plugin card.
+1. In claude.ai (your phone's browser works) open **Customize**, then **Plugins**, then **+**, then **Add marketplace**, and enter `yasserlhmd/studio-hub`.
+2. Install **Content Studio** and turn on **Sync automatically**. Full steps, other ways and fixes: [installation](installation.md).
 3. Check it's there: type `/` in a chat. Skills such as `onboarding` and `intake` should appear.
 
 Full details, including the optional tools for your own computer, are in [Installation and setup](installation.md). You need a Claude plan with artifacts turned on. The Studio Hub is an artifact page. Without artifacts, Content Studio still works, but it keeps your data in a `studio.json` file that you re-attach.

@@ -2,6 +2,8 @@
 
 # الدرس ١: أول كاروسيل لك
 
+![A finished five-slide carousel for a café, made by Content Studio](../../images/tut-01.jpg)
+
 الوقت: ١٥ دقيقة تقريباً، أغلبها شغل Claude.
 
 ١. **اطلب:** «سو لي كاروسيل عن ٣ أشياء لازم تعرفها عن الملصق الغذائي».

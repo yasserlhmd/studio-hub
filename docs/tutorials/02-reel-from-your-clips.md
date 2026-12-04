@@ -1,5 +1,7 @@
 # Tutorial 2: a reel from your own clips
 
+![Shot list, clip frames and the finished captioned reel](../images/tut-02.jpg)
+
 Time: 10 minutes of filming plus Claude's edit. You need a phone and some light.
 
 ## Steps

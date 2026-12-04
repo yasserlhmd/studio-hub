@@ -1,5 +1,7 @@
 # Tutorial 7: trends, ideas, watched creators and series
 
+![Trend radar and inspiration boards on the Studio Hub](../images/tut-07.jpg)
+
 ## Trends
 
 1. Say «شنو الترند بمجالي؟» or "what's trending in my niche?".

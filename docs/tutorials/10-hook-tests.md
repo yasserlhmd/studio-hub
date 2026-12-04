@@ -1,5 +1,7 @@
 # Tutorial 10: learn which hooks work for you
 
+![Hook picker and hook memory scores](../images/tut-10.jpg)
+
 Every script saves the style of its opening line:
 - myth flip
 - mistake

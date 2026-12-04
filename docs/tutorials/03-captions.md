@@ -1,5 +1,7 @@
 # Tutorial 3: captions from speech
 
+![Four caption styles: karaoke, bold box, clean and Arabic](../images/tut-03.jpg)
+
 Most people watch with the sound off. Captions keep them watching.
 
 ## Steps

@@ -1,5 +1,7 @@
 # Tutorial 13: cinema finish and motion graphics
 
+![Eleven colour looks, a before and after grade, and an animated icon](../images/tut-13.jpg)
+
 ## Colour grade and effects
 
 Every video from your camera gets a finish before the quality check. You don't need to ask.

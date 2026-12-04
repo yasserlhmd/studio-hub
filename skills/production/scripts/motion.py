@@ -14,6 +14,7 @@ so the video never stutters, whatever the speed of the computer.
 """
 import argparse
 import html
+import re
 import json
 import shutil
 import subprocess
@@ -113,6 +114,28 @@ def lottie(src, out, size="1080x1920", bg="#ffffff", scale=0.7, loops=1, fps=30,
     return {"out": str(res), "frames": frames, "seconds": round(frames / fps, 2), "source_fps": lf}
 
 
+def _ink_for(bg):
+    """Dark or light label text, whichever reads on the background colour."""
+    m = re.fullmatch(r"#?([0-9a-fA-F]{6})", bg.strip())
+    if not m:
+        return "#ffffff"
+    r, g, b = (int(m.group(1)[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b)]
+    lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    return "#14231d" if lum > 0.4 else "#ffffff"
+
+
+def _font_face():
+    """@font-face for a cached free font (Readex Pro), so labels match the brand fonts."""
+    import os
+    cache = Path(os.environ.get("CS_CACHE", Path.home() / ".cache" / "content-studio")) / "fonts"
+    for f in (sorted(cache.glob("ReadexPro*.ttf")) + sorted(cache.glob("readexpro*.ttf"))) if cache.exists() else []:
+        import base64
+        data = base64.b64encode(f.read_bytes()).decode()
+        return f"@font-face{{font-family:'Readex Pro';src:url(data:font/ttf;base64,{data})}}"
+    return ""
+
+
 def icon(src, out, preset="pop", seconds=3.0, size="1080x1080", bg="#1f3d2f", color="#e9b44c", label=None, fps=30):
     if preset not in CSS:
         raise SystemExit(f"unknown preset {preset}; choose from {', '.join(PRESETS)}")
@@ -120,10 +143,10 @@ def icon(src, out, preset="pop", seconds=3.0, size="1080x1080", bg="#1f3d2f", co
     svg = Path(src).read_text(encoding="utf-8")
     box = int(min(w, h) * 0.42)
     lab = f'<div id="lb">{html.escape(label)}</div>' if label else ""
-    page = f"""<!doctype html><html><head><style>html,body{{margin:0;width:{w}px;height:{h}px;overflow:hidden;background:{html.escape(bg)};
-      display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'IBM Plex Sans Arabic','Noto Sans Arabic',sans-serif}}
+    page = f"""<!doctype html><html><head><style>{_font_face()}html,body{{margin:0;width:{w}px;height:{h}px;overflow:hidden;background:{html.escape(bg)};
+      display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Readex Pro','IBM Plex Sans Arabic','Noto Sans Arabic',sans-serif}}
       #ic{{width:{box}px;height:{box}px;color:{html.escape(color)};transform-origin:50% 50%}}#ic svg{{width:100%;height:100%}}
-      #lb{{color:#fff;font-size:{int(min(w, h) * 0.07)}px;margin-top:{int(h * 0.04)}px;text-align:center;max-width:86%}}
+      #lb{{color:{_ink_for(bg)};font-weight:600;font-size:{int(min(w, h) * 0.07)}px;margin-top:{int(h * 0.04)}px;text-align:center;max-width:86%}}
       {CSS[preset]}</style></head><body dir="auto"><div id="ic">{svg}</div>{lab}<script>
       document.querySelectorAll('#ic svg *').forEach(e => {{ try {{ const l = e.getTotalLength ? e.getTotalLength() : 0;
         if (l) e.style.setProperty('--len', l); }} catch (_) {{}} }});

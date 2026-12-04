@@ -12,6 +12,7 @@ user's screenshots and board links, then run `palette` and `make` on the screens
 """
 import argparse
 import json
+import os
 import math
 import urllib.parse
 import urllib.request
@@ -97,6 +98,22 @@ def palette(paths, n=6):
     return {"colors": colors, "pairs": pairs[:4]}
 
 
+def _font(size):
+    """A cached free brand font if one is there, else Pillow's default."""
+    from PIL import ImageFont
+    cache = Path(os.environ.get("CS_CACHE", Path.home() / ".cache" / "content-studio")) / "fonts"
+    for pat in ("readex*.ttf", "ReadexPro*.ttf", "*.ttf"):
+        for f in sorted(cache.glob(pat)) if cache.exists() else []:
+            try:
+                return ImageFont.truetype(str(f), size)
+            except OSError:
+                continue
+    try:
+        return ImageFont.load_default(size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
 def make(paths, out, title="", n=6, width=1080):
     from PIL import Image, ImageDraw
     pal = palette(paths, n)
@@ -108,7 +125,7 @@ def make(paths, out, title="", n=6, width=1080):
     board = Image.new("RGB", (width, height), "#f4ecdc")
     d = ImageDraw.Draw(board)
     if title:
-        d.text((16, 30), title, fill="#1f1a14")
+        d.text((16, 22), title, fill="#1f1a14", font=_font(40))
     for i, p in enumerate(paths):
         im = Image.open(p).convert("RGB")
         s = min(im.width, im.height)
@@ -118,7 +135,7 @@ def make(paths, out, title="", n=6, width=1080):
     sw = (width - 32) // max(1, len(pal["colors"]))
     for i, c in enumerate(pal["colors"]):
         d.rectangle((16 + i * sw, y, 16 + (i + 1) * sw - 6, y + 80), fill=c["hex"])
-        d.text((20 + i * sw, y + 90), c["hex"], fill="#1f1a14")
+        d.text((20 + i * sw, y + 88), c["hex"].upper(), fill="#1f1a14", font=_font(20))
     board.save(out, quality=90)
     return {"out": str(out), "palette": pal}
 

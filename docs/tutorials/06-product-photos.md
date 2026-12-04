@@ -1,5 +1,7 @@
 # Tutorial 6: clean product and dish photos
 
+![A phone photo turned into a clean product photo on a brand colour](../images/tut-06.jpg)
+
 ## Steps
 
 1. **Send phone photos** of the product or dish and say «شيل الخلفية وحطها على لون الهوية» or "clean product shots".

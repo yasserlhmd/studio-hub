@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.21.0
+
+- **A brand of its own.** Content Studio now has a logo (the Spark Card), English and Arabic wordmarks, a colour palette and a brand guide ([docs/brand.md](docs/brand.md)). New plugin icon.
+- Studio Hub restyled in Content Studio colours: Studio Green header with the logo and an illustration, cream ground, ember accent, dark mode tuned for contrast, a favicon, and a warmer "New in Content Studio" note.
+- Pictures everywhere: a README hero, a "how it works" loop, a gallery of real output, Studio Hub screenshots (phone, computer, dark, Arabic), a phone install guide, and a picture for every tutorial in English and Arabic. All made with the plugin's own tools; scripts in `assets/src` rebuild them.
+- Fixed: animated icon labels were white on light backgrounds (invisible); they now pick dark or light text automatically and use the brand font when it is cached.
+- Fixed: the results chart's median label could sit on top of a bar; it now sits above the chart.
+- Moodboards use a real font for the title and colour codes.
+- Free fonts: Readex Pro and Rubik added to the slide renderer's list.
+- The `.plugin` file no longer includes docs pictures or brand sources, so it stays small.
+
 ## 0.20.0
 
 - **Updates reach every user:** the repository is now a plugin marketplace (`yasserlhmd/studio-hub`). Install once with "Sync automatically" and every new version arrives by itself. A version guard fails the checks when shipped files change without a new version, and each version is published as a GitHub release with the `.plugin` file and notes.

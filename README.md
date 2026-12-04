@@ -1,28 +1,42 @@
-# Content Studio
+<p align="center">
+  <img src="docs/images/hero.png" alt="Content Studio: one sentence in, posted content out. A chat, the Studio Hub and a finished carousel on three phones." width="100%">
+</p>
 
-**A free, open-source content studio that lives inside Claude, built Arabic-first and phone-first.**
+<p align="center">
+  <a href="https://github.com/yasserlhmd/studio-hub/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/yasserlhmd/studio-hub?color=D4651F&label=release&style=flat-square"></a>
+  <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-123A2C?style=flat-square">
+  <img alt="Free and open source" src="https://img.shields.io/badge/cost-free-3E7A5C?style=flat-square">
+  <img alt="Arabic first" src="https://img.shields.io/badge/%D8%B9%D8%B1%D8%A8%D9%8A-first-EDB44A?style=flat-square">
+  <img alt="Phone first" src="https://img.shields.io/badge/phone-first-1E5A45?style=flat-square">
+</p>
+
+<p align="center"><b>A free, open-source content studio that lives inside Claude, built Arabic-first and phone-first.</b><br>
+<a href="#install-in-5-minutes-from-your-phone">Install</a> · <a href="#see-it">See it</a> · <a href="#everything-it-can-do">Features</a> · <a href="docs/tutorials/01-first-carousel.md">Tutorials</a> · <a href="docs/ar/README.md">بالعربي</a></p>
 
 You write one sentence, for example "a reel about our Ramadan offer" or «كاروسيل عن ٣ أخطاء في قراءة الملصق». Content Studio turns it into a finished, on-brand post: researched and fact-checked script, designed slides or an edited video with captions, a quality check, and your approval. Then it posts, or reminds you to post, reads the results after a day and a week, drafts replies to comments, and suggests what to make next.
 
 It is a Claude plugin: 26 skills, a set of free tools, and a private dashboard page (the **Studio Hub**). It works from the Claude phone app; a computer is optional.
 
-> **Status: v0.20, public beta.** All features are built and covered by 90+ automated tests. Real-world use so far: one carousel taken from intention to automatic posting. See [CHANGELOG.md](CHANGELOG.md) and the [release checklist](docs/release-checklist.md).
+<p align="center"><img src="docs/images/how-it-works.png" alt="How it works: you say it, brief, script, make, check, approve, post, learn, in a loop" width="100%"></p>
+
+> **Status: v0.21, public beta.** All features are built and covered by 90+ automated tests. Real-world use so far: one carousel taken from intention to automatic posting. See [CHANGELOG.md](CHANGELOG.md) and the [release checklist](docs/release-checklist.md).
 
 ## Contents
 
 1. [Who it is for](#who-it-is-for)
 2. [Install in 5 minutes, from your phone](#install-in-5-minutes-from-your-phone)
-3. [Other ways to install](#other-ways-to-install)
-4. [What works where](#what-works-where)
-5. [Your first piece, step by step](#your-first-piece-step-by-step)
-6. [Everything it can do](#everything-it-can-do)
-7. [What is free, what has limits, what can cost money](#what-is-free-what-has-limits-what-can-cost-money)
-8. [Profiles, autopilot and setup](#profiles-autopilot-and-setup)
-9. [How updates reach you](#how-updates-reach-you)
-10. [Privacy and your data](#privacy-and-your-data)
-11. [The 26 skills](#the-26-skills)
-12. [Documentation](#documentation)
-13. [Contributing and licence](#contributing-and-licence)
+3. [See it](#see-it)
+4. [Other ways to install](#other-ways-to-install)
+5. [What works where](#what-works-where)
+6. [Your first piece, step by step](#your-first-piece-step-by-step)
+7. [Everything it can do](#everything-it-can-do)
+8. [What is free, what has limits, what can cost money](#what-is-free-what-has-limits-what-can-cost-money)
+9. [Profiles, autopilot and setup](#profiles-autopilot-and-setup)
+10. [How updates reach you](#how-updates-reach-you)
+11. [Privacy and your data](#privacy-and-your-data)
+12. [The 26 skills](#the-26-skills)
+13. [Documentation](#documentation)
+14. [Contributing and licence](#contributing-and-licence)
 
 ## Who it is for
 
@@ -35,6 +49,8 @@ Arabic is first-class: dialects (MSA, Gulf, Egyptian, Levantine, Maghrebi), righ
 
 ## Install in 5 minutes, from your phone
 
+<p align="center"><img src="docs/images/install-phone.png" alt="Six phone screens showing the install steps" width="100%"></p>
+
 Everything below can be done on a phone. You need a Claude plan that includes plugins, with **Code execution** turned on.
 
 1. **Open claude.ai in your phone's browser** (Safari or Chrome), signed in to your Claude account. Plugin management lives on the web and in the desktop app. After installing, you use Content Studio in the normal Claude phone app.
@@ -45,6 +61,37 @@ Everything below can be done on a phone. You need a Claude plan that includes pl
 6. **Open the Claude app and say: "set up my brand"** («جهز هويتي»). Before the questions, Claude checks what you already have and quietly installs the free pieces. It then asks three short rounds about you, your audience and your look, and creates your Studio Hub.
 
 That's it. Say what you want to make, in one sentence. The full guide, with screenshots-in-words for each tap and fixes for common problems, is in [docs/installation.md](docs/installation.md).
+
+## See it
+
+<p align="center"><img src="docs/images/showcase.jpg" alt="Real output: English and Arabic carousels, captioned vertical videos and colour looks" width="100%"></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/hub-desktop.png" alt="The Studio Hub on a computer: profile picker, counts, tabs and the request box"></td>
+<td width="50%"><img src="docs/images/hub-desktop-dark.png" alt="The Studio Hub in dark mode"></td>
+</tr>
+<tr>
+<td align="center"><b>Studio Hub</b>: your private dashboard, light</td>
+<td align="center">and dark, in English and Arabic</td>
+</tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/hub-phone-briefs.png" alt="Briefs on a phone" width="19%">
+  <img src="docs/images/hub-phone-calendar.png" alt="Calendar on a phone" width="19%">
+  <img src="docs/images/hub-phone-boards.png" alt="Inspiration boards on a phone" width="19%">
+  <img src="docs/images/hub-phone-setup.png" alt="Setup checklist on a phone" width="19%">
+  <img src="docs/images/hub-phone-ar.png" alt="The Studio Hub in Arabic on a phone" width="19%">
+</p>
+
+<p align="center">
+  <img src="docs/images/captions-demo.gif" alt="Word-by-word karaoke captions on a vertical video" width="24%">
+  <img src="docs/images/motion-icon.gif" alt="An animated icon drawing itself with a label" width="30%">
+  <img src="docs/images/motion-pop.gif" alt="An animated icon popping in on Studio Green" width="30%">
+</p>
+
+Every picture above was made by Content Studio's own free tools from sample photos (coffee: CC0; rocket: NASA, public domain). Rebuild them with `python3 assets/src/demo.py && python3 assets/src/visuals.py`.
 
 ## Other ways to install
 
@@ -177,23 +224,19 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 
 - [Installation and setup](docs/installation.md): phone, computer, team and developer paths, updates, removal and troubleshooting
 - [Getting started](docs/getting-started.md) and [the Studio Hub page](docs/studio-hub.md)
-- Tutorials:
-  1. [First carousel](docs/tutorials/01-first-carousel.md)
-  2. [Reel from your clips](docs/tutorials/02-reel-from-your-clips.md)
-  3. [Captions](docs/tutorials/03-captions.md)
-  4. [Podcast to shorts](docs/tutorials/04-podcast-to-shorts.md)
-  5. [Narrated reel](docs/tutorials/05-narrated-reel.md)
-  6. [Product photos](docs/tutorials/06-product-photos.md)
-  7. [Trends, ideas and series](docs/tutorials/07-trends-ideas-series.md)
-  8. [Results and recycling](docs/tutorials/08-results.md)
-  9. [Collabs and product ads](docs/tutorials/09-collabs-and-product-ads.md)
-  10. [Hooks that work for you](docs/tutorials/10-hook-tests.md)
-  11. [AI images and video](docs/tutorials/11-ai-images-and-video.md)
-  12. [Connect your accounts](docs/tutorials/12-connect-your-accounts.md)
-  13. [Cinema finish and motion graphics](docs/tutorials/13-cinema-finish-and-motion.md)
-  14. [Inspiration boards and free stock](docs/tutorials/14-inspiration-and-free-stock.md)
+- Tutorials, each with a picture of what you get:
+
+<table>
+<tr><td width="33%" valign="top"><a href="docs/tutorials/01-first-carousel.md"><img src="docs/images/tut-01.jpg" alt="First carousel"></a><br><b>1. <a href="docs/tutorials/01-first-carousel.md">First carousel</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/02-reel-from-your-clips.md"><img src="docs/images/tut-02.jpg" alt="Reel from your clips"></a><br><b>2. <a href="docs/tutorials/02-reel-from-your-clips.md">Reel from your clips</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/03-captions.md"><img src="docs/images/tut-03.jpg" alt="Captions"></a><br><b>3. <a href="docs/tutorials/03-captions.md">Captions</a></b></td></tr>
+<tr><td width="33%" valign="top"><a href="docs/tutorials/04-podcast-to-shorts.md"><img src="docs/images/tut-04.jpg" alt="Podcast to shorts"></a><br><b>4. <a href="docs/tutorials/04-podcast-to-shorts.md">Podcast to shorts</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/05-narrated-reel.md"><img src="docs/images/tut-05.jpg" alt="Narrated reel"></a><br><b>5. <a href="docs/tutorials/05-narrated-reel.md">Narrated reel</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/06-product-photos.md"><img src="docs/images/tut-06.jpg" alt="Product photos"></a><br><b>6. <a href="docs/tutorials/06-product-photos.md">Product photos</a></b></td></tr>
+<tr><td width="33%" valign="top"><a href="docs/tutorials/07-trends-ideas-series.md"><img src="docs/images/tut-07.jpg" alt="Trends, ideas and series"></a><br><b>7. <a href="docs/tutorials/07-trends-ideas-series.md">Trends, ideas and series</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/08-results.md"><img src="docs/images/tut-08.jpg" alt="Results and recycling"></a><br><b>8. <a href="docs/tutorials/08-results.md">Results and recycling</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/09-collabs-and-product-ads.md"><img src="docs/images/tut-09.jpg" alt="Collabs and product ads"></a><br><b>9. <a href="docs/tutorials/09-collabs-and-product-ads.md">Collabs and product ads</a></b></td></tr>
+<tr><td width="33%" valign="top"><a href="docs/tutorials/10-hook-tests.md"><img src="docs/images/tut-10.jpg" alt="Hooks that work for you"></a><br><b>10. <a href="docs/tutorials/10-hook-tests.md">Hooks that work for you</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/11-ai-images-and-video.md"><img src="docs/images/tut-11.jpg" alt="AI images and video"></a><br><b>11. <a href="docs/tutorials/11-ai-images-and-video.md">AI images and video</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/12-connect-your-accounts.md"><img src="docs/images/tut-12.jpg" alt="Connect your accounts"></a><br><b>12. <a href="docs/tutorials/12-connect-your-accounts.md">Connect your accounts</a></b></td></tr>
+<tr><td width="33%" valign="top"><a href="docs/tutorials/13-cinema-finish-and-motion.md"><img src="docs/images/tut-13.jpg" alt="Cinema finish and motion graphics"></a><br><b>13. <a href="docs/tutorials/13-cinema-finish-and-motion.md">Cinema finish and motion graphics</a></b></td><td width="33%" valign="top"><a href="docs/tutorials/14-inspiration-and-free-stock.md"><img src="docs/images/tut-14.jpg" alt="Inspiration boards and free stock"></a><br><b>14. <a href="docs/tutorials/14-inspiration-and-free-stock.md">Inspiration boards and free stock</a></b></td></tr>
+</table>
+
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Free tools and licences](docs/tools-and-licenses.md), [How updates work](docs/updates.md)
 - [دليل البداية بالعربي](docs/ar/README.md)
+- [Brand guide](docs/brand.md): logo, colours, type and how to use them
 - For contributors: [Architecture](docs/architecture.md), [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Contributing and licence

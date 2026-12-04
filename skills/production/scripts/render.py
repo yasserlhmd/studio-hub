@@ -24,6 +24,8 @@ FONT_PKGS = {
     "Poppins": "poppins",
     "Cairo": "cairo",
     "Noto Sans Arabic": "noto-sans-arabic",
+    "Readex Pro": "readex-pro",
+    "Rubik": "rubik",
 }
 
 

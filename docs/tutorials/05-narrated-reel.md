@@ -1,5 +1,7 @@
 # Tutorial 5: a narrated, faceless reel
 
+![Slides timed to narration lines with a voice waveform](../images/tut-05.jpg)
+
 For explainers where you don't appear on camera.
 
 ## Steps

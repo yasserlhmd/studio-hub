@@ -1,5 +1,7 @@
 # Tutorial 1: your first carousel
 
+![A finished five-slide carousel for a café, made by Content Studio](../images/tut-01.jpg)
+
 Time: about 15 minutes, most of it Claude working. You need a brand set up ([Getting started](../getting-started.md)).
 
 ## Steps

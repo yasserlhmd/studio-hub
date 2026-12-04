@@ -2,6 +2,8 @@
 
 # الدرس ١٣: لمسة سينمائية وموشن جرافيك
 
+![Eleven colour looks, a before and after grade, and an animated icon](../../images/tut-13.jpg)
+
 ## تلوين الفيديو والمؤثرات
 
 كل فيديو من كاميرتك ياخذ لمسة نهائية قبل فحص الجودة، بدون ما تطلب.

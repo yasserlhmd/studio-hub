@@ -1,0 +1,4 @@
+@font-face{font-family:"Readex Pro";src:url("ReadexPro-VF.ttf") format("truetype");font-weight:160 700}
+:root{--green:#123A2C;--pine:#1E5A45;--leaf:#3E7A5C;--mint:#A9D8BE;--cream:#F6EFE1;--paper:#FFFBF3;--saffron:#D4651F;--ember:#B4501A;--flame:#F08A3C;--gold:#EDB44A;--ink:#14231D}
+*{box-sizing:border-box;margin:0}
+html,body{font-family:"Readex Pro",system-ui,sans-serif;-webkit-font-smoothing:antialiased}

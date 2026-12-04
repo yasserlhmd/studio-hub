@@ -1,5 +1,7 @@
 # Tutorial 11: AI images and video, free first
 
+![The free-first ladder for AI media and motion from a still](../images/tut-11.jpg)
+
 Use this when a post needs a picture or a scene you don't have: a mood shot for a quote, an illustration for an idea, a background for a story, a short moving scene for a reel.
 
 ## Steps

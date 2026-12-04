@@ -48,3 +48,10 @@ def test_icon_presets_animate(tmp_path):
 
 def test_presets_listed():
     assert {"pop", "draw", "float"} <= set(mo.PRESETS) and set(mo.PRESETS) == set(mo.CSS)
+
+
+def test_label_ink_reads_on_light_and_dark():
+    import motion
+    assert motion._ink_for("#FBF6EE") == "#14231d"
+    assert motion._ink_for("#123A2C") == "#ffffff"
+    assert motion._ink_for("transparent") == "#ffffff"
