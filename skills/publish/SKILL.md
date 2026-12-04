@@ -35,7 +35,14 @@ External approver (`guardrails.approval_required` with `who.approver`): before t
 - Changes needed: record `blocks.approval.changes_requested` in the user's words. Words or facts go back to `scripting`, look and layout to `production`, then QA again. Status stays `awaiting_approval` until the new version is approved.
 - The user may also approve with the "Approve for posting" button on the studio page; when the user next says "continue", treat that as approval at the suggested time unless they name another.
 
-## Step 4: Reminder at the posting time
+## Step 4: Posting (automatic when allowed)
+
+Read `settings/studio.autopilot.post` and `.connections` (rules in `../studio-hub/references/autopilot.md`):
+- `auto` and the channel is connected: publish at the slot. If the slot is within the next few minutes or already passed by less than 24 hours, publish now; otherwise create a one-time scheduled task at the slot whose prompt publishes this brief (files rebuilt or stored in the connector's storage, caption, alt text per image, crisis check first), records `posted_at`, the link and the platform id, and sets the check-ins. Stories that need stickers stay in the post pack for the user.
+- `ask` or not connected: the reminder flow below. If the user has never been asked and an account is connected, ask the one consent question from the `onboarding` skill once, then continue.
+After publishing, tell the user in one line with the link; no other action is needed from them.
+
+## Step 4a: Reminder at the posting time (when Claude does not post)
 
 First read `settings/crisis`. If `active` is true and the brief's motive is sell, engage or inspire (or its tone is playful), do not set a reminder: tell the user in one line that the post is on hold because of crisis mode, keep `status: scheduled`, and set `blocks.publish.on_hold = "crisis"`. When crisis mode ends or the user says to post anyway, remove `on_hold` and continue with this step.
 
@@ -52,6 +59,8 @@ Save `blocks.publish.reminder = { "type": "calendar | scheduled_task | none", "r
 For each approved item in `blocks.repurpose.items` without a reminder: add its channels to the post pack (files, the reused or shortened caption, steps), set its own reminder at its slot as in step 4, and save `reminder` on the item.
 
 ## Step 5: After posting
+
+If the account is connected, never ask the user whether they posted: look at the account's latest posts, match by caption or time, and record it yourself. Check-ins then run as automatic scheduled tasks that read insights and comments from the connection (`analytics` and `community`); ask for screenshots only when nothing is connected.
 
 When the user says they posted, or taps "Mark as posted" on the studio page:
 - Ask once for the post links (optional; they help analytics later).

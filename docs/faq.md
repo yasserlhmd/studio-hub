@@ -4,7 +4,7 @@
 Yes. The plugin is MIT licensed and every tool inside is free and open. You need a Claude plan, which Content Studio does not change. Paid ads, if you choose to run them, are paid to the platform by you.
 
 **Does it post for me?**
-No. Posting through official APIs is paid or restricted, and posting is a decision you should make yourself. You get a ready post pack with copy buttons and a reminder; posting takes about a minute per app.
+If your account is connected through a connector app (for example Composio with an Instagram Business or Creator account) and you say yes once, Claude posts at the approved time and records the link. Otherwise you get a ready post pack with copy buttons and a reminder; posting takes about a minute per app. Stories with poll or link stickers are always posted by you, in the app.
 
 **Which platforms?**
 Instagram, TikTok, X, Threads, YouTube (Shorts and long), LinkedIn, Snapchat, Facebook, and WhatsApp status. Each gets the right sizes, caption limits and steps.

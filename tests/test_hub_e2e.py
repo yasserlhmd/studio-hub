@@ -175,3 +175,32 @@ def test_collab_checklist_and_hook_styles(page):
     page.goto(page.url.split("#")[0] + "#brands")
     page.wait_for_timeout(80)
     assert "Myth flip, Question" in page.locator("article.bc", has_text="@yasserlhmd").inner_text()
+
+
+def test_autopilot_panel_and_auto_steps(page):
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    assert "Autopilot" in page.inner_text("#autopilot") and "No accounts connected" in page.inner_text("#autopilot")
+    page.evaluate("window.__store.settings.studio.connections={instagram:'composio'}")
+    page.locator("[data-a=ap-set][data-k=post][data-v=auto]").click()
+    page.wait_for_timeout(80)
+    assert page.evaluate("window.__store.settings.studio.autopilot.post") == "auto"
+    assert page.locator("[data-a=ap-set][data-k=post][data-v=auto]").get_attribute("aria-pressed") == "true"
+    page.goto(page.url.split("#")[0] + "#briefs")
+    page.click("[data-f=all]")
+    page.wait_for_timeout(80)
+    card = page.locator("article[data-bid=b-sched-teach]")
+    assert "Claude posts it for you" in card.inner_text()
+
+
+def test_extra_format_skip_and_undo(page):
+    page.evaluate("""(()=>{const b=window.__store.briefs['b-sched-teach'];b.blocks.repurpose={items:[{id:'reel',label:'Reel',approved:true,approved_by:'default (same approved content)'}]};})()""")
+    page.locator("[data-a=confirm][data-id=b-draft]").click()  # any write triggers a re-render
+    page.wait_for_timeout(80)
+    page.click("[data-f=all]")
+    card = page.locator("article[data-bid=b-sched-teach]")
+    assert "Approved with the post" in card.inner_text()
+    card.locator("[data-a=rep-skip]").click()
+    page.wait_for_timeout(60)
+    it = page.evaluate("window.__store.briefs['b-sched-teach'].blocks.repurpose.items[0]")
+    assert it["skip"] is True and it["approved"] is False

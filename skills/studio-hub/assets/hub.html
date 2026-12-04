@@ -161,6 +161,7 @@ form.ed input[type=text],form.ed textarea{width:100%;padding:10px 12px;border-ra
   <div id="seriesList"></div><div class="rail" id="ideaRail"></div>
 </section>
 <section id="vBrands" hidden>
+  <div id="autopilot" class="todayp"></div>
   <div class="brands" id="brandList"></div>
 </section>
 </div></main>
@@ -201,7 +202,7 @@ const AR={
 'Confirm brief':'أكد الطلب','Confirmed':'مؤكد','Ideating':'أفكار','Scripting':'كتابة','Producing':'تصميم','In QA':'فحص الجودة','Approve to post':'اعتمد للنشر','Scheduled':'مجدول','Published':'منشور','Measured':'تم القياس','Delivered':'تم التسليم',
 'Brief':'الطلب','Remix plan':'خطة الإعادة','Script':'النص','Filming':'التصوير','Design':'التصميم','Extra formats':'صيغ إضافية','Quality check':'فحص الجودة','Approve':'الاعتماد','Post':'النشر','24h results':'نتائج 24 ساعة','7d results':'نتائج 7 أيام',
 'Confirm the brief card':'أكد بطاقة الطلب','Pick one or more ideas (Ideas tab or chat)':'اختر فكرة أو أكثر (تبويب الأفكار أو المحادثة)','Approve the remix plan':'اعتمد خطة الإعادة','Approve the script':'اعتمد النص','Film the shot list and send the clips in chat':'صور قائمة اللقطات وأرسل المقاطع بالمحادثة','Claude designs the files':'Claude يصمم الملفات','Approve or skip the extra formats':'اعتمد أو تخطى الصيغ الإضافية','Claude runs the quality check':'Claude يسوي فحص الجودة','Approve to post and confirm the time':'اعتمد للنشر وأكد الوقت','Post it in each app, then tap Mark as posted':'انشره بكل تطبيق، بعدين اضغط «تم النشر»','Send the 24-hour insight screenshots in chat':'أرسل صور إحصائيات 24 ساعة بالمحادثة','Send the 7-day insight screenshots in chat':'أرسل صور إحصائيات 7 أيام بالمحادثة','Claude delivers the file':'Claude يسلم الملف',
-'Claude writes the script':'Claude يكتب النص','Claude writes the shot list':'Claude يكتب قائمة اللقطات','Claude finds ideas':'Claude يدور أفكار','Claude analyzes the source':'Claude يحلل المصدر','Claude prepares the post pack':'Claude يجهز حزمة النشر','Decide on the quality check issue':'قرر بخصوص ملاحظة الفحص','Claude continues':'Claude يكمل','All done':'خلص كل شي','Results check later':'فحص النتائج لاحقاً','Results check on ':'فحص النتائج ','Collab':'تعاون','Paid':'مدفوع','Gifted':'هدية','Barter':'مقايضة','Unpaid':'بدون مقابل','reuse ':'إعادة استخدام ',' months':' شهر','ads allowed':'مسموح بالإعلانات','posts ':'ينشر ','Disclosure: ':'الإفصاح: ','Brief sent':'انرسل البريف','Consent received':'وصلت الموافقة','Draft received':'وصلت المسودة','Draft approved':'اعتمدت المسودة','Ad label checked':'تأكدنا من وسم الإعلان','Saved':'انحفظ','Hooks that work':'الافتتاحيات الناجحة','Myth flip':'قلب الخرافة','Mistake':'الخطأ الشائع','Question':'السؤال','Number promise':'وعد بالأرقام','News now':'خبر الحين','Before and after':'قبل وبعد','Offer first':'العرض أول','Story open':'افتتاحية قصة','planned ':'المخطط ','On hold (crisis mode)':'موقوف (وضع الأزمة)',
+'Claude writes the script':'Claude يكتب النص','Claude writes the shot list':'Claude يكتب قائمة اللقطات','Claude finds ideas':'Claude يدور أفكار','Claude analyzes the source':'Claude يحلل المصدر','Claude prepares the post pack':'Claude يجهز حزمة النشر','Decide on the quality check issue':'قرر بخصوص ملاحظة الفحص','Claude continues':'Claude يكمل','All done':'خلص كل شي','Results check later':'فحص النتائج لاحقاً','Results check on ':'فحص النتائج ','Claude reads the results on ':'Claude يقرا النتائج ','Claude reads the results':'Claude يقرا النتائج','Claude posts it for you':'Claude ينشره عنك','Approved with the post':'معتمد مع البوست','Skip this format':'تخطى هالصيغة','Skipped':'تم التخطي','Open':'افتح','Autopilot':'التشغيل التلقائي','Connected: ':'متصل: ','No accounts connected: you post and send screenshots; everything else runs by itself.':'ما في حسابات متصلة: أنت تنشر وترسل الصور، والباقي يمشي بروحه.','Posting':'النشر','I post myself':'أنشر بنفسي','Claude posts for me':'Claude ينشر عني','Read automatically':'تنقرا تلقائياً','I send screenshots':'أرسل صور','Comment replies':'الردود','Drafts only':'مسودات بس','Send simple ones':'أرسل البسيطة','Extra formats':'الصيغ الإضافية','Approve with the post':'تعتمد مع البوست','Ask me each time':'اسألني كل مرة','Trend radar':'رادار الترند','Every week':'كل أسبوع','Off':'مقفل','Saved. Tell Claude “continue” to apply it.':'انحفظ. قول لـ Claude «كمل» عشان يطبقه.','Collab':'تعاون','Paid':'مدفوع','Gifted':'هدية','Barter':'مقايضة','Unpaid':'بدون مقابل','reuse ':'إعادة استخدام ',' months':' شهر','ads allowed':'مسموح بالإعلانات','posts ':'ينشر ','Disclosure: ':'الإفصاح: ','Brief sent':'انرسل البريف','Consent received':'وصلت الموافقة','Draft received':'وصلت المسودة','Draft approved':'اعتمدت المسودة','Ad label checked':'تأكدنا من وسم الإعلان','Saved':'انحفظ','Hooks that work':'الافتتاحيات الناجحة','Myth flip':'قلب الخرافة','Mistake':'الخطأ الشائع','Question':'السؤال','Number promise':'وعد بالأرقام','News now':'خبر الحين','Before and after':'قبل وبعد','Offer first':'العرض أول','Story open':'افتتاحية قصة','planned ':'المخطط ','On hold (crisis mode)':'موقوف (وضع الأزمة)',
 'Details':'التفاصيل','Milestones':'المراحل','Results':'النتائج','Files':'الملفات','Post pack':'حزمة النشر','Shot list':'قائمة اللقطات','Comments and DMs':'التعليقات والرسائل','(suggested)':'(مقترح)','(approved)':'(معتمد)','(needs your OK)':'(يحتاج موافقتك)',
 'Key message':'الرسالة','Call to action':'الدعوة للفعل','Success':'النجاح','Language':'اللغة','Next step':'الخطوة التالية','Defaults used':'افتراضات','You said':'قلت','Brief id':'رقم الطلب',
 'Confirm':'أكد','Cancel':'إلغاء','Delete':'حذف','Approve plan':'اعتمد الخطة','Approve for posting':'اعتمد للنشر','Changes needed':'أبي تعديل','Approve script':'اعتمد النص','Use this':'استخدمها','Dismiss':'تجاهل','Undo':'تراجع','Make it an idea':'حولها فكرة','Edit':'تعديل','Save':'حفظ','Copy caption':'انسخ الكابشن','Copy alt text':'انسخ النص البديل','Mark as posted':'تم النشر','Teleprompter':'الملقن','Copy lines':'انسخ الأسطر','Copy reply':'انسخ الرد','Approve this format':'اعتمد هالصيغة','Approved':'معتمد',
@@ -297,7 +298,7 @@ function postHtml(b){
     ${arr(c.steps).length?`<ol class="steps" dir="auto">${arr(c.steps).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}
   </div>`).join('')}
   ${b.status==='scheduled'?`<form class="posted" novalidate data-id="${esc(b.id)}"><p class="meta">After posting, paste the links (optional) and mark it posted.</p>${arr(p.channels).map(c=>`<label class="meta">${esc(c.label||c.channel)} link<input type="url" name="l_${esc(c.channel)}" placeholder="https://"></label>`).join('')}<button class="pri" type="submit">${L('Mark as posted')}</button></form>`:''}
-  ${b.status==='published'&&p.posted_at?`<p class="meta">Posted ${esc(fmtSlot(p.posted_at))}</p>`:''}
+  ${['published','measured'].includes(b.status)&&p.posted_at?`<p class="meta">${L('Posted')} ${esc(fmtSlot(p.posted_at))}${Object.entries(p.links||{}).filter(([,u])=>/^https:\/\//.test(u)).map(([ch,u])=>` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(ch)}</a>`).join('')}</p>`:''}
   </details>`;
 }
 function repHtml(b){
@@ -305,7 +306,7 @@ function repHtml(b){
   return `<details open><summary>${L('Extra formats')} (${it.length})</summary>${it.map((x,i)=>`<div class="pc"><b>${esc(x.label||x.target)}</b>
     <p class="meta">${esc(arr(x.channels).join(', '))}${x.suggested_slot?' · suggested '+esc(fmtSlot(x.suggested_slot)):''}</p>
     ${arr(x.qa?.warnings).map(w=>`<p class="meta">Note: ${esc(w)}</p>`).join('')}
-    ${x.approved?`<p class="meta">${L('Approved')}</p>`:`<button class="pri" data-a="approve-rep" data-id="${esc(b.id)}" data-k="${i}">${L('Approve this format')}</button>`}</div>`).join('')}</details>`;
+    ${x.posted_at?`<p class="meta">${L('Posted')} ${esc(fmtSlot(x.posted_at))}${/^https:\/\//.test(x.links?.instagram||'')?` · <a href="${esc(x.links.instagram)}" target="_blank" rel="noopener">${L('Open')}</a>`:''}</p>`:x.skip?`<p class="meta">${L('Skipped')}</p><button data-a="rep-undo-skip" data-id="${esc(b.id)}" data-k="${i}">${L('Undo')}</button>`:x.approved?`<p class="meta">${L(x.approved_by&&String(x.approved_by).startsWith('default')?'Approved with the post':'Approved')}</p><button data-a="rep-skip" data-id="${esc(b.id)}" data-k="${i}">${L('Skip this format')}</button>`:`<button class="pri" data-a="approve-rep" data-id="${esc(b.id)}" data-k="${i}">${L('Approve this format')}</button>`}</div>`).join('')}</details>`;
 }
 function qaHtml(b){
   const q=b.blocks?.qa;if(!q)return '';
@@ -357,6 +358,11 @@ function stats(){
 /* ---------- M1: progress rail, next action, milestones, agenda ---------- */
 const HOUR=3600e3;
 function tms(v){const t=Date.parse(v||'');return isNaN(t)?null:t}
+const AP_DEF={post:'ask',results:'auto',replies:'draft',extras:'with_parent',radar:'ask'};
+function ap(k){return settings.studio?.autopilot?.[k]??AP_DEF[k]}
+function connected(b){const c=settings.studio?.connections||{};return arr(b.where_when?.channels).some(ch=>c[String(ch).split('_')[0]])}
+function autoPost(b){return ap('post')==='auto'&&connected(b)}
+function autoRes(b){return ap('results')==='auto'&&connected(b)}
 function stepsOf(b){
   const k=b.blocks||{},present=b.why?.motive_primary==='present'||b.where_when?.destination==='private',real=['real','mixed'].includes(b.format?.source);
   const posted=!!(k.publish?.posted_at)||['published','measured'].includes(b.status);
@@ -372,10 +378,10 @@ function stepsOf(b){
   S.push({id:'qa',label:'Quality check',done:['pass','pass_with_warnings'].includes(k.qa?.result),you:k.qa?.result==='fail'});
   S.push({id:'approve',label:'Approve',done:!!k.approval?.approved||['scheduled','published','measured','delivered'].includes(b.status),you:b.status==='awaiting_approval'});
   if(present){S.push({id:'deliver',label:'Delivered',done:b.status==='delivered'});return S}
-  S.push({id:'post',label:'Post',done:posted,you:b.status==='scheduled'&&!posted});
+  S.push({id:'post',label:'Post',done:posted,you:b.status==='scheduled'&&!posted&&!autoPost(b)});
   const base=tms(k.publish?.posted_at)||tms(k.publish?.slot||b.where_when?.slot);
-  S.push({id:'r24',label:'24h results',done:!!k.metrics?.['24h'],you:posted&&!!base&&Date.now()>base+24*HOUR&&!k.metrics?.['24h'],due:base?base+24*HOUR:null});
-  S.push({id:'r7',label:'7d results',done:!!k.metrics?.['7d'],you:posted&&!!base&&Date.now()>base+168*HOUR&&!k.metrics?.['7d'],due:base?base+168*HOUR:null});
+  S.push({id:'r24',label:'24h results',done:!!k.metrics?.['24h'],you:!autoRes(b)&&posted&&!!base&&Date.now()>base+24*HOUR&&!k.metrics?.['24h'],due:base?base+24*HOUR:null});
+  S.push({id:'r7',label:'7d results',done:!!k.metrics?.['7d'],you:!autoRes(b)&&posted&&!!base&&Date.now()>base+168*HOUR&&!k.metrics?.['7d'],due:base?base+168*HOUR:null});
   return S;
 }
 function currentStep(S){return S.find(s=>!s.done&&!s.optional)||S.find(s=>!s.done)||null}
@@ -398,7 +404,8 @@ function nextOf(b){
   if(c.id==='approve'&&!b.blocks?.publish){who='claude';text='Claude prepares the post pack'}
   if(c.id==='qa'&&b.blocks?.qa?.result==='fail'){who='you';text='Decide on the quality check issue'}
   text=L(text);
-  if((c.id==='r24'||c.id==='r7')&&!c.you){who='wait';text=c.due?L('Results check on ')+fmtSlot(new Date(c.due).toISOString()):L('Results check later')}
+  if((c.id==='r24'||c.id==='r7')&&!c.you){who='wait';text=c.due?L(autoRes(b)?'Claude reads the results on ':'Results check on ')+fmtSlot(new Date(c.due).toISOString()):L('Results check later');if(autoRes(b)&&c.due&&Date.now()>c.due+2*HOUR){who='claude';text=L('Claude reads the results')}}
+  if(c.id==='post'&&autoPost(b)){who='wait';text=L('Claude posts it for you')}
   if(c.id==='post'){const sl=b.blocks?.publish?.slot||b.where_when?.slot;if(sl)text+=` (${L('planned ')}${fmtSlot(sl)})`}
   return {who,text,step:c.id};
 }
@@ -600,7 +607,14 @@ function rhythmHtml(br){
   return `<div class="rh">${goal?`<p class="meta"><b>${L('This week:')}</b> ${wk} / ${goal}</p><div class="gbar"><i style="width:${Math.min(100,Math.round(wk/goal*100))}%"></i></div>`:''}
     ${pills.length?`<p class="meta" style="margin-top:10px"><b>${L('Pillars, last 30 days')}</b></p>${pills.map(p=>{const c=cnt(p);return `<div class="pl ${c?'':'zero'}"><span dir="auto">${esc(p)}</span><span class="pb"><i style="width:${Math.round(c/mx*100)}%"></i></span><span>${c||L('none')}</span></div>`}).join('')}${un?`<p class="meta">${un} × ${L('without a pillar')}</p>`:''}`:''}</div>`;
 }
+const AP_OPTS=[['post','Posting',[['ask','I post myself'],['auto','Claude posts for me']]],['results','Results',[['auto','Read automatically'],['screenshots','I send screenshots']]],['replies','Comment replies',[['draft','Drafts only'],['send','Send simple ones']]],['extras','Extra formats',[['with_parent','Approve with the post'],['ask','Ask me each time']]],['radar','Trend radar',[['weekly','Every week'],['ask','Off']]]];
+function renderAutopilot(){
+  const el=$('#autopilot');if(!el)return;const cn=Object.entries(settings.studio?.connections||{}).filter(([k,v])=>v&&k!=='checked_at').map(([k])=>k);
+  el.innerHTML=`<h3>${L('Autopilot')}</h3><p class="meta" style="margin:0 0 8px">${cn.length?L('Connected: ')+esc(cn.join(', ')):L('No accounts connected: you post and send screenshots; everything else runs by itself.')}</p>
+    ${AP_OPTS.map(([k,l,opts])=>`<div class="bar" style="margin:6px 0"><span style="min-width:9em">${esc(L(l))}</span>${opts.map(([v,vl])=>`<button class="chip" data-a="ap-set" data-k="${k}" data-v="${v}" aria-pressed="${ap(k)===v}">${esc(L(vl))}</button>`).join('')}</div>`).join('')}`;
+}
 function renderBrands(){
+  renderAutopilot();
   if(!brands.length){$('#brandList').innerHTML=`<div class="empty"><b>${L('No brands yet')}</b>${L('Ask Claude: “set up my brand”. It takes about two minutes.')}</div>`;return}
   $('#brandList').innerHTML=brands.map(b=>{
     const c=b.colors||{},ap=b.approval||{};
@@ -735,6 +749,9 @@ document.addEventListener('click',e=>{
   if(a==='resume-crisis'){write(()=>db.doc('briefs/'+id).update({updated:now,blocks:{publish:{resume_in_crisis:true,on_hold:null}}}),'Post resumed. Tell Claude “continue” to set its reminder.');return}
   if(a==='series-pause'||a==='series-resume'){write(()=>db.doc('series/'+id).update({status:a==='series-pause'?'paused':'active',updated:now}),a==='series-pause'?'Series paused':'Series resumed');return}
   if(a==='collab-ck'){write(()=>db.doc('briefs/'+id).update({updated:now,blocks:{collab:{checklist:{[b.dataset.k]:true}}}}),'Saved');return}
+  if(a==='ap-set'){if(!db){toast('Saving is not available in this view');return}const k=b.dataset.k,v=b.dataset.v;db.doc('settings/studio').update({autopilot:{[k]:v},updated:now}).then(()=>toast('Saved. Tell Claude “continue” to apply it.'),()=>toast('Could not save, try again'));return}
+  if(a==='rep-skip'||a==='rep-undo-skip'){const br=briefs.find(x=>x.id===id),items=arr(br?.blocks?.repurpose?.items).map(x=>({...x}));const k=+b.dataset.k;if(!items[k])return;items[k].skip=a==='rep-skip';items[k].approved=a!=='rep-skip';
+    write(()=>db.doc('briefs/'+id).update({updated:now,blocks:{repurpose:{items}}}),a==='rep-skip'?'Skipped':'Undone');return}
   if(a==='edit'){editing=id;renderBrands()}
   if(a==='close'){editing='';renderBrands()}
 });

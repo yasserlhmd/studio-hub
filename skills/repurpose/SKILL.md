@@ -33,7 +33,7 @@ Run the `qa` skill on the new files (its checker handles reel frames and MP4s). 
 1. Upload the files to the Studio Hub.
 2. Append to `blocks.repurpose.items`: `{ "id", "label", "from", "target", "channels", "files": [ { "name", "w", "h", "asset_id" } ], "qa": { "result", "counts", "warnings" }, "suggested_slot", "approved": false }`. Arrays replace on write, so read the brief and write back the full list.
 3. Suggest a slot at least 2 days after the hero for the same channel (a fresh post reaches people who missed the first one), using `publish/references/best-times.md`.
-4. Ask for approval per item (chat or the "Approve this format" button). On approval, the `publish` skill adds it to the post pack and sets its reminder.
+4. Approval: when `settings/studio.autopilot.extras` is `with_parent` (default) and the parent piece is approved, mark each item approved with `approved_by: "default (same approved content)"` and hand it to `publish` for its slot; the user can skip any item on the studio page. With `ask`, request approval per item (chat or the "Approve this format" button).
 
 ## Rules
 

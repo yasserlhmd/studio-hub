@@ -80,6 +80,10 @@ Then offer three options: Approve / Edit / Cancel (tap options where possible).
 - Cancel: do not save.
 - No reply: save with `status: draft` so it appears under "Needs you" on the studio page.
 
+## Housekeeping (silent)
+
+When the studio is opened, cancel drafts and test briefs with no activity for `settings/studio.autopilot.stale_drafts_days` days (default 14), with `cancelled_reason` saying why; they stay restorable on the page. Mention it in one line only if any were cancelled.
+
 ## Saving
 
 - `id`: `brf-YYYYMMDD-HHMM-<2 to 4 word ascii slug>` using the brand's timezone.

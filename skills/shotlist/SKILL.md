@@ -26,6 +26,10 @@ In this skill's folder:
 5. Save `blocks.shotlist = { "shots": [...], "teleprompter": "...", "checklist": [...], "total_shots": n, "estimated_minutes": n, "written_at" }`. Set status `producing` (waiting on footage).
 6. Show the user: total shots and time estimate, the shot list as a short numbered list (shot, framing, seconds), then the checklist. Tell them it is also on their studio page, and to send the clips here in this chat when done, in any order.
 
+## Filming fallback (no clips yet)
+
+If the clips have not arrived `settings/studio.autopilot.filming_fallback_days` days (default 5) after the shot list, prepare a no-filming version of the same approved script without waiting to be asked: the quote card or carousel derivative if the script has one, otherwise an animated reel with captions (or narration if the user said a synthetic voice is fine). Offer it in one line: "Post this version instead, or keep waiting for your clips?" The filmed version stays open.
+
 ## Part B: Capture check (when files arrive)
 
 1. Save the received files into a work folder. Run:

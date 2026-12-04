@@ -40,7 +40,9 @@ Then come back to chat and say **"continue"** (or «كمل»). Claude picks up e
 
 ## 5. Posting
 
-Content Studio never posts for you. When a piece is approved:
+**With your Instagram (or Facebook, LinkedIn, YouTube) connected** through your connector app, Claude asks you once: "Want me to post for you at the approved times?" Say yes and posting, results and comments happen by themselves. You only approve the script and the post. Change this any time on the Brands tab, in the Autopilot panel.
+
+**Without a connection**, Content Studio does not post for you. When a piece is approved:
 1. You get a **post pack** on the Studio Hub, with the files, a caption with a copy button, alt text and steps for each app.
 2. You get a **reminder** at the posting time (phone calendar, or a scheduled message).
 3. You post in each app, then tap **Mark as posted** and paste the links.

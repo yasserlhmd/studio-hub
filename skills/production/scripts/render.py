@@ -36,9 +36,18 @@ def ensure_font(family):
     files = dest / "package" / "files"
     if not files.exists():
         dest.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["npm", "pack", f"@fontsource/{pkg}", "--silent"], cwd=dest, check=True, capture_output=True)
-        tgz = next(dest.glob("*.tgz"))
-        subprocess.run(["tar", "xzf", tgz.name], cwd=dest, check=True)
+        try:
+            subprocess.run(["npm", "pack", f"@fontsource/{pkg}", "--silent"], cwd=dest, check=True, capture_output=True)
+            tgz = next(dest.glob("*.tgz"))
+        except (FileNotFoundError, subprocess.CalledProcessError, StopIteration):
+            # no npm on this computer: fetch the same package straight from the npm registry
+            import urllib.request
+            meta = json.loads(urllib.request.urlopen(f"https://registry.npmjs.org/@fontsource/{pkg}/latest", timeout=60).read())
+            tgz = dest / f"{pkg}.tgz"
+            tgz.write_bytes(urllib.request.urlopen(meta["dist"]["tarball"], timeout=120).read())
+        import tarfile
+        with tarfile.open(dest / Path(tgz).name) as tf:
+            tf.extractall(dest, filter="data") if hasattr(tarfile, "data_filter") else tf.extractall(dest)
     return files, pkg
 
 

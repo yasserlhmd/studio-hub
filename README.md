@@ -5,7 +5,8 @@
 - **Free:** MIT licensed, and every tool inside is free and open. No subscriptions, no API keys.
 - **Arabic first:** dialect-aware writing, correct right-to-left text in images, videos, captions and decks, and an Arabic interface for the studio page.
 - **Covers the whole loop:** brief, trends, ideas, fact-checked script, filming, design, video, captions, quality check, approval, posting reminder, replies, results, recycling.
-- **You stay in control:** nothing posts or spends money without you.
+- **Autopilot:** every step has a sensible default. With your accounts connected, Content Studio posts at the approved time, reads the results, collects comments and drafts replies by itself, after one yes from you.
+- **You stay in control:** nothing posts without your approval and your one-time yes, and nothing ever spends money.
 
 > Status: v0.14, pre-release. Built and tested piece by piece; the first full real loop is in progress. See [CHANGELOG.md](CHANGELOG.md).
 

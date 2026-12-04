@@ -11,7 +11,7 @@ Reference in this skill's folder: `references/reply-rules.md` (categories, tone,
 
 ## Step 1: Collect
 
-Accept pasted text or screenshots of comments, DMs, mentions or reviews. Read only what is visible. Match each to a brief when it is about a specific post (by the user's words, the screenshot, or the caption). Keep the commenter's handle only if visible; never look people up.
+Connected account: fetch new comments on the brand's recent posts yourself at every check-in and whenever the user says "comments" or "replies". Otherwise accept pasted text or screenshots of comments, DMs, mentions or reviews. Read only what is visible. Match each to a brief when it is about a specific post (by the user's words, the screenshot, or the caption). Keep the commenter's handle only if visible; never look people up.
 
 ## Step 2: Sort
 
@@ -32,6 +32,10 @@ For each message that deserves a reply, write one reply:
 ## Step 4: Answer bank
 
 When the user confirms an answer to a new recurring question ("yes, we deliver to Jahra"), save it to `faq/<brand-id>` in the hub: `{ "brand", "items": [ { "q", "a", "source": "user | brief:<id>", "updated" } ] }`. Read the bank first on every run.
+
+## Step 4b: Sending (autopilot)
+
+`settings/studio.autopilot.replies`: `draft` (default) leaves drafts on the card; the user can say "send them" to post all non-flagged drafts through the connection in one go. `send`: post replies yourself only for simple, positive comments (thanks, emoji, questions answered word for word by the answer bank). Anything flagged, negative, medical, legal, about money, or from an account that looks like a minor is never sent automatically.
 
 ## Step 5: Save and show
 

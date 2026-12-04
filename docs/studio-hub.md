@@ -49,6 +49,8 @@ Post times, extra-format suggestions, 24-hour and 7-day result check-ins, deadli
 
 ## Brands tab
 
+- **Autopilot** (top): choose who posts, whether results are read automatically, whether simple comment replies are sent, whether extra formats are approved with the post, and the weekly trend radar. The defaults suit most people.
+
 - Colours, tone, channels, audience, approval and results so far.
 - **This week:** posts planned or posted against your weekly goal.
 - **Pillars, last 30 days:** whether you're neglecting a topic.

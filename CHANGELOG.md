@@ -1,6 +1,24 @@
 # Changelog
 
-## 0.15.0 (unreleased)
+## 0.16.0 (unreleased)
+
+- New: **Autopilot**. Ideal defaults for every step, saved in the studio settings and editable on the Brands tab:
+  - posting through connected accounts after a one-time yes
+  - results and comments read automatically at 24 hours and 7 days
+  - extra formats approved together with their post
+  - stale drafts cleaned up after 14 days
+  - a no-filming fallback after 5 days without clips
+  - an optional weekly trend radar
+- Claude checks what already happened (for example a post that is already live) before asking the user.
+- Publishing guide for connector sandboxes: rebuild the files from the design spec, then check every slide against the approved files before posting.
+- Renderer downloads fonts without npm.
+- Studio Hub:
+  - Autopilot panel
+  - "Claude posts it for you" and "Claude reads the results" steps
+  - post links on cards
+  - skip or undo for extra formats
+
+## 0.15.0
 
 - New: **collab** skill for creator collabs, customer and staff videos and guests: partner brief, consent text, disclosure, usage rights, Kuwait licence note, tracking checklist on the hub.
 - New: **product-ad** skill and `product_page.py`: product facts and media in page order, rights guide, maker's claims labelled.

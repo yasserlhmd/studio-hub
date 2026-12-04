@@ -54,7 +54,9 @@ Using the template at `references/brand-profile.template.json` in this skill's f
 1. Show a short profile card: name, handle, language and dialect, tone, audience, channels, pillars, colors (as swatches with hex), fonts, approval.
 2. Ask for one confirmation: "Save this?" with options Save / Change something.
 3. On Save, write the brand to the hub. If it is the user's first brand, also set `settings/studio.default_brand` to it.
-4. Close with one line: the brand is saved, they can see or edit it on their studio page, and they can now just say what they want to make.
+4. Connections: check which of the user's social accounts are already connected through their connector platform (see `../studio-hub/references/autopilot.md`). Save them in `settings/studio.connections` and the autopilot defaults in `settings/studio.autopilot`.
+5. One consent question, only if a posting account is connected (tap choices): "Want me to post for you at the approved times, read the results and run a weekly trend check? (Yes, all / Only results and trends / No, I'll post myself)". Save the answer as `autopilot.post` and `autopilot.radar`; on yes, create the weekly radar scheduled task now. Never ask again unless the user brings it up.
+6. Close with one line: the brand is saved, what runs by itself from now on, and that they can just say what they want to make.
 
 ## Editing a brand
 
