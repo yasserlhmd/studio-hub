@@ -2,6 +2,6 @@
  {"id": "VIS-1", "area": "arabic", "status": "pass", "detail": "Arabic letters joined and right-to-left on all 9 frames (checked at full size on slide 5)"},
  {"id": "VIS-2", "area": "layout", "status": "pass", "detail": "Line breaks fall where intended after the production fix; no text cut off or overlapping"},
  {"id": "VIS-3", "area": "layout", "status": "pass", "detail": "Story frames keep text clear of the top 250px and bottom 340px; lower half left empty for stickers"},
- {"id": "VIS-4", "area": "brand", "status": "pass", "detail": "Brand blues, IBM Plex Sans Arabic and @yasserlhmd consistent across all frames"},
+ {"id": "VIS-4", "area": "brand", "status": "pass", "detail": "Brand blues, IBM Plex Sans Arabic and @sample.creator consistent across all frames"},
  {"id": "VIS-5", "area": "hook", "status": "pass", "detail": "Slide 1 headline readable at thumbnail size in the preview sheet"}
 ]

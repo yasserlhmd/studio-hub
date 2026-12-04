@@ -46,7 +46,7 @@ After finding the hub, compare `settings/studio.plugin_version` with this plugin
 
 - Read one document with the db get tool, a whole collection with the db list tool, a filtered set with the db query tool (for example briefs where `status` is `draft`).
 - Write a whole document with the db write tool. Always write the complete object: read it first, change it, write it back.
-- Every write to a brief sets `updated` to the current time with the Asia/Kuwait offset unless the brand profile names another timezone.
+- Every write to a brief sets `updated` to the current time with the brand's timezone offset (`timezone` in the brand profile).
 - Never delete a brand or brief unless the user asks in this conversation.
 - Never overwrite user-owned brief fields (`who`, `why`, `what`, `format`, `for_whom`, `where_when`, `inputs`, `motive_extras`) from a later process. Later processes only add keys under `blocks` and change `status`.
 - If a write is refused because the user can only view the page, say so in one line and keep the brief in the conversation instead.

@@ -13,7 +13,7 @@
 4. **You send it.** On the brief card, the **Collab** checklist tracks each step. Tap **Done** as each one happens: brief sent, consent received, draft received, draft approved, ad label checked, posted.
 5. When the files come back, send them in chat. Claude checks the clips, adds captions, and runs the quality check. The check fails if a paid, gifted or barter post has no ad label.
 
-**Kuwait:** advertising products on social media needs a licence. The 2026 Digital Commerce Law and Media Regulation Law set the rules. Ask partners for their licence, and check the current rules before paid work.
+**Local rules:** some countries license social media advertising (for example Kuwait, under its 2026 laws). Content Studio reminds you to check your country's rules and to ask partners for any licence they need.
 
 ## A product ad from a product page
 

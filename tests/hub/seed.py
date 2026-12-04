@@ -9,17 +9,17 @@ def iso(dt):
 def seed(now=None):
     now = now or datetime.now(timezone.utc)
     d = lambda **k: iso(now + timedelta(**k))
-    brand = {"id": "yasser", "name": "Yaser", "handle": "@yasserlhmd", "niche": "plant-based, tech", "language": "ar", "dialect": "kuwaiti",
+    brand = {"id": "creator", "name": "Sample Creator", "handle": "@sample.creator", "niche": "plant-based, tech", "language": "ar", "dialect": "kuwaiti",
              "tone": ["friendly"], "channels": ["instagram", "x"], "pillars": ["nutrition", "tech", "productivity"], "posting_goal_per_week": 3,
              "colors": {"primary": "#1e4fa3", "secondary": "#0f2a56", "accent": "#e8a33d", "background": "#ffffff", "text": "#13232a"}, "approval": {"required": False}}
-    bakery = {"id": "bakery", "name": "Better Bakery", "handle": "@mybetterbakery", "language": "ar", "pillars": ["products", "behind the scenes"],
+    bakery = {"id": "bakery", "name": "Sample Bakery", "handle": "@sample.bakery", "language": "ar", "pillars": ["products", "behind the scenes"],
               "colors": {"primary": "#b45f16"}, "posting_goal_per_week": 2}
     def m(v, metric="save_rate"):
         return {"computed": {"channels": {"instagram": {"rates": {"reach": 4000}, "primary": {"metric": metric, "value": v, "verdict": "about your usual"}}}}}
     briefs = {
-        "b-draft": {"id": "b-draft", "status": "draft", "created": d(hours=-2), "who": {"account": "yasser"}, "why": {"motive_primary": "teach"},
+        "b-draft": {"id": "b-draft", "status": "draft", "created": d(hours=-2), "who": {"account": "creator"}, "why": {"motive_primary": "teach"},
                     "what": {"topic": "ثلاث أخطاء في قراءة الملصق", "pillar": "nutrition"}, "format": {"family": "carousel", "source": "animated"}, "route": "defined"},
-        "b-script": {"id": "b-script", "status": "scripting", "created": d(hours=-5), "who": {"account": "yasser"}, "why": {"motive_primary": "teach"},
+        "b-script": {"id": "b-script", "status": "scripting", "created": d(hours=-5), "who": {"account": "creator"}, "why": {"motive_primary": "teach"},
                      "what": {"topic": "AI shopping agents", "pillar": "tech"}, "format": {"family": "video", "source": "animated"},
                      "blocks": {"script": {"approved": False, "hooks": ["هل وكيل الذكاء يشتري عنك؟", "١٪ بس اشتروا بالذكاء"], "hero": {"beats": [{"t": "0-3", "on_screen": "هوك"}]}},
                                 "research": {"claims": [{"claim": "less than 1%", "status": "verified"}]}}},
@@ -29,7 +29,7 @@ def seed(now=None):
                          "blocks": {"script": {"approved": True}, "assets": {"ready": True}, "qa": {"result": "pass", "checks": []}, "approval": {"approved": True, "at": d(hours=-1)},
                                     "footage": {"files": [], "missing_shots": []}, "shotlist": {"shots": []},
                                     "publish": {"slot": d(hours=3), "channels": [{"channel": "instagram", "label": "Instagram", "caption": "كيكة التمر وصلت", "files": [], "steps": ["افتح انستقرام"]}]}}},
-        "b-sched-teach": {"id": "b-sched-teach", "status": "scheduled", "created": d(days=-1), "who": {"account": "yasser"}, "why": {"motive_primary": "teach"},
+        "b-sched-teach": {"id": "b-sched-teach", "status": "scheduled", "created": d(days=-1), "who": {"account": "creator"}, "why": {"motive_primary": "teach"},
                           "what": {"topic": "مو كل نباتي صحي", "pillar": "nutrition"}, "format": {"family": "carousel", "source": "animated"},
                           "where_when": {"channels": ["instagram", "x"], "slot": d(hours=-3)},
                           "blocks": {"script": {"approved": True}, "assets": {"ready": True}, "qa": {"result": "pass", "checks": []}, "approval": {"approved": True},
@@ -40,25 +40,25 @@ def seed(now=None):
                           "blocks": {"script": {"approved": True}, "collab": {"type": "ugc", "partner": {"handle": "@customer"}, "pay": {"kind": "gifted"},
                                      "rights": {"organic_months": 12, "ads": False}, "checklist": {"brief_sent": True}}}}
     for i, v in enumerate([0.012, 0.02, 0.009, 0.031]):
-        briefs[f"b-meas{i}"] = {"id": f"b-meas{i}", "status": "measured", "created": d(days=-20 + i * 4), "who": {"account": "yasser"}, "why": {"motive_primary": "teach"},
+        briefs[f"b-meas{i}"] = {"id": f"b-meas{i}", "status": "measured", "created": d(days=-20 + i * 4), "who": {"account": "creator"}, "why": {"motive_primary": "teach"},
                                 "what": {"topic": f"منشور {i+1}", "pillar": "nutrition"}, "format": {"family": "carousel", "source": "animated"},
                                 "blocks": {"script": {"approved": True}, "assets": {"ready": True}, "qa": {"result": "pass"}, "approval": {"approved": True},
                                            "publish": {"posted_at": d(days=-19 + i * 4)}, "metrics": {"24h": m(v * .6), "7d": m(v)}}}
     return {
-        "brands": {"yasser": brand, "bakery": bakery},
+        "brands": {"creator": brand, "bakery": bakery},
         "briefs": briefs,
-        "ideas": {"idea-1": {"id": "idea-1", "brand": "yasser", "title": "قراءة الملصق في ٣٠ ثانية", "status": "new", "score": {"total": 88}, "motive": "teach", "expires": None}},
-        "trends": {"yasser-20261204": {"id": "yasser-20261204", "brand": "yasser", "ran_at": d(hours=-6), "scope": {"region": "Kuwait", "window": "14 days"},
+        "ideas": {"idea-1": {"id": "idea-1", "brand": "creator", "title": "قراءة الملصق في ٣٠ ثانية", "status": "new", "score": {"total": 88}, "motive": "teach", "expires": None}},
+        "trends": {"creator-20261204": {"id": "creator-20261204", "brand": "creator", "ran_at": d(hours=-6), "scope": {"region": "Kuwait", "window": "14 days"},
                                        "items": [{"id": "t1", "title": "AI shopping agents", "type": "news", "stage": "rising", "verdict": "ride", "risk": "low",
                                                   "suggestion": {"hook": "وكيل يشتري عنك؟", "preset": "explainer_reel", "deadline": "2026-12-11"},
                                                   "evidence": [{"title": "src", "url": "https://example.com/a"}, {"title": "bad", "url": "javascript:alert(1)"}]}],
                                        "avoid": [{"topic": "security news", "reason": "tragedy"}]}},
-        "watch": {"yasser": {"brand": "yasser", "ran_at": d(days=-1), "accounts": [{"handle": "@a"}, {"handle": "@b"}],
+        "watch": {"creator": {"brand": "creator", "ran_at": d(days=-1), "accounts": [{"handle": "@a"}, {"handle": "@b"}],
                              "findings": [{"pattern": "Myth vs truth carousels", "why_it_works": "saves", "evidence": ["https://example.com/p1", "javascript:x"]}],
                              "gaps": ["label reading in Arabic"], "not_enough_data": ["@b"]}},
-        "series": {"series-myth": {"id": "series-myth", "brand": "yasser", "name": "خرافة الإثنين", "status": "active", "preset": "carousel_myth",
+        "series": {"series-myth": {"id": "series-myth", "brand": "creator", "name": "خرافة الإثنين", "status": "active", "preset": "carousel_myth",
                                    "cadence": {"weekday": "monday", "time": "20:00"}, "episodes": [{"n": 1, "status": "posted"}, {"n": 2, "topic": "البروتين", "status": "planned"}]}},
         "settings": {"studio": {"plugin_version": "0.14.0"}, "crisis": {"active": True, "reason": "Paused from the studio page", "since": d(hours=-1)}},
-        "stats": {"yasser": {"posts_measured": 4, "best_formats": ["carousel"], "hook_styles": {"winning": ["myth_flip", "question"], "weak": ["offer"]}}},
+        "stats": {"creator": {"posts_measured": 4, "best_formats": ["carousel"], "hook_styles": {"winning": ["myth_flip", "question"], "weak": ["offer"]}}},
         "intentions": {},
     }

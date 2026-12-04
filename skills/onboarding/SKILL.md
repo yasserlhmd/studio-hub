@@ -18,7 +18,7 @@ Goal: a complete brand profile in about two minutes, with at most 3 rounds of qu
 Ask together, with options the user can tap:
 - Account type: Personal creator / Business / Organization
 - Main language: Arabic / English / Both
-- If Arabic: dialect: Kuwaiti / Gulf / MSA (فصحى) / Egyptian / Levantine
+- If Arabic: dialect: MSA (فصحى) / Gulf (for example Kuwaiti, Saudi, Emirati) / Egyptian / Levantine / Maghrebi
 - Channels (multi-select): Instagram, TikTok, X, Threads, YouTube, LinkedIn, Facebook, Snapchat
 
 Then ask in plain text, in the same message: "What's the account's name or handle, and what is it about, in one line?"
@@ -46,7 +46,7 @@ Using the template at `references/brand-profile.template.json` in this skill's f
 - `core_hashtags`: 3 to 5, in the brand's language.
 - `claims_sensitivity`: `high` when the niche touches health, nutrition, fitness, medicine, safety, finance or law; otherwise `normal`.
 - `approval.required`: true for Organization accounts; ask for the approver's name only in that case (one short follow-up).
-- `timezone`: from the user's location if known, else `Asia/Kuwait`.
+- `timezone` and `region`: from the user's location if known (device location or what they said); otherwise ask once in round 1 ("Which country is your audience mainly in?") and use that country's main timezone. Region-specific defaults (posting times, moments, local advertising rules) follow `region`.
 - `posting_goal_per_week`: ask only if the user mentions a target; otherwise 3. The studio page tracks progress against it.
 
 ## Confirm and save

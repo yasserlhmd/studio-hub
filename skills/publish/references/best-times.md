@@ -20,6 +20,10 @@ Defaults are starting points, not facts. Say "suggested" and let analytics repla
 
 Thursday evening is the start of the weekend and usually strong for consumer content.
 
+## Defaults for other regions
+
+Until the brand has its own results, suggest a weekday evening slot (19:00 to 21:00 local) for feed posts and Reels, and a weekday lunch slot (12:00 to 13:00 local) for LinkedIn and X. Adjust for the region's weekend days and religious or public holidays (search official sources for the brand's country). These are starting points only.
+
 ## Ramadan
 
 Shift to after iftar and late night: about 9:30 pm to 1:00 am, plus 30 to 60 minutes before iftar for food content. Verify iftar time for the date.

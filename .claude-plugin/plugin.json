@@ -3,7 +3,7 @@
   "version": "0.16.0",
   "description": "A free, open, Arabic-first content studio for Claude with autopilot: from one sentence of intention to a ready-to-post piece and its results. Brand onboarding, a Studio Hub dashboard in English and Arabic (progress, next steps, calendar, trends, series, results charts, crisis mode), intake, trend radar, creator watch, series planner, ideation, remix analysis, fact-checked scripting, shot lists, production (slides, stories, videos from your clips, photo cutouts, PDF guides and decks), captions from speech, a long-video clipper, offline voiceover, repurposing, a QA gate, approval with post packs and reminders, community replies, analytics from screenshots with hook memory, collab and UGC briefs, product-page ads, a free media finder, recycling and ad drafts.",
   "author": {
-    "name": "Yaser"
+    "name": "Content Studio contributors"
   },
   "license": "MIT",
   "keywords": [

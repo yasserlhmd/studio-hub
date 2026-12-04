@@ -26,7 +26,7 @@ Follow the `studio-hub` skill. Load all brands and `settings/studio`.
 ## Step 3: Identify the account
 
 In this order, stop at the first that works:
-1. The user named it ("for the bakery", "KNPC post", a handle).
+1. The user named it ("for the bakery", "the company account", a handle).
 2. The topic clearly fits only one brand's niche or pillars.
 3. Only one brand exists.
 4. `settings/studio.default_brand`.

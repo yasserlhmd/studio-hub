@@ -10,7 +10,7 @@ If your account is connected through a connector app (for example Composio with 
 Instagram, TikTok, X, Threads, YouTube (Shorts and long), LinkedIn, Snapchat, Facebook, and WhatsApp status. Each gets the right sizes, caption limits and steps.
 
 **Which languages?**
-Arabic (with dialects; Kuwaiti and other Gulf dialects are well covered) and English, including mixed Arabic and English.
+Arabic (MSA and dialects; Gulf dialects have the most detailed guide so far, contributions for others are welcome) and English, including mixed Arabic and English.
 
 **Where is my data?**
 In your private Studio Hub page inside your Claude account. Nobody else sees it unless you share the page.
@@ -28,7 +28,7 @@ Not yet. Those need a GPU; it's a planned optional add-on. Today it designs with
 The free Arabic and English voices come from datasets whose licences do not clearly allow commercial use. For a business account, use your own voice; synthetic voices are fine for personal accounts and drafts.
 
 **Can it help with influencer collabs?**
-Yes: a partner brief, a ready message, consent text, disclosure rules and a checklist. In Kuwait, social media advertising is licensed under the 2026 Digital Commerce and Media Regulation laws; check the current rules before paid work.
+Yes: a partner brief, a ready message, consent text, disclosure rules and a checklist. Some countries license social media advertising (Kuwait did in 2026, for example); Content Studio reminds you to check your country's rules before paid work.
 
 **What is crisis mode?**
 A pause for light, sales and engagement posts when something tragic happens in your country. The trend radar can switch it on; only you switch it off. See [The Studio Hub page](studio-hub.md).

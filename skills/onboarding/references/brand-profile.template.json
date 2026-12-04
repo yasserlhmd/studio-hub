@@ -51,7 +51,8 @@
     "approver_contact": null
   },
   "posting_times": [],
-  "timezone": "Asia/Kuwait",
+  "timezone": "",
   "notes": "",
-  "posting_goal_per_week": 3
+  "posting_goal_per_week": 3,
+  "region": ""
 }

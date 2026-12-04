@@ -2,7 +2,9 @@
 
 Use moments that match the brand's niche or audience. Fixed Gregorian dates are reliable. Hijri-based dates move about 11 days earlier each year: verify them with a web search every time and say "expected" until officially announced. Dates below for 1448 AH are approximate.
 
-## Gulf and Kuwait (all niches)
+Region tables are examples. For a brand outside these regions, search the next 21 days' public holidays and observances in the brand's country (official sources) and treat them like the rows below. Contributions of new region and niche tables are welcome.
+
+## Gulf, example region (all niches)
 
 | Moment | Date | Notes |
 |---|---|---|

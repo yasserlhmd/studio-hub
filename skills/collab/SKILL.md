@@ -7,7 +7,7 @@ description: Writes clear, fair briefs for content made with or by other people 
 
 Output: a collab brief on the brief card (`blocks.collab`), a one-page partner brief (PDF from the `production` skill's document tool, or plain text for chat apps), a message ready to send in the user's language, and a checklist that tracks consent, disclosure and files received. Free. Nothing is sent by Claude; the user sends it.
 
-Reference: `references/collab-rules.md` (disclosure rules by platform and in Kuwait, rights and consent wording, payment and gifting notes).
+Reference: `references/collab-rules.md` (disclosure rules by platform, local advertising law by region, rights and consent wording, payment and gifting notes).
 
 ## Step 1: Who and what
 

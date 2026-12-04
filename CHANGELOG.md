@@ -2,6 +2,8 @@
 
 ## 0.16.0 (unreleased)
 
+- Generic for every user: sample brand in tests and examples; timezone, region, posting times, moments and local advertising rules follow the user's region (no built-in location).
+
 - New: **Autopilot**. Ideal defaults for every step, saved in the studio settings and editable on the Brands tab:
   - posting through connected accounts after a one-time yes
   - results and comments read automatically at 24 hours and 7 days
@@ -20,7 +22,7 @@
 
 ## 0.15.0
 
-- New: **collab** skill for creator collabs, customer and staff videos and guests: partner brief, consent text, disclosure, usage rights, Kuwait licence note, tracking checklist on the hub.
+- New: **collab** skill for creator collabs, customer and staff videos and guests: partner brief, consent text, disclosure, usage rights, local advertising law notes by region, tracking checklist on the hub.
 - New: **product-ad** skill and `product_page.py`: product facts and media in page order, rights guide, maker's claims labelled.
 - New: **hook memory** (`hooks.py`): hook styles saved with every script, winners learned from results and head-to-head tests (Instagram trial reels, YouTube A/B tests); used in scripting and idea scores; shown on brand cards.
 - New: **free media finder** (`media_find.py`): Openverse and Wikimedia Commons, business-safe licences by default, credits recorded.

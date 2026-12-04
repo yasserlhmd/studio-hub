@@ -91,7 +91,7 @@ def test_media_finder_reports_blocked_sources():
 def test_product_page_extracts_in_order():
     text = (FX / "product.html").read_text()
     d = pp.extract(text, "https://shop.example/p/date-cake")
-    assert d["name"] == "كيكة التمر" and d["brand"] == "Better Bakery" and d["price"] == {"amount": "4.500", "currency": "KWD"}
+    assert d["name"] == "كيكة التمر" and d["brand"] == "Sample Bakery" and d["price"] == {"amount": "4.500", "currency": "KWD"}
     assert [s["text"] for s in d["sections"]][2:] == ["تمر خلاص", "دقيق شوفان", "بدون سكر مضاف"]
     srcs = [m["src"] for m in d["media"]]
     assert srcs[0] == "https://shop.example/img/cake-1.jpg" and "https://shop.example/img/p-1200.jpg" in srcs

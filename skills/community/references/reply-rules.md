@@ -31,7 +31,7 @@ Follow the brand's tone list. Defaults:
 
 ## Templates (adapt, do not paste blindly)
 
-- Holding (AR, Kuwaiti): "سؤال حلو، بتأكد لك وأرد عليك اليوم إن شاء الله"
+- Holding (AR, Gulf example; match the brand's dialect): "سؤال حلو، بتأكد لك وأرد عليك اليوم إن شاء الله"
 - Holding (EN): "Good question, let me check and get back to you today."
 - Move to DM (AR): "حياك، ارسل لنا رسالة خاصة ونخدمك"
 - Correction (AR): "شكراً على المشاركة، بس الدراسة تقول <fact> (المصدر: <source>)"

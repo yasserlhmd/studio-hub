@@ -121,7 +121,7 @@ def test_trend_to_idea_and_series_pause(page):
 def test_results_chart_has_bars_and_median(page):
     page.goto(page.url.split("#")[0] + "#brands")
     page.wait_for_timeout(80)
-    card = page.locator("article.bc", has_text="@yasserlhmd")
+    card = page.locator("article.bc", has_text="@sample.creator")
     assert card.locator("svg.chart rect").count() == 4
     assert "median" in card.locator("svg.chart").text_content()
 
@@ -174,7 +174,7 @@ def test_collab_checklist_and_hook_styles(page):
     assert ck == {"brief_sent": True, "consent": True}
     page.goto(page.url.split("#")[0] + "#brands")
     page.wait_for_timeout(80)
-    assert "Myth flip, Question" in page.locator("article.bc", has_text="@yasserlhmd").inner_text()
+    assert "Myth flip, Question" in page.locator("article.bc", has_text="@sample.creator").inner_text()
 
 
 def test_autopilot_panel_and_auto_steps(page):

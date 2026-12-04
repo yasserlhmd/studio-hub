@@ -9,4 +9,4 @@
 | You are paid, gifted or an affiliate | As agreed in writing; disclose as an ad | As agreed |
 
 Record for each file: where it came from (`SOURCES.txt`), who owns it, and why it may be used.
-Kuwait: advertising products on social media requires the licence described in the `collab` skill's rules.
+Local advertising law: some regions require a licence to advertise products on social media; see the `collab` skill's rules.

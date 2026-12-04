@@ -37,6 +37,6 @@ In one message, with tap options: objective (more people see it / more profile v
 ## Rules
 
 - Never ask for or store card, bank or login details.
-- Kuwait: advertising products or services on social media is licensed (Digital Commerce Law, Decree-Law No. 10 of 2026; Media Regulation Law, Decree-Law No. 102 of 2026, expected in force April 2027). Before a paid campaign, remind the user once to check the licence their business needs; not legal advice.
+- Local advertising law: some regions license social media advertising (see the `collab` skill's rules, for example Kuwait's 2026 Digital Commerce and Media Regulation laws). Before a paid campaign, remind the user once to check what their region requires; not legal advice.
 - Never promise results.
 - Never use the em-dash character.
