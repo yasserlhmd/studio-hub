@@ -210,6 +210,20 @@ def respell(text, notes):
     return re.sub(r"\S+", sub, text)
 
 
+def space_client(space):
+    """A gradio client for a free Space; uses HF_TOKEN when set (bigger free allowance). Works across client versions."""
+    gc = __import__("gradio_client")
+    tok = os.environ.get("HF_TOKEN")
+    if not tok:
+        return gc.Client(space, verbose=False)
+    for kw in ("token", "hf_token"):
+        try:
+            return gc.Client(space, verbose=False, **{kw: tok})
+        except TypeError:
+            continue
+    return gc.Client(space, verbose=False)
+
+
 # ---------------------------------------------------------------- convert (new voice, same pronunciation)
 def convert_seed_vc(src, target, out, _client=None):
     try:
@@ -217,7 +231,7 @@ def convert_seed_vc(src, target, out, _client=None):
     except ImportError:
         raise Unavailable("gradio_client not installed (pip install gradio_client)")
     try:
-        cl = _client or gc.Client(ROUTES["seed-vc"]["space"], verbose=False, hf_token=os.environ.get("HF_TOKEN"))
+        cl = _client or space_client(ROUTES["seed-vc"]["space"])
         res = cl.predict(gc.handle_file(str(src)), gc.handle_file(str(target)), 25, 1.0, 0.0, 0.7, 0.9, 1.0, 1.0, False, False,
                          api_name="/predict")
     except Exception as e:  # quota, queue or a changed Space
@@ -295,7 +309,7 @@ def say_space(text, voice, lang, out, _client=None, exaggeration=0.5, cfg=0.5, s
     except ImportError:
         raise Unavailable("gradio_client not installed (pip install gradio_client)")
     try:
-        cl = _client or gc.Client(ROUTES["chatterbox-space"]["space"], verbose=False, hf_token=os.environ.get("HF_TOKEN"))
+        cl = _client or space_client(ROUTES["chatterbox-space"]["space"])
         res = cl.predict(text, lang, gc.handle_file(str(voice)), exaggeration, 0.8, seed, cfg, api_name="/generate_tts_audio")
     except Exception as e:
         raise Unavailable(f"Chatterbox Space: {str(e)[:160]}")
