@@ -93,15 +93,59 @@ def cascade_path():
     return str(cache)
 
 
+YUNET_URL = ("https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/"
+             "face_detection_yunet_2023mar.onnx")
+
+
+def _cached(url, name):
+    cache = Path.home() / ".cache" / "content-studio" / "models" / name
+    if not cache.exists():
+        import urllib.request
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(url, timeout=60) as r:
+            cache.write_bytes(r.read())
+    return str(cache)
+
+
+def face_detector():
+    """A face finder that works on OpenCV 4 and 5: YuNet (MIT, OpenCV Zoo) first, the Haar cascade as a fallback.
+
+    Returns detect(gray_or_bgr_image) -> list of (x, y, w, h).
+    """
+    import cv2
+    if hasattr(cv2, "FaceDetectorYN"):
+        try:
+            det = cv2.FaceDetectorYN.create(_cached(YUNET_URL, "face_detection_yunet_2023mar.onnx"), "", (320, 320), 0.7)
+
+            def yunet(img):
+                if img.ndim == 2:
+                    img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+                det.setInputSize((img.shape[1], img.shape[0]))
+                _, faces = det.detect(img)
+                return [tuple(int(v) for v in f[:4]) for f in (faces if faces is not None else [])]
+            return yunet
+        except Exception as e:  # model download blocked: try the cascade
+            print(f"note: YuNet face model unavailable ({e}); trying the cascade", file=sys.stderr)
+    if hasattr(cv2, "CascadeClassifier"):
+        casc = cv2.CascadeClassifier(cascade_path())
+        if not casc.empty():
+            def haar(img):
+                if img.ndim == 3:
+                    img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+                return [tuple(f) for f in casc.detectMultiScale(img, 1.1, 5, minSize=(40, 40))]
+            return haar
+    raise RuntimeError("no face detector in this OpenCV build")
+
+
 def face_center(video, start, end, w, h, samples=12):
     """Median horizontal centre of the largest face across sampled frames, or None."""
     try:
         import cv2
-        casc = cv2.CascadeClassifier(cascade_path())
-        if casc.empty():
-            return None
+        detect = face_detector()
     except Exception as e:
-        print(f"note: face detection unavailable ({e}); using a blurred-fill frame", file=sys.stderr)
+        hint = (" (the desktop OpenCV build is installed: pip uninstall -y opencv-python && pip install opencv-python-headless)"
+                if "libGL" in str(e) else "")
+        print(f"note: face detection unavailable ({e}){hint}; using a blurred-fill frame", file=sys.stderr)
         return None
     cap_ = cv2.VideoCapture(str(video))
     xs = []
@@ -112,9 +156,8 @@ def face_center(video, start, end, w, h, samples=12):
         if not ok:
             continue
         small = cv2.resize(frame, (640, int(640 * frame.shape[0] / frame.shape[1])))
-        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
         try:
-            faces = casc.detectMultiScale(gray, 1.1, 5, minSize=(40, 40))
+            faces = detect(small)
         except Exception:
             faces = []
         if len(faces):

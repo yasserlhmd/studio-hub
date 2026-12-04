@@ -192,3 +192,16 @@ def test_install_source_detects_marketplace_file_and_claude_code(tmp_path):
     assert check.install_source(plug)["source"] == "org"
     cc = tmp_path / "home" / ".claude" / "plugins" / "cache" / "content-studio" / "content-studio" / "0.21.0"; cc.mkdir(parents=True)
     assert check.install_source(cc, tmp_path / "home")["source"] == "marketplace"
+
+
+def test_face_detector_works_on_this_opencv():
+    import numpy as np
+    pytest = __import__("pytest")
+    cv2 = pytest.importorskip("cv2")
+    import clip
+    try:
+        detect = clip.face_detector()
+    except Exception as e:  # no network for the model and no cascade
+        pytest.skip(str(e))
+    assert detect(np.zeros((360, 640, 3), dtype=np.uint8)) == []
+    assert detect(np.zeros((360, 640), dtype=np.uint8)) == []
