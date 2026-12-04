@@ -36,3 +36,11 @@ def test_cut_clip_end_to_end(tmp_path):
     w, h, d, a = clip.probe(tmp_path / r["file"])
     assert (w, h) == (1080, 1920) and a and 2 < d < 3.5
     assert (tmp_path / "c1.srt").exists() and (tmp_path / r["cover"]).exists()
+
+
+def test_snap_skips_tail_of_previous_sentence():
+    """Real case from a 5-minute documentary: the clip opened on 'infrastructure.' from the sentence before."""
+    ws = words_doc([("infrastructure.", 144.40, 144.95), ("Family", 145.05, 145.4), ("is", 145.4, 145.5), ("stable", 145.5, 145.9),
+                    ("here.", 145.9, 146.3), ("If", 146.8, 146.9), ("you", 146.9, 147.0), ("don't", 147.0, 147.3), ("Babu", 161.3, 161.6)])["segments"][0]["words"]
+    s, e, got = clip.snap(144.9, 161.2, ws, min_len=0)
+    assert got[0]["word"] == "Family" and got[-1]["word"] == "don't"

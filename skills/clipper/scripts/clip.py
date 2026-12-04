@@ -57,7 +57,12 @@ def fmt(t):
 def snap(start, end, words, min_len=8.0, max_len=90.0):
     """Move start to the first word that starts at or after (start - 0.3) and end to the end of the
     last word that ends at or before (end + 0.5). Keeps a small lead-in and tail."""
-    ws = [w for w in words if w["end"] > start - 0.3 and w["start"] < end + 0.5]
+    ws = [w for w in words if w["start"] >= start - 0.3 and w["start"] < end and w["end"] <= end + 0.5]
+    # never open on the tail of the previous sentence, or close on the head of the next one
+    while len(ws) > 3 and ws[0]["word"].strip()[-1:] in ".?!؟" and ws[0]["start"] < start + 0.4:
+        ws = ws[1:]
+    while len(ws) > 3 and ws[-2]["word"].strip()[-1:] in ".?!؟" and ws[-1]["start"] > end - 0.4:
+        ws = ws[:-1]
     if not ws:
         return max(0, start), end, []
     s = max(0, ws[0]["start"] - 0.15)
