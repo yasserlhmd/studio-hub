@@ -1,6 +1,6 @@
 ---
 name: studio-hub
-description: Finds, creates, reads and writes the Studio Hub, the artifact page that stores the user's profiles (personal, business, client projects) and content briefs for Content Studio, and switches the working profile. Used by the onboarding and intake skills before they load or save anything, and when the user says "switch to my business profile", "work on <name>", "which profile am I on", "show my profiles", "archive this project", «حوّل على حساب», «اشتغل على»,  "open my studio", "show my briefs", "show my brands", "show my ideas", "show my results", "show my trends", "where are my briefs", "افتح الاستوديو".
+description: Content Studio hub page and database: profiles, briefs, ideas, results; switches profile. Used by other skills, and "continue", "open my studio", "show my briefs", "switch profile", "كمّل", "افتح الاستوديو".
 ---
 
 # Studio Hub
@@ -23,7 +23,7 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
 | `settings/studio.setup` | What the user has and what is missing, the chosen provider per job, and the steps for each missing item (shape in the `setup` skill) | setup |
 | `settings/studio.ai_budget` | `{ "monthly_cap_usd": 5, "spent": { "2026-12": 0.7 } }`: paid AI media spend by month, only written when a paid route runs | ai-media |
-| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.22.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
+| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.23.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
 
 The user never sees paths, ids or JSON. Talk about "your studio", "your brands", "your briefs".
 
@@ -38,7 +38,7 @@ The user never sees paths, ids or JSON. Talk about "your studio", "your brands",
 1. Read `assets/hub.html` in this skill's folder. Publish it unchanged as a new artifact titled `Studio Hub` with icon `board`.
 2. Declare the page's capabilities with exactly:
    `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}}`
-3. Write `settings/studio` with `created` set to now and `plugin_version` `0.22.0`.
+3. Write `settings/studio` with `created` set to now and `plugin_version` `0.23.0`.
 4. Tell the user in one line that their studio page is ready and that they can open it any time to see brands and briefs.
 
 ## Keep the page up to date

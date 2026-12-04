@@ -1,6 +1,6 @@
 ---
 name: series
-description: Plans and runs recurring content series for Content Studio (for example "Myth Monday" or "30 seconds on labels"), with a fixed name, look, structure, numbering and cadence, and keeps the next episodes queued as ideas. Used when the user says "make a series", "weekly series", "recurring segment", "next episode", "سلسلة", "حلقة جديدة", and when ideation finds a topic big enough for several posts.
+description: Content Studio recurring series with fixed name, look, numbering and cadence; queues next episodes. "make a series", "weekly series", "next episode", "سلسلة", "حلقة جديدة".
 ---
 
 # Series: one idea, many episodes, same look

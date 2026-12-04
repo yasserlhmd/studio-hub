@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Final approval, posting time, ready-to-post pack and posting reminder for Content Studio, then records the post once it is live. Used after the QA gate passes, and when the user says "approve", "approved", "schedule it", "when should I post", "remind me to post", "I posted it", "اعتمد", "متى أنزله", "ذكرني أنزله", "نزلته".
+description: Content Studio approval, posting time, post pack, reminder or autopost, then records the live post. After QA, "approve", "schedule it", "remind me to post", "I posted it", "اعتمد", "نزلته".
 ---
 
 # Approval and posting (easy tier: you tap post)

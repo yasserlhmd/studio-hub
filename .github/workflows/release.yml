@@ -23,11 +23,11 @@ jobs:
           if git rev-parse "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
       - name: Release checks
         if: steps.exists.outputs.skip == 'false'
-        run: python3 install/validate_plugin.py
+        run: python3 install/validate_plugin.py && python3 install/audit.py
       - name: Build the plugin file and release notes
         if: steps.exists.outputs.skip == 'false'
         run: |
-          zip -qr content-studio.plugin . -x ".git/*" "tests/*" ".github/*" "assets/*" "docs/images/*" "*__pycache__*" "*.pytest_cache*"
+          zip -qr content-studio.plugin . -x ".git/*" ".claude/*" "CLAUDE.md" "tests/*" ".github/*" "assets/*" "docs/images/*" "*__pycache__*" "*.pytest_cache*"
           python3 - <<'PY'
           import json, re
           v = json.load(open(".claude-plugin/plugin.json"))["version"]

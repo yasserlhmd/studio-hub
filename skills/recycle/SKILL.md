@@ -1,6 +1,6 @@
 ---
 name: recycle
-description: Finds Content Studio posts worth running again (evergreen topics that did well), refreshes them with re-checked facts, a new hook and a new format, and sets up the optional weekly digest. Used monthly, from the weekly digest, and when the user says "what can I repost", "recycle my best posts", "weekly report", "شنو أعيد نشره", "تقرير الأسبوع".
+description: Content Studio evergreen reposts refreshed with new facts, hook and format, plus the weekly digest. "what can I repost", "recycle my best posts", "شنو أعيد نشره".
 ---
 
 # Recycle and weekly digest

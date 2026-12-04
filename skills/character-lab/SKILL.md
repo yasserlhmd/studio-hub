@@ -1,6 +1,6 @@
 ---
 name: character-lab
-description: Puts the same person or character into new images and videos for a profile, with consent. From a few photos or a short video of the user, someone who agreed in writing, or an original character, it makes new images of them in new scenes, talking videos from a voice track, and short clips. Used when the user says "use my face", "make a video of me saying this", "my avatar", "a character for my page", "put me in a cafe", "same character in a new scene", "شخصيتي", "فيديو لي وأنا أتكلم", "أفاتار", "نفس الشخصية في مكان ثاني".
+description: Content Studio character clones: the user, a consenting person or an original character in new images, talking videos and clips. "use my face", "video of me saying this", "شخصيتي", "فيديو لي وأنا أتكلم".
 ---
 
 # Character lab: you or your character, in new images and videos

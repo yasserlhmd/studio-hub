@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.23.0
+
+- **Lighter on your Claude usage.** Content Studio's skill descriptions load into every chat, even when you are not making content. They are now 58% shorter (about 1,650 fewer tokens per message), with the same English and Arabic trigger phrases, so your plan limits last longer. The plugin description is shorter too.
+- **Token budget guard.** Release checks fail if a skill description grows past 240 characters or all of them past 5,400, so they stay short.
+- **Security audit.** A new `install/audit.py` checks every shipped file for secrets, risky code, piped installers and plain-http downloads, and that every tool's licence is documented. It runs in CI and before every release, with a weekly dependency vulnerability scan (pip-audit).
+- **Studio Hub injection test.** Every text field is filled with attack strings and every tab is opened in a real browser; nothing may run. Verified by breaking the escaping on purpose (the test fails).
+- **Developer sessions on the phone.** The repository carries the claude-token-kit settings (Sonnet by default, Haiku subagents, compact command output) for cloud sessions; they are left out of the plugin file.
+- Fixed: the licence list now names the `opencv-python-headless` package.
+- The new voice-lab and character-lab skills follow the same short-description budget.
+
 ## 0.22.0
 
 - **Voice lab** (new skill): read the script once on the teleprompter and that reading sets the pronunciation, even in dialect. Keep your own voice (cleaned), switch to another voice with the same pronunciation (Seed-VC on a free Space), or let your cloned voice read new scripts (Chatterbox Multilingual, MIT, Arabic). Pronunciation notes are suggested from your reading and saved only when you confirm them. Re-record one word and splice it in. Consent record required for every voice.

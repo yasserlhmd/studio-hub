@@ -6,6 +6,7 @@ Checks
   - the version is semantic (X.Y.Z) and has a CHANGELOG section; studio-hub's plugin_version matches
   - every skill folder has SKILL.md with name and description frontmatter; names match folders
   - no top-level bin/ (claude.ai refuses plugins with one); no em-dash characters in text files
+  - token budget: skill and plugin descriptions load into every chat turn, so they stay short
   - with --base: if anything users receive changed since that ref, the version must be higher
     (so every change reaches users who installed from the marketplace)
 Exit code 0 when all checks pass.
@@ -21,6 +22,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SHIPPED = ("skills/", ".claude-plugin/", "install/", "README.md", "LICENSE")
 TEXT = {".md", ".json", ".py", ".html", ".txt", ".yml", ".yaml", ".js", ".css"}
 EMDASH = chr(0x2014)
+# Token budget (characters; about 4 characters per token). Descriptions are loaded on every
+# turn of every chat for everyone who installs the plugin; bodies only when a skill runs.
+MAX_DESC = 240
+MAX_DESC_TOTAL = 5400
+MAX_PLUGIN_DESC = 320
+MAX_BODY = 16000
 
 
 def semver(v):
@@ -65,6 +72,9 @@ def check(root=ROOT, base=None):
     pv = set(re.findall(r'"plugin_version": "([0-9.]+)"', hub)) | set(re.findall(r"`plugin_version` `([0-9.]+)`", hub))
     if pv and pv != {version}:
         errors.append(f"studio-hub SKILL.md plugin_version {sorted(pv)} does not match {version}")
+    if len(pj.get("description", "")) > MAX_PLUGIN_DESC:
+        errors.append(f"plugin.json description is over {MAX_PLUGIN_DESC} characters")
+    desc_total = 0
     if (root / "bin").exists():
         errors.append("top-level bin/ directory: claude.ai refuses plugins that have one")
     for d in sorted((root / "skills").iterdir()):
@@ -77,8 +87,16 @@ def check(root=ROOT, base=None):
         fm = frontmatter(sk.read_text(encoding="utf-8"))
         if fm.get("name") != d.name:
             errors.append(f"{d.name}: frontmatter name is '{fm.get('name')}'")
-        if len(fm.get("description", "")) < 40:
+        desc = fm.get("description", "")
+        if len(desc) < 40:
             errors.append(f"{d.name}: description missing or too short")
+        if len(desc) > MAX_DESC:
+            errors.append(f"{d.name}: description is {len(desc)} characters (max {MAX_DESC}); move detail into the body")
+        desc_total += len(desc)
+        if len(sk.read_text(encoding="utf-8")) > MAX_BODY:
+            errors.append(f"{d.name}: SKILL.md is over {MAX_BODY} characters; move detail into references/")
+    if desc_total > MAX_DESC_TOTAL:
+        errors.append(f"skill descriptions total {desc_total} characters (max {MAX_DESC_TOTAL}, about {MAX_DESC_TOTAL // 4} tokens per chat turn)")
     for f in root.rglob("*"):
         if f.is_file() and f.suffix in TEXT and ".git" not in f.parts and "node_modules" not in f.parts:
             try:

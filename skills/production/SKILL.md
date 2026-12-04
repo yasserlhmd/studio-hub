@@ -1,6 +1,6 @@
 ---
 name: production
-description: Turns an approved Content Studio script into finished files (carousel slides, story frames, single posts, quote cards, simple slideshow videos) in the brand's colors and fonts, with a preview sheet and a ready-to-post pack. Used after a script is approved, and when the user says "make the slides", "render it", "design it", "produce it", "continue", "صمم السلايدات", "سوّ التصميم", "كمّل".
+description: Content Studio files from an approved script: slides, stories, posts, quote cards, videos, PDFs and decks in brand style. "make the slides", "design it", "render it", "صمم السلايدات", "كمّل".
 ---
 
 # Production: approved script to finished files

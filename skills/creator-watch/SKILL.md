@@ -1,6 +1,6 @@
 ---
 name: creator-watch
-description: Keeps a watch list of up to 5 creators or competitors per brand, reads their recent public posts (from screenshots the user shares or public pages), finds what is working for them and why, and turns it into own-angle ideas for Content Studio without copying. Used before ideation, inside the weekly radar, and when the user says "watch this account", "what is working for @x", "competitor analysis", "track my competitors", "راقب هالحساب", "شنو ناجح عند المنافسين".
+description: Content Studio watch list of up to 5 creators or competitors: what works for them and own-angle ideas, no copying. "watch this account", "competitor analysis", "راقب هالحساب".
 ---
 
 # Creator watch: learn from others, never copy

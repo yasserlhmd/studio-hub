@@ -1,6 +1,6 @@
 ---
 name: voice-lab
-description: Gets the user's real dialect into narration. The user reads the script once on the teleprompter; Content Studio keeps that reading's pronunciation and can clean it, switch it to another voice with the same pronunciation, or clone the user's voice to say new scripts, with consent and AI labels. Used when the user says "read it in my voice", "use my voice", "clone my voice", "a different voice but my accent", "the AI voice says it wrong", "fix the pronunciation", "اقرأ بصوتي", "استنسخ صوتي", "صوت ثاني بنفس اللهجة", "النطق غلط".
+description: Content Studio dialect narration from one teleprompter read: keep the user's voice, another voice with the same pronunciation, or a clone for new scripts. "use my voice", "clone my voice", "اقرأ بصوتي", "استنسخ صوتي".
 ---
 
 # Voice lab: your dialect, your voice, or another voice with your pronunciation

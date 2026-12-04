@@ -1,6 +1,6 @@
 ---
 name: scripting
-description: Researches, fact-checks and writes the script, on-screen text, captions and alt text for a confirmed Content Studio brief, then gets the user's approval. Used when a brief's route is "defined" (or right after ideation turns an idea into a brief), and when the user says "write the script", "write the captions", "continue", "اكتب السكربت", "اكتب الكابشن", "كمّل".
+description: Content Studio research, fact-check and script, on-screen text, captions and alt text for a brief, then approval. "write the script", "write the captions", "اكتب السكربت".
 ---
 
 # Research + Scripting: confirmed brief to approved script

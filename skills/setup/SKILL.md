@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Checks what the user's Claude already has (features, connectors, plugins, local tools), installs or offers only what is missing, never adds a second tool for a job that is already covered, and walks the user through the hard parts (professional Instagram account, Facebook Page, connector sign-in, Hugging Face Spaces, allowed domains, local tools) one step at a time. Used automatically before onboarding and when a step fails for a missing tool, and when the user says "check my setup", "what do I need", "connect my accounts", "install what's missing", "why can't you post", «جهز الأدوات», «شنو ناقصني», «اربط حساباتي».
+description: Content Studio setup: checks connectors, plugins and tools, adds only what is missing, guides account linking. Before onboarding, on a missing tool, "check my setup", "connect my accounts", "شنو ناقصني".
 ---
 
 # Setup: check first, add only what is missing, guide the hard parts

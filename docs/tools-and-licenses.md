@@ -13,7 +13,7 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | Fontsource / Google Fonts | Arabic and Latin fonts | SIL Open Font License 1.1 (most families) |
 | faster-whisper (+ CTranslate2) | Speech to text with word timings | MIT |
 | Whisper models | Speech recognition weights | MIT |
-| OpenCV | Face position for vertical crops | Apache-2.0 (face cascade: OpenCV licence) |
+| OpenCV (opencv-python-headless) | Face position for vertical crops | Apache-2.0 (face cascade: OpenCV licence) |
 | rembg (+ onnxruntime) | Background removal | MIT |
 | rembg models (isnet-general-use, u2net family) | Segmentation weights | See each model's source; general-use models are published for free use |
 | piper-tts | Offline narration | GPL-3.0 (v1.3 and later); installed separately, not bundled |

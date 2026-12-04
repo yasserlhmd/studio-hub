@@ -1,6 +1,6 @@
 ---
 name: product-ad
-description: Turns a product page into an on-brand ad or review for Content Studio, as a carousel or reel where each feature gets its own slide or scene in the page's order, with the real product media where the rights allow, the price exactly as stated, and claims labelled as the maker's. Used when the user sends a product link and says "make an ad about this", "product review", "إعلان عن هالمنتج", "سو لي مراجعة", "سو بوست عن منتجنا الجديد".
+description: Content Studio product page to ad or review, one feature per slide or scene, exact price, maker claims labelled. Product link plus "make an ad about this", "product review", "إعلان عن هالمنتج".
 ---
 
 # Product page to ad

@@ -1,6 +1,6 @@
 ---
 name: collab
-description: Writes clear, fair briefs for content made with or by other people for Content Studio, such as an influencer collab, a customer or staff video (UGC), a guest on a podcast or reel, or a partner brand, with the brand rules, deliverables, disclosure, usage rights, timeline and a ready-to-send message, and tracks what comes back. Used when the user says "collab with", "send a brief to", "UGC", "customer video", "influencer", "تعاون مع", "إعلان مع مؤثر", "فيديو من زبون".
+description: Content Studio briefs for collabs, influencers, UGC and partner content with disclosure, rights and a ready message. "collab with", "UGC", "influencer", "تعاون مع", "فيديو من زبون".
 ---
 
 # Collab and UGC: content with other people, done right

@@ -1,6 +1,6 @@
 ---
 name: ai-media
-description: Makes AI-generated images and short AI video clips for Content Studio, free first, with paid options only when the user wants them. Used when a script needs a picture or scene the user does not have (no photo, no footage, faceless or animated content), and when the user says "generate an image", "make a picture of", "AI image", "AI video", "animate this photo", "ولّد صورة", "صورة بالذكاء الاصطناعي", "فيديو بالذكاء الاصطناعي", "حرك الصورة".
+description: Content Studio AI images and short AI video, free first, paid only by choice. When no photo or footage exists, or "generate an image", "AI video", "animate this photo", "ولّد صورة".
 ---
 
 # AI media: generated pictures and clips, free first

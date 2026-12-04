@@ -1,6 +1,6 @@
 ---
 name: analytics
-description: Reads post results from insight screenshots, compares each post with the brand's own past posts, explains what worked in plain words, and feeds the lessons back into ideas and posting times for Content Studio. Used at the 24-hour and 7-day check-ins after posting, when the user shares insights screenshots, and when they ask "how did it do", "what's working", "weekly report", "شلون سوى البوست", "شنو اللي ينجح عندي".
+description: Content Studio results from insight screenshots: compares with past posts, explains what worked, feeds lessons back. 24 h and 7 d check-ins, "how did it do", "weekly report", "شلون سوى البوست".
 ---
 
 # Analytics and feedback (easy tier: screenshots)

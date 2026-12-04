@@ -1,0 +1,13 @@
+# Content Studio (studio-hub)
+
+Free, open, Arabic-first content plugin for Claude. Users install it from this repo's marketplace.
+
+Before every push:
+- `python3 install/validate_plugin.py && python3 install/audit.py && python3 -m pyflakes skills install tests && python3 -m pytest -q`
+- Bump the version in `.claude-plugin/plugin.json` and the `plugin_version` in `skills/studio-hub/SKILL.md`, and add a CHANGELOG section, whenever shipped files change.
+
+Rules:
+- Skill descriptions load on every chat turn: keep each under 240 characters, triggers in English and Arabic.
+- Free and open tools only; paid services only when the user opts in.
+- Escape all outside text in hub.html (`esc()`); `tests/test_hub_security.py` must pass.
+- Never use the em-dash character.

@@ -1,6 +1,6 @@
 ---
 name: inspiration
-description: Builds Pinterest-style inspiration boards for Content Studio (looks, layouts, colours, typography and motion references) from Pinterest links and screenshots, Are.na, Behance, Dribbble and LottieFiles, turns them into a palette and clear design patterns for the brand, and saves the board on the Studio Hub. Never copies the pictures. Used when the user says "inspiration", "moodboard", "show me styles", "Pinterest ideas", "what should it look like", "refresh my look", "مود بورد", "إلهام", "أفكار تصميم", "شكل جديد".
+description: Content Studio moodboards from Pinterest screenshots, Behance, Dribbble, Are.na, LottieFiles into a palette and patterns, no copying. "moodboard", "inspiration", "refresh my look", "مود بورد".
 ---
 
 # Inspiration boards: learn the look, make our own

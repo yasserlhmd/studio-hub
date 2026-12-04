@@ -1,6 +1,6 @@
 ---
 name: voiceover
-description: Adds free offline narration to faceless, animated and slide-based videos for Content Studio, in Arabic or English, timed line by line so each slide or scene lasts as long as its sentence, with optional background music ducked under the voice. Used when production makes a narrated reel or explainer, and when the user says "add a voiceover", "narrate this", "تعليق صوتي", "صوت على الفيديو".
+description: Content Studio free offline narration in Arabic or English, timed per slide or scene, music ducked. Narrated reels, "add a voiceover", "narrate this", "تعليق صوتي".
 ---
 
 # Voiceover: narration without a microphone

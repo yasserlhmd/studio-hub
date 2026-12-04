@@ -1,6 +1,6 @@
 ---
 name: ideation
-description: Generates, scores and presents ranked content ideas for Content Studio, then turns the picked ideas into defined briefs. Used when a brief's route is "vague", and when the user says "give me ideas", "what should I post", "plan my week", "fill my calendar", "ideas for Ramadan", "use an idea from my backlog", "عطني أفكار", "شنو أنزل هالأسبوع", "خطط لي الأسبوع".
+description: Content Studio ranked content ideas turned into briefs. Vague briefs, "give me ideas", "what should I post", "plan my week", "عطني أفكار", "خطط لي الأسبوع".
 ---
 
 # Ideation: vague intention to picked ideas

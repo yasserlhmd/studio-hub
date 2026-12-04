@@ -1,6 +1,6 @@
 ---
 name: captions
-description: Turns speech in a video into accurate word-timed captions for Content Studio (Arabic, English or mixed), lets the user fix names and misheard words, styles them in the brand look (karaoke highlight, bold box or clean) and burns them in, plus an SRT file for platforms that accept one. Used after a talking-head or interview edit, inside the clipper, and when the user says "add captions", "subtitles", "ترجمة", "كابشن على الفيديو", "حط نص على الفيديو".
+description: Content Studio word-timed captions from speech (Arabic, English, mixed), brand-styled and burned in, plus SRT. "add captions", "subtitles", "كابشن على الفيديو", "ترجمة".
 ---
 
 # Captions: what is said, on screen, in the brand look
