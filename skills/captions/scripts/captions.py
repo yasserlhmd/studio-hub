@@ -104,6 +104,82 @@ def apply_fixes(data, pairs):
     return n
 
 
+# ---------------- script-guided spelling ----------------
+_AR_DIAC = re.compile(r"[\u064B-\u0652\u0670\u0640]")
+_PUNCT = ".,!?؟،؛:;\"'«»()[]-"
+
+
+def norm_word(w):
+    """Loose form of a word for matching: no diacritics or punctuation, common Arabic letter variants unified."""
+    w = _AR_DIAC.sub("", w.strip().strip(_PUNCT)).lower()
+    w = w.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ى", "ي"), ("ة", "ه"), ("ؤ", "و"), ("ئ", "ي"), ("گ", "ق"), ("چ", "ك")):
+        w = w.replace(a, b)
+    return w
+
+
+def align_to_script(data, script_text):
+    """Use the script's spelling for the words the speaker actually said, keeping speech timing.
+
+    Speech models misspell dialect and names; when there is a script (a teleprompter read), the script is
+    right about spelling and the audio is right about timing. Returns a report that also lists how each
+    script word was really pronounced (heard), which the voice lab keeps as the profile's pronunciation notes.
+    """
+    from difflib import SequenceMatcher
+    words = all_words(data)
+    script = [t for t in re.split(r"\s+", script_text.strip()) if t.strip(_PUNCT)]
+    a = [norm_word(w["word"]) for w in words]
+    b = [norm_word(t) for t in script]
+    sm = SequenceMatcher(a=a, b=b, autojunk=False)
+    rep = {"script_words": len(script), "heard_words": len(words), "kept": 0, "respelled": 0,
+           "not_said": [], "extra_said": [], "heard_as": []}
+    new = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for w, t in zip(words[i1:i2], script[j1:j2]):
+                new.append(dict(w, word=" " + t))
+                rep["kept"] += 1
+        elif tag == "replace":
+            heard, wanted = words[i1:i2], script[j1:j2]
+            if len(heard) == len(wanted):
+                pairs = [(w, t, w["start"], w["end"]) for w, t in zip(heard, wanted)]
+            else:  # spread the script words over the heard time span, by length
+                t0, t1 = heard[0]["start"], heard[-1]["end"]
+                total = sum(len(t) for t in wanted) or 1
+                pairs, cur = [], t0
+                for t in wanted:
+                    d = (t1 - t0) * len(t) / total
+                    pairs.append((heard[0], t, cur, cur + d))
+                    cur += d
+            for w, t, st, en in pairs:
+                new.append({"start": round(st, 3), "end": round(en, 3), "word": " " + t, "p": 1.0, "heard": w["word"].strip()})
+                rep["respelled"] += 1
+            if len(heard) == len(wanted):
+                rep["heard_as"].extend({"script": t, "heard": w["word"].strip()} for w, t in zip(heard, wanted))
+            else:
+                rep["heard_as"].append({"script": " ".join(wanted), "heard": " ".join(w["word"].strip() for w in heard)})
+        elif tag == "delete":
+            for w in words[i1:i2]:
+                new.append(dict(w, extra=True))
+                rep["extra_said"].append(w["word"].strip())
+        elif tag == "insert":
+            rep["not_said"].extend(script[j1:j2])
+    rep["coverage"] = round((rep["kept"] + rep["respelled"]) / max(1, len(script)), 3)
+    # rebuild segments: keep the original segment boundaries by time
+    segs = data.get("segments", [])
+    for s in segs:
+        s["words"] = []
+    for w in new:
+        seg = next((s for s in segs if w["start"] < s["end"]), segs[-1] if segs else None)
+        if seg is not None:
+            seg["words"].append(w)
+    for s in segs:
+        s["text"] = " ".join(w["word"].strip() for w in s["words"])
+    data["segments"] = [s for s in segs if s["words"]]
+    data["script_aligned"] = True
+    return rep
+
+
 # ---------------- grouping ----------------
 def merge_punct(words):
     """Attach stand-alone punctuation tokens (Whisper sometimes emits them) to the previous word."""
@@ -312,6 +388,8 @@ def main():
     b = sub.add_parser("burn"); b.add_argument("video"); b.add_argument("ass"); b.add_argument("--out", required=True); b.add_argument("--font", default="Readex Pro")
     al = sub.add_parser("all"); al.add_argument("video"); al.add_argument("--lang", default="auto"); al.add_argument("--model", default="small"); al.add_argument("--out", required=True)
     al.add_argument("--words", help="reuse an existing words.json instead of transcribing"); al.add_argument("--replace", nargs="*", default=[]); brand_args(al)
+    al.add_argument("--script", help="the script that was read (teleprompter): its spelling is used, the speech timing is kept")
+    sc = sub.add_parser("script", help="respell words.json from the script that was read"); sc.add_argument("words"); sc.add_argument("script"); sc.add_argument("--out")
     x = ap.parse_args()
     if not shutil.which("ffmpeg") and x.cmd in ("burn", "all"):
         sys.exit("ffmpeg is required")
@@ -326,6 +404,11 @@ def main():
         n = apply_fixes(d, x.replace)
         Path(x.words).write_text(json.dumps(d, ensure_ascii=False, indent=1))
         print(f"fixed {n} words")
+    elif x.cmd == "script":
+        d = json.loads(Path(x.words).read_text())
+        rep = align_to_script(d, Path(x.script).read_text())
+        Path(x.out or x.words).write_text(json.dumps(d, ensure_ascii=False, indent=1))
+        print(json.dumps(rep, ensure_ascii=False))
     elif x.cmd == "srt":
         Path(x.out).write_text(to_srt(json.loads(Path(x.words).read_text()), x.max_words))
     elif x.cmd == "ass":
@@ -342,6 +425,9 @@ def main():
             d = json.loads(Path(x.words).read_text())
         else:
             d = transcribe(x.video, x.lang, x.model)
+        rep = None
+        if x.script:
+            rep = align_to_script(d, Path(x.script).read_text())
         if x.replace:
             apply_fixes(d, x.replace)
         Path(f"{stem}.words.json").write_text(json.dumps(d, ensure_ascii=False, indent=1))
@@ -352,7 +438,8 @@ def main():
         ass.write_text(to_ass(d, w, h, x.style, fam, x.text_color, x.accent, x.outline, x.box, x.position, x.max_words))
         burn(x.video, ass, out, fd)
         print(json.dumps({"video": str(out), "srt": f"{stem}.srt", "words": len(all_words(d)),
-                          "low_confidence": [w["word"] for w in low_confidence(d)][:30]}, ensure_ascii=False))
+                          "low_confidence": [w["word"] for w in low_confidence(d)][:30],
+                          "script": {k: rep[k] for k in ("coverage", "respelled", "not_said")} if rep else None}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

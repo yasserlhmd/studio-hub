@@ -90,3 +90,23 @@ def test_burn_end_to_end(tmp_path):
     ass.write_text(c.to_ass(words_doc(W[:4]), 1080, 1920, "bold", "DejaVu Sans"))
     out = c.burn(v, ass, tmp_path / "o.mp4")
     assert out.exists() and out.stat().st_size > 1000
+
+
+def test_script_guided_spelling_on_real_levantine_speech():
+    """Real faster-whisper output (small model) on a CC BY-SA Levantine Arabic recording, fixed by the script."""
+    import json
+    from pathlib import Path
+    captions = c
+    d = json.loads((Path(__file__).parent / "fixtures" / "real_ar_words.json").read_text())
+    script = ("مرحبا اسمي ديفيد سامر عرنوق عمري ٢٢ سنة خلقت بولاية نيويورك وهلأ ساكن بتكساس من عمري ٦ سنين "
+              "درست علوم الكمبيوتر بجامعة UT Dallas واتخرجت ب٢٠١٦ وبعد ما تخرجت توظفت بشركة هندسة الكمبيوتر")
+    rep = captions.align_to_script(d, script)
+    text = " ".join(w["word"].strip() for w in captions.all_words(d))
+    for good in ("عمري", "نيويورك", "بتكساس", "علوم", "بجامعة", "توظفت", "هندسة"):
+        assert good in text
+    for bad in ("عمره", "تلومي", "توزضت", "حندسة"):
+        assert bad not in text
+    assert rep["coverage"] >= 0.95 and not rep["not_said"]
+    ts = [w["start"] for w in captions.all_words(d)]
+    assert ts == sorted(ts) and captions.all_words(d)[-1]["end"] <= 18.05
+    assert any(h["script"] == "علوم" and h["heard"] == "تلومي" for h in rep["heard_as"])

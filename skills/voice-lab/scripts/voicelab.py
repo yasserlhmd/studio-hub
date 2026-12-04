@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""Content Studio voice lab: your dialect, your voice, or another voice with your pronunciation.
+
+Arabic dialects are not handled well by speech models yet, so the voice lab starts from a person reading
+the script (teleprompter). The recording is the source of truth for pronunciation and rhythm.
+
+  voicelab.py consent  --profile ID --name "Noor" --relation self|consented|synthetic [--note "..."]
+  voicelab.py clean    take.m4a --out clean.wav                        studio-clean voice, same voice, nothing generated
+  voicelab.py learn    take.m4a --script script.txt --profile ID [--lang ar] [--model small]
+                       -> aligned words, a voice sample, and suggested pronunciation notes to confirm
+  voicelab.py note     --profile ID --add "قال=گال" ["كذا=چذي" ...] | --remove WORD | --list
+  voicelab.py convert  take.m4a --to voice.wav --out new.wav [--consent ID]   another voice, exact same pronunciation
+  voicelab.py say      script.txt --voice sample.wav --out line.wav --profile ID [--lang ar]
+                       your cloned voice saying a new script; dialect words respelled from the notes
+  voicelab.py splice   base.wav --at 3.2-4.1 --with patch.wav --out fixed.wav   re-record one word or line
+  voicelab.py status
+
+Routes, free first:
+  clean            FFmpeg only. Offline, unlimited.
+  learn            faster-whisper (MIT) in the workspace or on your computer, then script-guided alignment.
+  convert          Seed-VC on a free Hugging Face Space (GPL-3.0 code) > Chatterbox VC (MIT) on your computer.
+  say              Chatterbox Multilingual (MIT, Arabic, zero-shot cloning, watermarked output) on a free
+                   Hugging Face Space > the same model on your computer (pip install chatterbox-tts).
+A voice is cloned only with a consent record: your own voice, someone who agreed in writing, or a synthetic
+voice. Every output gets <name>.ai.json (route, model, licence, consent, ai_generated) for the AI label.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "captions" / "scripts"))
+import captions  # noqa: E402
+
+STORE = Path(os.environ.get("CS_VOICES", Path.home() / ".content-studio" / "voices"))
+ROUTES = {
+    "clean": {"model": "FFmpeg filters", "licence": "your own recording"},
+    "seed-vc": {"space": "Plachta/Seed-VC", "model": "Seed-VC", "licence": "Seed-VC code GPL-3.0; Hugging Face Spaces terms"},
+    "chatterbox-vc": {"model": "Chatterbox VC (Resemble AI)", "licence": "MIT, output watermarked"},
+    "chatterbox-space": {"space": "ResembleAI/Chatterbox-Multilingual-TTS", "model": "Chatterbox Multilingual",
+                         "licence": "MIT, output watermarked; Hugging Face Spaces terms"},
+    "chatterbox-local": {"model": "Chatterbox Multilingual (Resemble AI)", "licence": "MIT, output watermarked"},
+}
+RELATIONS = ("self", "consented", "synthetic")
+
+
+class Unavailable(Exception):
+    """This route is not set up or is over its free allowance: try the next one."""
+
+
+class NoConsent(Exception):
+    """No consent record for this voice."""
+
+
+# ---------------------------------------------------------------- helpers
+def ff(*args):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, args)], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip()[-400:])
+
+
+def duration(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip() or 0)
+
+
+def record(path, **kw):
+    rec = {"ai_generated": kw.pop("ai_generated", True), "made": time.strftime("%Y-%m-%dT%H:%M:%S"), **kw}
+    Path(str(path) + ".ai.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    return rec
+
+
+def profile_dir(profile):
+    d = STORE / re.sub(r"[^\w.-]", "_", profile or "default")
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+# ---------------------------------------------------------------- consent
+def set_consent(profile, name, relation, note=""):
+    if relation not in RELATIONS:
+        raise ValueError(f"relation must be one of {RELATIONS}")
+    if relation == "consented" and not note.strip():
+        raise ValueError("for someone else's voice, note where their written consent is (for example 'signed form, 2026-12-05')")
+    rec = {"profile": profile, "name": name, "relation": relation, "note": note,
+           "date": time.strftime("%Y-%m-%d"), "uses": "this profile's content only; AI label on every post"}
+    (profile_dir(profile) / "consent.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1))
+    return rec
+
+
+def get_consent(profile):
+    p = profile_dir(profile) / "consent.json"
+    if not p.exists():
+        raise NoConsent(f"no voice consent for profile '{profile}'. Run: voicelab.py consent --profile {profile} --name ... --relation self")
+    return json.loads(p.read_text())
+
+
+# ---------------------------------------------------------------- clean
+def clean(src, out, lufs=-16):
+    """Same voice, cleaner: rumble cut, gentle noise reduction, de-ess, compression, loudness for phones."""
+    chain = ("highpass=f=80,lowpass=f=12000,afftdn=nf=-25,"
+             "deesser=i=0.4,acompressor=threshold=-20dB:ratio=3:attack=10:release=120:makeup=2,"
+             f"loudnorm=I={lufs}:TP=-1.5:LRA=9")
+    ff("-i", src, "-vn", "-af", chain, "-ar", "48000", "-ac", "1", out)
+    record(out, ai_generated=False, route="clean", source=str(src), **ROUTES["clean"])
+    return out
+
+
+# ---------------------------------------------------------------- learn
+def best_sample(words, src, out, target=(10.0, 20.0)):
+    """Pick the cleanest continuous stretch (high confidence, few gaps) of 10 to 20 s as the voice sample."""
+    ws = [w for w in words if w.get("end", 0) > w.get("start", 0)]
+    best, best_score = None, -1
+    for i in range(len(ws)):
+        for j in range(i, len(ws)):
+            dur = ws[j]["end"] - ws[i]["start"]
+            if dur > target[1]:
+                break
+            if dur < target[0]:
+                continue
+            seg = ws[i:j + 1]
+            gaps = sum(max(0, b["start"] - a["end"]) for a, b in zip(seg, seg[1:]))
+            conf = sum(w.get("p", 0.8) for w in seg) / len(seg)
+            score = conf - gaps / dur
+            if score > best_score:
+                best, best_score = (ws[i]["start"], ws[j]["end"]), score
+    if not best and ws:
+        best = (ws[0]["start"], min(ws[-1]["end"], ws[0]["start"] + target[1]))
+    if not best:
+        raise ValueError("no speech found")
+    st, en = max(0, best[0] - 0.15), best[1] + 0.25
+    ff("-ss", f"{st:.2f}", "-to", f"{en:.2f}", "-i", src, "-vn", "-af", "highpass=f=80,loudnorm=I=-18:TP=-2", "-ar", "24000", "-ac", "1", out)
+    return {"start": round(st, 2), "end": round(en, 2), "score": round(best_score, 3)}
+
+
+def merge_notes(old, heard_as):
+    """Pronunciation notes: script spelling -> how this speaker really says it. Newer readings win."""
+    notes = dict(old)
+    for h in heard_as:
+        s, hd = h["script"].strip(), h["heard"].strip()
+        if not s or not hd or captions.norm_word(s) == captions.norm_word(hd):
+            continue
+        if " " in s or " " in hd:
+            if len(s.split()) != len(hd.split()):
+                continue
+        notes[s] = hd
+    return notes
+
+
+def learn(src, script_path, profile, lang="ar", model="small", out_dir=None, _words=None):
+    d = Path(out_dir) if out_dir else profile_dir(profile)
+    d.mkdir(parents=True, exist_ok=True)
+    data = _words if _words is not None else captions.transcribe(str(src), lang, model)
+    script = Path(script_path).read_text(encoding="utf-8")
+    rep = captions.align_to_script(data, script)
+    (d / "aligned.words.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    # what the speech model heard differs from the script: sometimes a real dialect pronunciation, often just
+    # a recognition mistake. These are only suggestions; the person confirms each one (note --add).
+    suggestions = merge_notes({}, rep["heard_as"])
+    (d / "suggested-notes.json").write_text(json.dumps(suggestions, ensure_ascii=False, indent=1))
+    sample = best_sample(captions.all_words(data), src, d / "voice-sample.wav")
+    return {"coverage": rep["coverage"], "not_said": rep["not_said"], "extra_said": rep["extra_said"][:20],
+            "suggested_notes": dict(list(suggestions.items())[:20]), "notes_confirmed": len(load_notes(profile)),
+            "sample": str(d / "voice-sample.wav"), "sample_span": sample, "words": str(d / "aligned.words.json")}
+
+
+def load_notes(profile):
+    p = profile_dir(profile) / "pronunciation.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def edit_notes(profile, add=(), remove=()):
+    """Confirmed pronunciation notes: script spelling = how to write it so the voice says it right."""
+    notes = load_notes(profile)
+    for pair in add:
+        if "=" not in pair:
+            raise ValueError(f"use WORD=SPOKEN, got {pair!r}")
+        k, v = (x.strip() for x in pair.split("=", 1))
+        if k and v:
+            notes[k] = v
+    for k in remove:
+        notes.pop(k.strip(), None)
+    (profile_dir(profile) / "pronunciation.json").write_text(json.dumps(notes, ensure_ascii=False, indent=1))
+    return notes
+
+
+# ---------------------------------------------------------------- respell for TTS
+def respell(text, notes):
+    """Write each word the way this speaker says it, so a voice model reads it in the dialect."""
+    if not notes:
+        return text
+    look = {captions.norm_word(k): v for k, v in notes.items() if " " not in k}
+    phrases = sorted(((k, v) for k, v in notes.items() if " " in k), key=lambda kv: -len(kv[0]))
+    for k, v in phrases:
+        text = text.replace(k, v)
+
+    def sub(m):
+        w = m.group(0)
+        core = w.strip(captions._PUNCT)
+        rep = look.get(captions.norm_word(core))
+        return w.replace(core, rep) if rep else w
+    return re.sub(r"\S+", sub, text)
+
+
+# ---------------------------------------------------------------- convert (new voice, same pronunciation)
+def convert_seed_vc(src, target, out, _client=None):
+    try:
+        gc = __import__("gradio_client")
+    except ImportError:
+        raise Unavailable("gradio_client not installed (pip install gradio_client)")
+    try:
+        cl = _client or gc.Client(ROUTES["seed-vc"]["space"], verbose=False, hf_token=os.environ.get("HF_TOKEN"))
+        res = cl.predict(gc.handle_file(str(src)), gc.handle_file(str(target)), 25, 1.0, 0.0, 0.7, 0.9, 1.0, 1.0, False, False,
+                         api_name="/predict")
+    except Exception as e:  # quota, queue or a changed Space
+        raise Unavailable(f"Seed-VC Space: {str(e)[:160]}")
+    path = _pick_audio(res)
+    ff("-i", path, "-ar", "48000", "-ac", "1", out)
+    return "seed-vc"
+
+
+def convert_chatterbox_local(src, target, out):
+    try:
+        from chatterbox.vc import ChatterboxVC
+        import torchaudio
+    except ImportError:
+        raise Unavailable("chatterbox-tts not installed on this computer")
+    m = ChatterboxVC.from_pretrained(device=os.environ.get("CS_DEVICE", "cpu"))
+    wav = m.generate(str(src), target_voice_path=str(target))
+    torchaudio.save(str(out), wav, m.sr)
+    return "chatterbox-vc"
+
+
+def convert(src, target, out, consent_profile=None, routes=None):
+    if consent_profile:
+        get_consent(consent_profile)
+    tmp = Path(tempfile.mkdtemp())
+    s, t = tmp / "src.wav", tmp / "tgt.wav"
+    ff("-i", src, "-vn", "-ar", "22050", "-ac", "1", s)
+    ff("-i", target, "-vn", "-t", "25", "-ar", "22050", "-ac", "1", t)
+    errors = []
+    for fn in routes or (convert_seed_vc, convert_chatterbox_local):
+        try:
+            route = fn(s, t, out)
+            record(out, route=route, source=str(src), target_voice=str(target), consent=consent_profile,
+                   keeps="pronunciation, timing and emotion of the source reading", **ROUTES[route])
+            return {"out": str(out), "route": route}
+        except Unavailable as e:
+            errors.append(str(e))
+    raise Unavailable("; ".join(errors))
+
+
+# ---------------------------------------------------------------- say (your cloned voice, new script)
+def _pick_audio(res):
+    if isinstance(res, (list, tuple)):
+        res = res[0]
+    if isinstance(res, dict):
+        res = res.get("path") or res.get("value") or res.get("name")
+    if not res or not Path(str(res)).exists():
+        raise Unavailable("the Space returned no audio")
+    return str(res)
+
+
+def split_lines(text, limit=280):
+    """Chatterbox takes up to 300 characters at a time: split on sentence ends, then commas."""
+    parts, cur = [], ""
+    for sent in re.split(r"(?<=[.!?؟\n])\s+", text.strip()):
+        if len(cur) + len(sent) + 1 <= limit:
+            cur = (cur + " " + sent).strip()
+            continue
+        if cur:
+            parts.append(cur)
+        while len(sent) > limit:
+            cut = max(sent.rfind("،", 0, limit), sent.rfind(",", 0, limit), sent.rfind(" ", 0, limit))
+            cut = cut if cut > 40 else limit
+            parts.append(sent[:cut].strip())
+            sent = sent[cut:].strip(" ،,")
+        cur = sent
+    if cur:
+        parts.append(cur)
+    return [p for p in parts if p.strip()]
+
+
+def say_space(text, voice, lang, out, _client=None, exaggeration=0.5, cfg=0.5, seed=0):
+    try:
+        gc = __import__("gradio_client")
+    except ImportError:
+        raise Unavailable("gradio_client not installed (pip install gradio_client)")
+    try:
+        cl = _client or gc.Client(ROUTES["chatterbox-space"]["space"], verbose=False, hf_token=os.environ.get("HF_TOKEN"))
+        res = cl.predict(text, lang, gc.handle_file(str(voice)), exaggeration, 0.8, seed, cfg, api_name="/generate_tts_audio")
+    except Exception as e:
+        raise Unavailable(f"Chatterbox Space: {str(e)[:160]}")
+    ff("-i", _pick_audio(res), "-ar", "48000", "-ac", "1", out)
+    return "chatterbox-space"
+
+
+_LOCAL = {}
+
+
+def say_local(text, voice, lang, out, exaggeration=0.5, cfg=0.5, seed=0):
+    try:
+        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        import torchaudio
+    except ImportError:
+        raise Unavailable("chatterbox-tts not installed on this computer")
+    if "m" not in _LOCAL:
+        _LOCAL["m"] = ChatterboxMultilingualTTS.from_pretrained(device=os.environ.get("CS_DEVICE", "cpu"))
+    m = _LOCAL["m"]
+    wav = m.generate(text, language_id=lang, audio_prompt_path=str(voice), exaggeration=exaggeration, cfg_weight=cfg)
+    torchaudio.save(str(out), wav, m.sr)
+    return "chatterbox-local"
+
+
+def _text_or_file(x):
+    """A path to a script file, or the script text itself."""
+    x = str(x)
+    try:
+        if len(x) < 512 and "\n" not in x and Path(x).is_file():
+            return Path(x).read_text(encoding="utf-8")
+    except OSError:
+        pass
+    return x
+
+
+def say(script, voice, out, profile, lang="ar", routes=None, pause=0.25):
+    consent = get_consent(profile)
+    text = _text_or_file(script)
+    spoken = respell(text, load_notes(profile))
+    tmp = Path(tempfile.mkdtemp())
+    parts, used, errors = [], None, []
+    for i, line in enumerate(split_lines(spoken)):
+        p = tmp / f"p{i:03d}.wav"
+        for fn in ([used] if used else []) + [f for f in (routes or (say_space, say_local)) if f is not used]:
+            try:
+                fn(line, voice, lang, p)
+                used = fn
+                break
+            except Unavailable as e:
+                errors.append(str(e))
+        else:
+            raise Unavailable("; ".join(dict.fromkeys(errors)))
+        parts.append(p)
+    gap = tmp / "gap.wav"
+    ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", str(pause), gap)
+    lst = tmp / "list.txt"
+    lst.write_text("".join(f"file '{x}'\nfile '{gap}'\n" for x in parts))
+    ff("-f", "concat", "-safe", "0", "-i", lst, "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", out)
+    route = {say_space: "chatterbox-space", say_local: "chatterbox-local"}.get(used, getattr(used, "__name__", "custom"))
+    record(out, route=route, voice_sample=str(voice), consent={k: consent[k] for k in ("name", "relation", "date")},
+           script=text, spoken_text=spoken, respelled=spoken != text, lines=len(parts), **ROUTES.get(route, {}))
+    return {"out": str(out), "route": route, "lines": len(parts), "respelled_words": sum(1 for a, b in zip(text.split(), spoken.split()) if a != b)}
+
+
+# ---------------------------------------------------------------- splice (patch one word or line)
+def splice(base, at, patch, out, fade=0.03):
+    a, b = (float(x) for x in at.split("-"))
+    tmp = Path(tempfile.mkdtemp())
+    ff("-i", base, "-t", f"{a}", "-ar", "48000", "-ac", "1", tmp / "a.wav")
+    ff("-i", patch, "-af", f"afade=t=in:d={fade},areverse,afade=t=in:d={fade},areverse,loudnorm=I=-16", "-ar", "48000", "-ac", "1", tmp / "p.wav")
+    ff("-ss", f"{b}", "-i", base, "-ar", "48000", "-ac", "1", tmp / "b.wav")
+    (tmp / "l.txt").write_text("".join(f"file '{tmp / n}'\n" for n in ("a.wav", "p.wav", "b.wav")))
+    ff("-f", "concat", "-safe", "0", "-i", tmp / "l.txt", out)
+    return out
+
+
+def status():
+    out = {"ffmpeg": bool(shutil.which("ffmpeg"))}
+    for mod, key in (("faster_whisper", "learn"), ("gradio_client", "spaces"), ("chatterbox", "chatterbox_local")):
+        try:
+            __import__(mod)
+            out[key] = True
+        except ImportError:
+            out[key] = False
+    out["store"] = str(STORE)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("consent"); c.add_argument("--profile", required=True); c.add_argument("--name", required=True)
+    c.add_argument("--relation", required=True, choices=RELATIONS); c.add_argument("--note", default="")
+    cl = sub.add_parser("clean"); cl.add_argument("src"); cl.add_argument("--out", required=True)
+    le = sub.add_parser("learn"); le.add_argument("src"); le.add_argument("--script", required=True); le.add_argument("--profile", required=True)
+    le.add_argument("--lang", default="ar"); le.add_argument("--model", default="small"); le.add_argument("--words", help="reuse a words.json")
+    cv = sub.add_parser("convert"); cv.add_argument("src"); cv.add_argument("--to", required=True); cv.add_argument("--out", required=True)
+    cv.add_argument("--consent", help="profile whose consent covers the target voice")
+    sy = sub.add_parser("say"); sy.add_argument("script"); sy.add_argument("--voice", required=True); sy.add_argument("--out", required=True)
+    sy.add_argument("--profile", required=True); sy.add_argument("--lang", default="ar")
+    no = sub.add_parser("note"); no.add_argument("--profile", required=True); no.add_argument("--add", nargs="*", default=[])
+    no.add_argument("--remove", nargs="*", default=[]); no.add_argument("--list", action="store_true")
+    rs = sub.add_parser("respell"); rs.add_argument("script"); rs.add_argument("--profile", required=True)
+    sp = sub.add_parser("splice"); sp.add_argument("base"); sp.add_argument("--at", required=True); sp.add_argument("--with", dest="patch", required=True); sp.add_argument("--out", required=True)
+    sub.add_parser("status")
+    a = ap.parse_args(argv)
+    try:
+        if a.cmd == "consent":
+            res = set_consent(a.profile, a.name, a.relation, a.note)
+        elif a.cmd == "clean":
+            res = {"out": clean(a.src, a.out)}
+        elif a.cmd == "learn":
+            words = json.loads(Path(a.words).read_text()) if a.words else None
+            res = learn(a.src, a.script, a.profile, a.lang, a.model, _words=words)
+        elif a.cmd == "convert":
+            res = convert(a.src, a.to, a.out, a.consent)
+        elif a.cmd == "say":
+            res = say(a.script, a.voice, a.out, a.profile, a.lang)
+        elif a.cmd == "note":
+            res = load_notes(a.profile) if a.list else edit_notes(a.profile, a.add, a.remove)
+        elif a.cmd == "respell":
+            text = _text_or_file(a.script)
+            res = {"spoken": respell(text, load_notes(a.profile))}
+        elif a.cmd == "splice":
+            res = {"out": str(splice(a.base, a.at, a.patch, a.out))}
+        else:
+            res = status()
+    except (Unavailable, NoConsent, ValueError) as e:
+        print(json.dumps({"error": str(e), "kind": type(e).__name__}, ensure_ascii=False))
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
