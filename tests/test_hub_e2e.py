@@ -297,3 +297,23 @@ def test_setup_card_lists_missing_first_with_steps(page):
     assert "To do" in rows[0] and "Instagram posting" in rows[0] and "Ready" in rows[-1]
     card.locator("details summary").first.click()
     assert "Switch to a professional account" in card.inner_text()
+
+
+def test_whats_new_banner_shows_once(page):
+    page.evaluate("window.__store.settings.studio.whats_new={version:'0.20.0',items:['Color grading and film looks','Inspiration boards'],seen:false}")
+    page.locator("#langBtn").click()
+    page.locator("#langBtn").click()
+    page.wait_for_timeout(100)
+    wn = page.locator("#whatsnew")
+    assert wn.is_visible() and "Color grading" in wn.inner_text()
+    wn.locator("[data-a=wn-seen]").click()
+    page.wait_for_timeout(100)
+    assert page.evaluate("window.__store.settings.studio.whats_new.seen") is True and wn.is_hidden()
+
+
+def test_inspiration_board_shows_on_ideas_tab(page):
+    page.goto(page.url.split("#")[0] + "#ideas")
+    page.wait_for_timeout(80)
+    b = page.locator("#boardList")
+    assert "Calm premium carousel" in b.inner_text() and "In use" in b.inner_text() and "one big number" in b.inner_text()
+    assert b.locator(".sw i").count() == 3

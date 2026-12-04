@@ -76,6 +76,14 @@ def test_transcribe_with_fake_model():
 
 
 @needs_ffmpeg
+def test_load_audio_decodes_with_ffmpeg(tmp_path):
+    v = make_video(tmp_path / "v.mp4", dur=2)
+    a = c.load_audio(v)
+    assert getattr(a, "dtype", None) is not None and str(a.dtype) == "float32" and 30000 < len(a) < 34000  # 2 s at 16 kHz
+    assert c.load_audio(tmp_path / "missing.mp4") == str(tmp_path / "missing.mp4")
+
+
+@needs_ffmpeg
 def test_burn_end_to_end(tmp_path):
     v = make_video(tmp_path / "v.mp4", dur=2)
     ass = tmp_path / "s.ass"

@@ -26,6 +26,14 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | Qwen-Image | AI images that handle layout well | Apache-2.0 |
 | Wan 2.2 (image to video) | Short AI clips from a still | Apache-2.0 |
 | FLUX.1 dev, FLUX Krea dev | Not used for business posts | Non-commercial licence; QA blocks them in commercial posts |
+| lottie-web | Rendering Lottie animations | MIT (downloaded from npm on first use) |
+| Lottie files from LottieFiles | Motion graphics | Lottie Simple License, commercial use allowed |
+| Iconify icon sets | Icons | Each set keeps its own open licence (MIT, Apache, CC BY and others); GPL sets are skipped |
+| NASA media | Space photos and video | Generally not copyrighted; footage by third parties is flagged and kept out of sell posts |
+| Art Institute of Chicago, Cleveland Museum of Art | Public-domain art | CC0 for public-domain works |
+| Pixabay, Pexels | Free stock photos and video (free key) | Pixabay and Pexels licences: free use, credit appreciated, no resale as-is |
+| Freesound | Sound effects (free key) | Each sound keeps its CC licence (CC0, CC BY, CC BY-NC; NC kept out of business posts) |
+| Are.na | Inspiration references only, never posted | Each image belongs to its owner |
 | Mermaid | The process map on the roadmap page | MIT |
 
 ## Platform rules still apply

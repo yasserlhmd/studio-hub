@@ -17,18 +17,21 @@ Pools:
 - **Platforms and tools:** social apps, trend sources, free engines.
 
 ```
+0 Setup (inventory, one provider per job) -> 0b Profile (pick or create) ->
 Creator intention -> 1 Intake -> Route?
-   vague  -> 2 Ideation (fed by 16 Trend radar, 17 Creator watch, 18 Series) -> creator picks
+   vague  -> 2 Ideation (fed by 16 Trend radar, 17 Creator watch, 18 Series, 26 Inspiration boards) -> creator picks
    remix  -> 3 Source analysis + rights -> creator approves plan
    defined
 -> 4 Research + scripting -> creator approves -> Real footage?
    yes -> 5 Shot list + footage check -> creator films (long recordings -> 20 Clipper)
--> 6 Production (+ photo cutouts) -> speech? 19 Captions | narrated? 21 Voiceover -> 19
+-> 6 Production (+ photo cutouts, 23 free stock, 24 AI media) -> 6d Cinema finish -> 6e Motion graphics
+   -> speech? 19 Captions | narrated? 21 Voiceover -> 19
 -> 7 Repurpose -> 8 QA gate (fix loop to 6) -> 9 Approval (external approver optional)
 -> Crisis mode on? yes: hold light posts | no -> 10 Post pack + reminder -> creator posts
 -> 24 h / 7 d timers -> creator sends screenshots -> 12 Analytics + lessons
    -> 14 Recycle -> 2 Ideation ; 13 Ads drafts ; lessons -> 2
 Comments -> 11 Community replies
+Release -> version guard -> GitHub release -> marketplace sync -> Studio Hub upgrade + "What's new"
 ```
 
 The rendered BPMN with build status per process lives on the roadmap page.
@@ -44,7 +47,8 @@ The rendered BPMN with build status per process lives on the roadmap page.
 | `watch/<brand>` | `skills/creator-watch/SKILL.md` |
 | `series/<id>` | `skills/series/SKILL.md` |
 | `stats/<brand>`, `faq/<brand>`, `intentions/<id>` | `skills/studio-hub/SKILL.md` |
-| `settings/studio`, `settings/crisis` | `skills/studio-hub/SKILL.md` |
+| `settings/studio`, `settings/crisis` | `skills/studio-hub/SKILL.md` (also `active_profile`, `setup`, `ai_budget`, `whats_new`) |
+| `boards/<id>` | `skills/inspiration/SKILL.md` |
 
 Brief status flow: `draft -> confirmed -> scripting -> producing -> in_qa -> awaiting_approval -> scheduled -> published -> measured`. Private documents go to `delivered`; any brief can become `cancelled`.
 
@@ -57,7 +61,12 @@ Brief status flow: `draft -> confirmed -> scripting -> producing -> in_qa -> awa
 | `production/scripts/render_doc.py` | PDF guides and decks, editable PPTX |
 | `production/scripts/cutout.py` | Background removal and brand placement |
 | `production/scripts/fonts_ttf.py` | Static TTF from Google Fonts for libass |
-| `production/scripts/media_find.py` | Openly licensed photos and sounds (Openverse, Wikimedia Commons) with credits |
+| `production/scripts/media_find.py` | Free stock photos, video, sound and icons (Openverse, Wikimedia, NASA, AIC, Cleveland, Iconify; Pixabay, Pexels, Freesound with keys) with credits |
+| `production/scripts/grade.py` | Colour looks, LUT export, auto exposure, stabilizing, grain, vignette, letterbox, transitions, speed |
+| `production/scripts/motion.py` | Animated icons and Lottie rendering |
+| `inspiration/scripts/board.py` | Are.na references, palette with contrast pairs, moodboard image |
+| `install/check.py` | Package, model and download-host checks (`--json` for the setup skill) |
+| `install/validate_plugin.py` | Release checks and the version guard |
 | `product-ad/scripts/product_page.py` | Product facts and media from a product page, in page order |
 | `analytics/scripts/hooks.py` | Hook style memory: which styles win for a brand |
 | `captions/scripts/captions.py` | Transcribe, fix, SRT, styled ASS, burn |

@@ -2,22 +2,32 @@
 
 # التثبيت والإعداد
 
-## المستوى ١: الإضافة داخل Claude (دقيقتين)
+## من الجوال بس (٥ دقايق)
 
-١. فعّل **artifacts** و**تنفيذ الكود** من إعدادات Claude (Capabilities).
-٢. نزّل `content-studio.plugin` من آخر إصدار على GitHub، وافتحه في Claude، واضغط قبول.
-٣. اكتب `/` في محادثة جديدة. لازم تطلع لك مهارات مثل `onboarding`.
-٤. قول «جهز هويتي».
+١. افتح **claude.ai** من متصفح الجوال (سفاري أو كروم) بنفس حسابك.
+٢. افتح القائمة، ثم **Customize**، ثم تبويب **Plugins**. إذا ما طلع، فعّل «نسخة سطح المكتب» في المتصفح وحدّث الصفحة.
+٣. في Personal plugins اضغط **+** ثم **Add marketplace** واكتب: `yasserlhmd/studio-hub`
+٤. اضغط **Install** على Content Studio، وفعّل **Sync automatically** عشان كل تحديث يوصلك تلقائياً.
+٥. من Settings ثم Capabilities: فعّل **Code execution and file creation** و**Artifacts**.
+٦. ارجع لتطبيق Claude وقول «جهز هويتي». Claude يفحص اللي عندك ويثبت الناقص بنفسه، وبعدين ٣ جولات أسئلة قصيرة.
 
-**مهم:** بعض الأدوات تحتاج تنزل نماذج مجانية (الترجمة، الصوت، إزالة الخلفية، الصور المجانية). إذا Claude قال إن التحميل محظور، أضف هالمواقع في Settings > Capabilities (قائمة المواقع المسموحة):
-- `huggingface.co`
-- `api.openverse.org`
-- `commons.wikimedia.org`
+بعدها كل شي من تطبيق الجوال: صوت، صور ومقاطع من الألبوم، وصفحة الاستوديو للموافقة وتبديل الحساب.
 
-## المستوى ٢: الأدوات على جهازك (اختياري)
+## طرق ثانية
 
-١. ثبت Python و FFmpeg. على CachyOS أو Arch: `sudo pacman -S python python-pip ffmpeg`
-٢. افتح الطرفية في مجلد الإضافة وشغّل:
+- **ملف .plugin:** نزّله من صفحة الإصدارات على GitHub وارفعه من Customize ثم Plugins. التحديث يدوي.
+- **فريق أو شركة (Team وEnterprise):** المالك يضيفه من إعدادات المنظمة ثم Plugins & skills ثم Sync from GitHub.
+- **Claude Code:** `/plugin marketplace add yasserlhmd/studio-hub` ثم `/plugin install content-studio@content-studio`
+
+## التحديثات
+
+مع Sync automatically تنزل لحالها. بعد كل تحديث، صفحة الاستوديو تحدّث نفسها (بياناتك ما تنمس) وتعرض «الجديد في Content Studio» مرة وحدة.
+
+## مواقع مسموحة (اختياري)
+
+إذا Claude قال إن تحميل نموذج الترجمة أو الصوت محظور، أضف `huggingface.co` في Settings ثم Capabilities (قائمة المواقع المسموحة).
+
+## الأدوات على جهازك (اختياري)
 
 ```bash
 python3 -m venv ~/.content-studio && source ~/.content-studio/bin/activate
@@ -25,6 +35,10 @@ python3 install/check.py --install
 python3 install/check.py --models
 python3 install/check.py
 ```
+
+## الحذف
+
+احذف الإضافة من Customize ثم Plugins. صفحة الاستوديو تبقى في الـ artifacts لين تحذفها.
 
 التفاصيل الكاملة بالإنجليزي: [installation.md](../installation.md)
 

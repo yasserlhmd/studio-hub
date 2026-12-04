@@ -65,6 +65,7 @@ nav a[aria-current=page]{background:#fff;color:var(--band);font-weight:500}
   </div>
   <nav><a href="#briefs" id="tBriefs" data-i18n>Briefs</a><a href="#calendar" id="tCal" data-i18n>Calendar</a><a href="#trends" id="tTr" data-i18n>Trends</a><a href="#ideas" id="tIdeas" data-i18n>Ideas</a><a href="#brands" id="tBrands" data-i18n>Profiles</a><button type="button" id="langBtn" class="lang" lang="ar">عربي</button></nav>
   <div id="crisis" class="crisis" hidden></div>
+  <div id="whatsnew" class="crisis wn" hidden></div>
   <div id="note" role="status">Loading your studio…</div>
 </div></header>
 
@@ -116,7 +117,8 @@ dt{color:var(--mute)}dd{margin:0}
 .ev{display:grid;grid-template-columns:5.5em 1fr;gap:10px;padding:10px 12px;border-inline-start:4px solid var(--c);background:var(--card);border-radius:0 10px 10px 0;margin:6px 0;font-size:14px}
 .ev .tm{font-weight:500;white-space:nowrap}.ev.ok{opacity:.6}.ev.late{outline:1px solid var(--acc)}
 .lang{margin-inline-start:auto;background:transparent;color:#fff;border-color:#ffffff55;border-radius:999px}
-.crisis[hidden]{display:none}.crisis{margin-top:14px;padding:12px 14px;border-radius:12px;background:#7a1d16;color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.crisis button{background:#fff;color:#7a1d16;border-color:#fff}
+.crisis[hidden]{display:none}
+.wn{background:#ffffff1f;color:#fff;border:1px solid #ffffff55}.wn ul{margin:6px 0 0;padding-inline-start:20px}.crisis{margin-top:14px;padding:12px 14px;border-radius:12px;background:#7a1d16;color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.crisis button{background:#fff;color:#7a1d16;border-color:#fff}
 .hold{font-size:13px;margin:0 0 6px;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink)}
 .chart{width:100%;height:auto;display:block;margin:6px 0}.chart text{font:11px "Readex Pro",system-ui,sans-serif;fill:var(--mute)}
 .sr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:22px}
@@ -171,7 +173,7 @@ form.ed input[type=text],form.ed textarea{width:100%;padding:10px 12px;border-ra
 </section>
 <section id="vIdeas" hidden>
   <div class="bar"><span class="muted" data-i18n>Ideas Claude saved for later. Tap “Use this”, then tell Claude “continue”.</span><select id="fIdeaBrand" aria-label="Brand"><option value="">All brands</option></select></div>
-  <div id="seriesList"></div><div class="rail" id="ideaRail"></div>
+  <div id="boardList"></div><div id="seriesList"></div><div class="rail" id="ideaRail"></div>
 </section>
 <section id="vBrands" hidden>
   <div id="setup" class="todayp"></div>
@@ -208,7 +210,7 @@ const MOT={teach:'Teach · تعليم',sell:'Sell · بيع',inform:'Inform · �
 const AR={
 'Studio Hub':'استوديو المحتوى','Your brand profiles and content briefs. Claude reads and updates this page as you work; you can also edit here.':'هوية حساباتك وطلبات المحتوى. Claude يقرأ هالصفحة ويحدثها وانت تشتغل، وتقدر تعدل فيها بنفسك.',
 'need you':'تحتاجك','in progress':'قيد العمل','done':'خلصت','brands':'حسابات',
-'Briefs':'الطلبات','Calendar':'التقويم','Trends':'الترندات','Ideas':'الأفكار','Brands':'الحسابات','Profiles':'الحسابات','Your setup':'تجهيزاتك','to do':'باقي','Ready':'جاهز','To do':'باقي','Limited':'محدود','Optional':'اختياري','How':'الطريقة','Setup':'التجهيز','checked ':'آخر فحص ','Not checked yet. Tell Claude “check my setup”.':'ما انفحص للحين. قول لـ Claude «افحص تجهيزاتي».','Everything else already works. Tap a step to see how, or tell Claude “help me connect …”.':'الباقي كله شغال. اضغط على أي خطوة تشوف الطريقة، أو قول لـ Claude «ساعدني أربط …».','All set. Claude checks again every week.':'كل شي جاهز. Claude يفحص مرة كل أسبوع.','profiles':'حسابات','Working on':'شغال على','All profiles':'كل الحسابات','Personal':'شخصي','Business':'بزنس','Client project':'مشروع لعميل','Organization':'جهة','Now working on ':'صرت شغال على ','Settings for this profile. Other profiles keep their own.':'إعدادات هالحساب بس. الحسابات الثانية لها إعداداتها.','Studio defaults, used by every profile that has no setting of its own.':'الإعدادات العامة، لكل حساب ما له إعداد خاص.','No profiles yet':'ما في حسابات للحين','Working on this':'شغال عليه الحين','For: ':'لـ: ','until ':'لين ','Posts from: ':'ينشر من: ','post pack (no account linked)':'حزمة نشر (ما في حساب مربوط)','Work on this profile':'اشتغل على هالحساب','Archive':'أرشفة','Tap again to archive':'اضغط مرة ثانية للأرشفة','Archived profiles':'حسابات مؤرشفة','Restore':'استرجاع','Claude picks the profile':'Claude يختار الحساب','Profile archived. Its briefs and results are kept.':'انأرشف الحساب. طلباته ونتايجه محفوظة.','Profile restored':'رجع الحساب',
+'Briefs':'الطلبات','Calendar':'التقويم','Trends':'الترندات','Ideas':'الأفكار','Brands':'الحسابات','Profiles':'الحسابات','Inspiration boards':'لوحات الإلهام','In use':'مستخدمة','Draft':'مسودة','references':'مرجع','New in Content Studio ':'الجديد في Content Studio ','Got it':'تمام','Thanks':'شكراً','Your setup':'تجهيزاتك','to do':'باقي','Ready':'جاهز','To do':'باقي','Limited':'محدود','Optional':'اختياري','How':'الطريقة','Setup':'التجهيز','checked ':'آخر فحص ','Not checked yet. Tell Claude “check my setup”.':'ما انفحص للحين. قول لـ Claude «افحص تجهيزاتي».','Everything else already works. Tap a step to see how, or tell Claude “help me connect …”.':'الباقي كله شغال. اضغط على أي خطوة تشوف الطريقة، أو قول لـ Claude «ساعدني أربط …».','All set. Claude checks again every week.':'كل شي جاهز. Claude يفحص مرة كل أسبوع.','profiles':'حسابات','Working on':'شغال على','All profiles':'كل الحسابات','Personal':'شخصي','Business':'بزنس','Client project':'مشروع لعميل','Organization':'جهة','Now working on ':'صرت شغال على ','Settings for this profile. Other profiles keep their own.':'إعدادات هالحساب بس. الحسابات الثانية لها إعداداتها.','Studio defaults, used by every profile that has no setting of its own.':'الإعدادات العامة، لكل حساب ما له إعداد خاص.','No profiles yet':'ما في حسابات للحين','Working on this':'شغال عليه الحين','For: ':'لـ: ','until ':'لين ','Posts from: ':'ينشر من: ','post pack (no account linked)':'حزمة نشر (ما في حساب مربوط)','Work on this profile':'اشتغل على هالحساب','Archive':'أرشفة','Tap again to archive':'اضغط مرة ثانية للأرشفة','Archived profiles':'حسابات مؤرشفة','Restore':'استرجاع','Claude picks the profile':'Claude يختار الحساب','Profile archived. Its briefs and results are kept.':'انأرشف الحساب. طلباته ونتايجه محفوظة.','Profile restored':'رجع الحساب',
 'Loading your studio…':'جاري تحميل الاستوديو…','What do you want to make?':'شنو تبي تسوي؟','One sentence is enough, in Arabic or English.':'جملة وحدة تكفي، عربي أو إنجليزي.',
 'Claude picks the brand':'Claude يختار الحساب','Speak':'تكلم','Stop':'وقف','Send to Claude':'أرسل لـ Claude',
 'Needs you':'تحتاجك','In progress':'قيد العمل','Done':'خلصت','All':'الكل','All brands':'كل الحسابات',
@@ -242,7 +244,7 @@ Object.assign(AR,{'Tap a picture to open it full size and save it.':'اضغط ع
 const L=s=>lang==='ar'&&AR[s]!=null?AR[s]:s;
 const LOC=()=>lang==='ar'?'ar-KW-u-nu-latn':undefined;
 let crisis=null,seriesDocs=[],watchDocs=[],settings={};
-let prof='',profSrv=null;try{prof=localStorage.getItem('cs_profile')||''}catch(e){}
+let boardDocs=[];let prof='',profSrv=null;try{prof=localStorage.getItem('cs_profile')||''}catch(e){}
 let db=null,trendsDocs=[],trBrandF='',brandStats={},brands=[],briefs=[],ideas=[],filter='need',brandF='',ideaBrandF='',editing='',loaded={b:false,r:false};
 
 function toast(t){const e=$('#toast');e.textContent=L(t);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -466,10 +468,25 @@ function chartHtml(br){
   return `<p class="meta" style="margin-top:12px"><b>${L('Results over time')}</b> · ${esc(L(RN[metric]||metric))}</p>
     <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L('Results over time'))}: ${pts.length}">${bars}<line x1="${pad}" x2="${W-pad}" y1="${my.toFixed(1)}" y2="${my.toFixed(1)}" stroke="var(--acc)" stroke-dasharray="4 3"/><text x="${W-pad}" y="${(my-4).toFixed(1)}" text-anchor="end">${L('median')} ${esc(pct(mid))}</text>${lbl}</svg>`;
 }
+function renderWhatsNew(){
+  const el=$('#whatsnew');if(!el)return;const w=settings.studio?.whats_new;
+  if(!w||w.seen||!arr(w.items).length){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<div><b>${L('New in Content Studio ')}${esc(w.version||'')}</b><ul dir="auto">${arr(w.items).slice(0,5).map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div><button data-a="wn-seen">${L('Got it')}</button>`;
+}
 function renderCrisis(){
   const el=$('#crisis');if(!el)return;const on=!!crisis?.active;el.hidden=!on;
   const btn=$('#crisisOn');if(btn)btn.hidden=on;
   if(on)el.innerHTML=`<span><b>${L('Crisis mode is on')}</b> · ${esc(crisis.reason?L(crisis.reason):'')}${crisis.since?' · '+L('since ')+esc(fmtSlot(crisis.since)):''}<br><span style="opacity:.85">${L('Lighthearted, sales and engagement posts are on hold.')}</span></span><button data-a="crisis-off">${L('Turn off crisis mode')}</button>`;
+}
+function renderBoards(){
+  const el=$('#boardList');if(!el)return;const list=boardDocs.filter(b=>!ideaBrandF||b.brand===ideaBrandF).sort((a,b)=>String(b.created||'').localeCompare(String(a.created||''))).slice(0,6);
+  if(!list.length){el.innerHTML='';return}
+  el.innerHTML=`<h3 style="margin:0 0 10px">${L('Inspiration boards')}</h3><div class="rail" style="margin-bottom:20px">${list.map(b=>`<article class="tix"><div class="in">
+    <div class="top"><span dir="auto"><b>${esc(b.title||b.id)}</b></span><span class="pill ${b.status==='applied'?'done':''}">${L(b.status==='applied'?'In use':'Draft')}</span></div>
+    <div class="sw" style="height:26px;margin:10px 0">${arr(b.palette).slice(0,6).map(c=>`<i style="background:${safeColor(c)}"></i>`).join('')}</div>
+    ${arr(b.mood).length?`<p class="meta" dir="auto">${esc(arr(b.mood).join(' · '))}</p>`:''}
+    ${arr(b.patterns).length?`<ul class="meta" dir="auto" style="margin:6px 0 0;padding-inline-start:18px">${arr(b.patterns).slice(0,4).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+    <p class="meta">${arr(b.refs).length} ${L('references')} · ${esc(brandOf(b.brand)?.name||'')}</p></div></article>`).join('')}</div>`;
 }
 function renderSeries(){
   const el=$('#seriesList');if(!el)return;
@@ -749,7 +766,7 @@ function renderIdeas(){
       <div class="acts">${picked?`<button data-a="unpick" data-id="${esc(i.id)}">${L('Undo')}</button>`:`<button class="pri" data-a="pick" data-id="${esc(i.id)}">${L('Use this')}</button><button data-a="dismiss" data-id="${esc(i.id)}">${L('Dismiss')}</button>`}</div>
     </div></article>`}).join('');
 }
-function render(){renderProfBar();fillIntentBrands();renderCrisis();renderTrends();renderWatch();renderSeries();stats();renderToday();renderBriefs();renderIdeas();renderAgenda();if(!editing)renderBrands()}
+function render(){renderProfBar();renderWhatsNew();renderBoards();fillIntentBrands();renderCrisis();renderTrends();renderWatch();renderSeries();stats();renderToday();renderBriefs();renderIdeas();renderAgenda();if(!editing)renderBrands()}
 
 function route(){
   const h=['#brands','#ideas','#calendar','#trends'].includes(location.hash)?location.hash.slice(1):'briefs';
@@ -808,6 +825,7 @@ document.addEventListener('click',e=>{
   if(a==='ap-set'){if(!db){toast('Saving is not available in this view');return}const k=b.dataset.k,v=b.dataset.v;(prof&&brandOf(prof)?db.doc('brands/'+prof).update({autopilot:{[k]:v},updated:now}):db.doc('settings/studio').update({autopilot:{[k]:v},updated:now})).then(()=>toast('Saved. Tell Claude “continue” to apply it.'),()=>toast('Could not save, try again'));return}
   if(a==='rep-skip'||a==='rep-undo-skip'){const br=briefs.find(x=>x.id===id),items=arr(br?.blocks?.repurpose?.items).map(x=>({...x}));const k=+b.dataset.k;if(!items[k])return;items[k].skip=a==='rep-skip';items[k].approved=a!=='rep-skip';
     write(()=>db.doc('briefs/'+id).update({updated:now,blocks:{repurpose:{items}}}),a==='rep-skip'?'Skipped':'Undone');return}
+  if(a==='wn-seen'){write(()=>db.doc('settings/studio').update({whats_new:{seen:true},updated:now}),'Thanks');return}
   if(a==='prof-use'){setProf(id,true);return}
   if(a==='prof-archive'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent=L('Tap again to archive');setTimeout(()=>{delete b.dataset.armed;b.textContent=L('Archive')},5000);return}
     write(()=>db.doc('brands/'+id).update({status:'archived',archived_at:now,updated:now}),'Profile archived. Its briefs and results are kept.');if(prof===id)setProf('',false);return}
@@ -870,6 +888,7 @@ function fail(){clearTimeout(timer);note('This view cannot load your studio data
   db.collection('settings').onSnapshot(s=>{settings={};s.docs.forEach(d=>{settings[d.id]=d.data()});crisis=settings.crisis||null;
     const sp=defaultProfile();if(sp&&sp!==profSrv){profSrv=sp;if(sp!==prof){prof=sp;brandF=trBrandF=ideaBrandF=sp;try{localStorage.setItem('cs_profile',sp)}catch(e){}}}
     let stored=null;try{stored=localStorage.getItem('cs_lang')}catch(e){}if(!stored&&settings.studio?.lang&&settings.studio.lang!==lang){lang=settings.studio.lang;applyLang()}render()},()=>{});
+  db.collection('boards').onSnapshot(s=>{boardDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('series').onSnapshot(s=>{seriesDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('watch').onSnapshot(s=>{watchDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('briefs').onSnapshot(s=>{briefs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ready('r');render()},fail);

@@ -1,0 +1,44 @@
+name: release
+# Every new version on main becomes a GitHub release with the plugin file attached.
+# Marketplace users get it through "Sync automatically" (or "Check for updates");
+# people who installed the .plugin file see it on the Releases page.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Read version
+        id: v
+        run: echo "version=$(python3 -c 'import json;print(json.load(open(".claude-plugin/plugin.json"))["version"])')" >> "$GITHUB_OUTPUT"
+      - name: Skip if this version is already released
+        id: exists
+        run: |
+          if git rev-parse "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Release checks
+        if: steps.exists.outputs.skip == 'false'
+        run: python3 install/validate_plugin.py
+      - name: Build the plugin file and release notes
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          zip -qr content-studio.plugin . -x ".git/*" "tests/*" ".github/*" "*__pycache__*" "*.pytest_cache*"
+          python3 - <<'PY'
+          import json, re
+          v = json.load(open(".claude-plugin/plugin.json"))["version"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"## " + re.escape(v) + r"[^\n]*\n(.*?)(?=\n## |\Z)", text, re.S)
+          open("NOTES.md", "w", encoding="utf-8").write((m.group(1).strip() if m else "See CHANGELOG.md") + "\n")
+          PY
+      - name: Tag and publish the release
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ steps.v.outputs.version }}" content-studio.plugin \
+            --title "Content Studio v${{ steps.v.outputs.version }}" --notes-file NOTES.md --target "$GITHUB_SHA"

@@ -58,16 +58,31 @@ def ensure_voice(voice):
     return onnx
 
 
+_VOICES = {}
+
+
+def _piper_module():
+    """piper-tts 1.9+ is imported as piper_tts; older releases as piper."""
+    try:
+        import piper_tts as mod
+        if hasattr(mod, "PiperVoice"):
+            return mod
+    except ImportError:
+        pass
+    import piper as mod
+    return mod
+
+
 def synth_piper(text, voice, out_wav, speed=1.0):
     onnx = ensure_voice(voice)
     try:
-        from piper import PiperVoice
-        try:
-            from piper import SynthesisConfig
-            cfg = SynthesisConfig(length_scale=1.0 / speed)
-        except ImportError:
-            cfg = None
-        v = PiperVoice.load(str(onnx))
+        mod = _piper_module()
+        PiperVoice = mod.PiperVoice
+        SynthesisConfig = getattr(mod, "SynthesisConfig", None)
+        cfg = SynthesisConfig(length_scale=1.0 / speed) if SynthesisConfig else None
+        v = _VOICES.get(str(onnx))
+        if v is None:  # load once per run, not once per line
+            v = _VOICES[str(onnx)] = PiperVoice.load(str(onnx))
         with wave.open(str(out_wav), "wb") as wf:
             if hasattr(v, "synthesize_wav"):
                 v.synthesize_wav(text, wf, syn_config=cfg) if cfg else v.synthesize_wav(text, wf)

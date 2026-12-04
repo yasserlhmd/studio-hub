@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.19.0 (unreleased)
+## 0.20.0
+
+- **Updates reach every user:** the repository is now a plugin marketplace (`yasserlhmd/studio-hub`). Install once with "Sync automatically" and every new version arrives by itself. A version guard fails the checks when shipped files change without a new version, and each version is published as a GitHub release with the `.plugin` file and notes.
+- Studio Hub: a one-time "New in Content Studio" note after each update.
+- New: **cinema finish** (`grade.py`): 11 colour looks, auto exposure, stabilizing, grain, vignette, letterbox, sharpening, a looks preview sheet, 16 transitions, slow motion, and `.cube` LUT export for CapCut, LumaFusion, Premiere and Resolve.
+- New: **motion graphics** (`motion.py`): animated icons (pop, draw, float, pulse, spin, bounce) and Lottie animations rendered frame by frame, also as transparent overlays.
+- New: **inspiration** skill: Pinterest-style boards from your screenshots, Are.na, Behance, Dribbble and LottieFiles, with a palette and patterns; shown on the Studio Hub Ideas tab. Never copies.
+- Free stock library expanded: video, sound and icons; NASA, Art Institute of Chicago, Cleveland Museum of Art and Iconify with no key; Pixabay, Pexels and Freesound with free keys. The Met was removed (its API is gone).
+- Fixed: CC0 media was wrongly treated as needing credit and could be filtered out.
+- Captions: audio is decoded with FFmpeg first, which fixes a crash with newer PyAV. Voiceover: loads each voice once per run and supports the renamed `piper_tts` package.
+- Docs: README and installation guide rewritten, phone-only install path, "what works where" table, updates guide, tutorials 13 and 14 in English and Arabic.
+- New plugin icon.
+
+## 0.19.0
 
 - New: **setup** skill. Works for a user who starts with nothing:
   - Silent inventory of Claude features, connectors, plugins and tools before onboarding; free workspace packages installed automatically.

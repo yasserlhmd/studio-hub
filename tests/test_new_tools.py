@@ -110,3 +110,69 @@ def test_setup_check_json_offline():
     assert {"python_ok", "tools", "packages", "hosts", "ready"} <= set(d)
     assert d["packages"]["playwright"]["required"] is True and "huggingface.co" in d["hosts"]
     assert d["hosts"]["huggingface.co"]["reachable"] is None
+
+
+# ---------- more free sources (recorded responses) ----------
+def test_cc0_licence_name_is_kept():
+    assert mf.norm_license("CC0") == "cc0" and mf.norm_license("CC0 1.0") == "cc0" and mf.norm_license("CC BY-SA 4.0") == "by-sa"
+
+
+ROUTES = {
+    "images-api.nasa.gov": {"collection": {"items": [
+        {"data": [{"title": "Moon", "nasa_id": "PIA1", "center": "JPL"}], "links": [{"rel": "preview", "href": "https://images-assets.nasa.gov/image/PIA1/PIA1~thumb.jpg"}]},
+        {"data": [{"title": "Launch", "nasa_id": "KSC1", "photographer": "Rocket Co"}], "links": [{"rel": "preview", "href": "https://x/KSC1~thumb.jpg"}]}]}},
+    "api.artic.edu": {"data": [{"id": 1, "title": "Cat", "image_id": "abc", "is_public_domain": True, "artist_title": "A"},
+                               {"id": 2, "title": "Modern", "image_id": "def", "is_public_domain": False}]},
+    "openaccess-api.clevelandart.org": {"data": [{"title": "Bowl", "url": "https://clevelandart.org/a/1", "creators": [{"description": "Potter"}],
+                                                  "images": {"web": {"url": "https://c/w.jpg", "width": "800", "height": "600"}}}]},
+    "api.iconify.design/search": {"icons": ["mdi:coffee", "gpl-set:cup"]},
+    "api.iconify.design/collections": {"mdi": {"name": "Material Design Icons", "license": {"spdx": "Apache-2.0"}, "author": {"name": "Pictogrammers"}},
+                                       "gpl-set": {"name": "GPL set", "license": {"spdx": "GPL-3.0"}}},
+    "pixabay.com/api/videos": {"hits": [{"tags": "sea", "pageURL": "https://pixabay.com/v/1", "user": "u", "duration": 9,
+                                         "videos": {"large": {"url": "https://p/v.mp4", "width": 1920, "height": 1080, "thumbnail": "t"}}}]},
+    "freesound.org": {"results": [{"name": "rain", "username": "fs", "license": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://fs/1",
+                                   "previews": {"preview-hq-mp3": "https://fs/1.mp3"}, "duration": 3},
+                                  {"name": "nc", "username": "x", "license": "https://creativecommons.org/licenses/by-nc/4.0/", "previews": {"preview-hq-mp3": "https://fs/2.mp3"}}]},
+}
+
+
+def route_opener(req, timeout=0):
+    url = req.full_url
+    for k in sorted(ROUTES, key=len, reverse=True):
+        if k in url:
+            return io.BytesIO(json.dumps(ROUTES[k]).encode())
+    raise AssertionError("unexpected url " + url)
+
+
+def test_nasa_flags_third_party_footage():
+    r = mf.search("moon", "image", ["nasa"], opener=route_opener)
+    moon, launch = r["results"]
+    assert moon["url"].endswith("~orig.jpg") and not moon["credit_required"]
+    assert launch["rights_note"] and launch["credit_required"]
+
+
+def test_museums_keep_only_public_domain():
+    r = mf.search("cat", "image", ["artic", "cleveland"], opener=route_opener)
+    assert [x["source"] for x in r["results"]] == ["artic", "cleveland"] and all(x["license"] == "cc0" for x in r["results"])
+    assert "/full/1686,/0/default.jpg" in r["results"][0]["url"]
+
+
+def test_iconify_keeps_permissive_licences_only():
+    r = mf.search("coffee", "icon", ["iconify"], opener=route_opener)
+    assert [x["url"] for x in r["results"]] == ["https://api.iconify.design/mdi/coffee.svg"]
+    assert r["results"][0]["license"] == "apache-2.0" and not r["results"][0]["credit_required"]
+
+
+def test_key_sources_need_keys_and_parse():
+    r = mf.search("sea", "video", ["pixabay"], opener=route_opener, env={})
+    assert r["results"] == [] and "PIXABAY_KEY" in r["errors"][0]
+    r = mf.search("sea", "video", ["pixabay"], opener=route_opener, env={"PIXABAY_KEY": "k"})
+    assert r["results"][0]["url"] == "https://p/v.mp4" and r["results"][0]["license"] == "pixabay"
+    r = mf.search("rain", "audio", ["freesound"], opener=route_opener, env={"FREESOUND_KEY": "k"})
+    assert [x["license"] for x in r["results"]] == ["cc0"]          # non-commercial dropped by default
+
+
+def test_auto_source_order_and_status():
+    assert mf.AUTO["video"][0] == "pixabay" and "iconify" in mf.AUTO["icon"]
+    st = mf.sources_status(env={})
+    assert st["nasa"].startswith("ready") and "PIXABAY_KEY" in st["pixabay"]

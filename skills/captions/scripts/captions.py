@@ -28,6 +28,28 @@ AR = re.compile(r"[؀-ۿ]")
 
 
 # ---------------- transcription ----------------
+def load_audio(path, sr=16000):
+    """Decode any audio or video to 16 kHz mono float32 with FFmpeg.
+
+    faster-whisper's own decoder depends on PyAV, whose newer releases break it
+    (open() got an unexpected keyword argument 'metadata_errors'). FFmpeg is needed
+    for the rest of the studio anyway, so decode with it. Falls back to the path
+    (faster-whisper decodes) when FFmpeg or numpy is missing.
+    """
+    ff = shutil.which("ffmpeg")
+    try:
+        import numpy as np
+    except ImportError:
+        return str(path)
+    if not ff or not Path(path).exists():
+        return str(path)
+    r = subprocess.run([ff, "-nostdin", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
+                       capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        return str(path)
+    return np.frombuffer(r.stdout, dtype=np.float32).copy()
+
+
 def transcribe(path, lang="auto", model="small", _model_cls=None):
     """Run faster-whisper with word timestamps. `_model_cls` lets tests inject a fake model."""
     if _model_cls is None:
@@ -37,7 +59,7 @@ def transcribe(path, lang="auto", model="small", _model_cls=None):
             sys.exit("faster-whisper is not installed. Run: pip install faster-whisper")
     m = _model_cls(model, device="cpu", compute_type="int8")
     segs, info = m.transcribe(
-        str(path),
+        load_audio(path),
         language=None if lang in (None, "", "auto") else lang,
         word_timestamps=True,
         vad_filter=True,

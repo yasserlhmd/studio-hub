@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "content-studio",
+  "description": "Content Studio: a free, open, Arabic-first content studio for Claude. Add this marketplace once and every new version reaches you automatically.",
+  "owner": {
+    "name": "Content Studio contributors",
+    "url": "https://github.com/yasserlhmd/studio-hub"
+  },
+  "plugins": [
+    {
+      "name": "content-studio",
+      "source": "./",
+      "description": "From one sentence of intention to a ready-to-post piece and its results, with profiles, autopilot, free AI media, inspiration boards and a free stock library.",
+      "category": "content",
+      "tags": ["content", "social media", "arabic", "video", "design", "free"]
+    }
+  ]
+}

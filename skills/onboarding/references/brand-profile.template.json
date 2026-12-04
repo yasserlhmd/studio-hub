@@ -70,5 +70,6 @@
   "timezone": "",
   "notes": "",
   "posting_goal_per_week": 3,
+  "look": null,
   "region": ""
 }

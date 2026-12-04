@@ -301,12 +301,15 @@ def main():
         ("Fonts not on the free list: " + ", ".join(nonfree)) if nonfree else "Fonts are open-licensed (SIL OFL): " + ", ".join(sorted(fonts)))
     ai_imgs = [it for it in ext_imgs if it.get("photo_source") == "ai"]
     ext_imgs = [it for it in ext_imgs if it.get("photo_source") != "ai"]
-    open_imgs = [it for it in ext_imgs if it.get("photo_source") in ("openverse", "wikimedia", "maker") and it.get("photo_credit")]
+    FREE_SOURCES = ("openverse", "wikimedia", "maker", "nasa", "artic", "cleveland", "iconify", "pixabay", "pexels", "freesound",
+                    "mixkit", "coverr", "lottiefiles", "kenney", "unsplash")
+    open_imgs = [it for it in ext_imgs if it.get("photo_source") in FREE_SOURCES and it.get("photo_credit")]
     unknown = [it for it in ext_imgs if it not in open_imgs]
     def _creator(it):
         c = it.get("photo_credit", "")
         return c.split(" by ", 1)[1].split(",")[0].strip().lower() if " by " in c else ""
-    uncredited = [it for it in open_imgs if it.get("photo_license") not in ("cc0", "pdm") and (not _creator(it) or _creator(it) not in everything.lower())]
+    no_credit = ("cc0", "pdm", "pixabay", "pexels", "nasa", "mixkit", "coverr", "lottie", "mit", "isc", "apache-2.0", "cc0-1.0", "ofl-1.1")
+    uncredited = [it for it in open_imgs if it.get("photo_license") not in no_credit and (not _creator(it) or _creator(it) not in everything.lower())]
     nc = [it for it in open_imgs if str(it.get("photo_license", "")).startswith("by-nc")]
     if unknown:
         add("LIC-2", "licensing", "warn", f"{len(unknown)} items use outside images with no recorded source and licence", "use your own photos or the free media finder, which records the licence")

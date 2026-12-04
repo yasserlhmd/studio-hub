@@ -6,7 +6,7 @@
 | "Saving is not available in this view" | You are viewing a shared copy. Open your own Studio Hub. |
 | A button did nothing in chat | Buttons save to the page. Go back to chat and say "continue". |
 | Arabic letters look disconnected or reversed in a file | Tell Claude which file and slide. Rendering uses a real browser for Arabic shaping, so this usually means an old file; ask Claude to re-render. |
-| Captions show words in the wrong order | Update the plugin (fixed in v0.14), then ask Claude to re-burn the captions. |
+| Captions show words in the wrong order | Update the plugin, then ask Claude to re-burn the captions. |
 | "Speech model could not download" | The place Claude runs in blocked the download. Allow `huggingface.co` in Claude's settings (Settings, Capabilities), or Run the captions step on your computer (`pip install faster-whisper`), or send an SRT from your phone editor. |
 | The voice sounds robotic | That's the draft voice: the real voice could not load. Make the final version on your computer, or record your own voice. |
 | A cutout has rough edges | Shoot on a plain contrasting surface, or ask for `--alpha-matting` (finer, slower). Claude falls back to the original photo when the cutout looks poor. |
