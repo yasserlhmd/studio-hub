@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.17.0 (unreleased)
+## 0.18.0 (unreleased)
+
+- New: **profiles**. Personal, business, client project and organization profiles in one studio.
+  - A working profile, remembered and shared between chat and the Studio Hub ("Working on" picker); Claude says which profile it is on and switches with one sentence ("switch to …", «حوّل على …»).
+  - Request routing: named profile, then the working profile, with a mismatch guard before using the wrong one.
+  - Each profile keeps its own look, voice, ideas, trends, hook memory, accounts and autopilot settings; posting and results use only that profile's linked accounts, otherwise a post pack.
+  - Client projects: client name and end date, client as approver, safe defaults (posting asks, replies drafted, AI media free), paid spend recorded per profile.
+  - Archive finished projects and restore them; data is kept.
+- Studio Hub: profile picker in the header, counts and calendar follow it, Profiles tab with type badges, "Posts from", per-profile autopilot, archive and restore.
+- Onboarding asks the profile type and links only matching accounts; a new profile becomes the working one.
+
+## 0.17.0
 
 - New: **ai-media** skill and `ai_media.py`: AI images and short AI video, free first.
   - Free image routes, tried in order: Cloudflare Workers AI free tier (about 150 images a day), Hugging Face Spaces (no account needed), Pollinations (no account, always available).

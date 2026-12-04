@@ -21,6 +21,8 @@ Claude asks three short rounds of questions:
 
 If you have a Content Engine v5 profile, say "import my Content Engine profile" and Claude reuses it.
 
+**More than one identity?** Run it again for each: "add my business", "I'm doing content for a client", "new project for my friend's café". Each becomes its own profile with its own look, voice, accounts and results. Switch any time by saying **"switch to <name>"** («حوّل على …») or with the "Working on" picker on the Studio Hub. Claude remembers your choice and says which profile it's on.
+
 At the end Claude creates your **Studio Hub**, a private page with everything in one place. Pin it, because you'll come back to it often.
 
 ## 3. Make your first piece

@@ -21,16 +21,12 @@ Take the input exactly as given: typed or dictated text in any language or mix, 
 ## Step 2: Load the studio
 
 Follow the `studio-hub` skill. Load all brands and `settings/studio`.
+- Two or more live profiles and this is the first Content Studio reply in the conversation: start with "Working on: <name> (<kind>)." (see `../studio-hub/references/profiles.md`).
 - No brands at all: say one line ("Let's set up your brand first, it takes two minutes"), run the `onboarding` skill, then return here with the original request intact.
 
 ## Step 3: Identify the account
 
-In this order, stop at the first that works:
-1. The user named it ("for the bakery", "the company account", a handle).
-2. The topic clearly fits only one brand's niche or pillars.
-3. Only one brand exists.
-4. `settings/studio.default_brand`.
-Mark it in `trace.assumptions` if it was inferred (cases 2 to 4). From the brand, fill `who.language`, `who.dialect`, `who.approver`, `for_whom.audience`, default `where_when.channels`, `guardrails.must_avoid`, `guardrails.approval_required`.
+Pick the profile with the rules in `../studio-hub/references/profiles.md` ("Choosing the profile for a request"): named in the request, then the working profile (`settings/studio.active_profile`, older studios `default_brand`), then the only live profile, then the one the topic clearly fits, else one tap question. Apply the mismatch guard. Archived profiles are never picked unless named. Mark it in `trace.assumptions` if it was inferred. From the brand, fill `who.language`, `who.dialect`, `who.approver`, `for_whom.audience`, default `where_when.channels`, `guardrails.must_avoid`, `guardrails.approval_required`.
 
 ## Step 4: Parse
 

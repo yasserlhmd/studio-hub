@@ -35,7 +35,7 @@ When the user confirms an answer to a new recurring question ("yes, we deliver t
 
 ## Step 4b: Sending (autopilot)
 
-`settings/studio.autopilot.replies`: `draft` (default) leaves drafts on the card; the user can say "send them" to post all non-flagged drafts through the connection in one go. `send`: post replies yourself only for simple, positive comments (thanks, emoji, questions answered word for word by the answer bank). Anything flagged, negative, medical, legal, about money, or from an account that looks like a minor is never sent automatically.
+The profile's `autopilot.replies` (else `settings/studio.autopilot.replies`), replying only from that profile's own account: `draft` (default) leaves drafts on the card; the user can say "send them" to post all non-flagged drafts through the connection in one go. `send`: post replies yourself only for simple, positive comments (thanks, emoji, questions answered word for word by the answer bank). Anything flagged, negative, medical, legal, about money, or from an account that looks like a minor is never sent automatically.
 
 ## Step 5: Save and show
 

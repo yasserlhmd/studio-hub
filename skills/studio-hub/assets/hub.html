@@ -40,17 +40,25 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
 nav a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;border:1px solid #ffffff55;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:#fff;color:var(--band);font-weight:500}
 #note{margin-top:14px;font-size:14px;color:#ffd7d3;min-height:1em}
+.profbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 4px}
+.profbar label{font-size:14px;opacity:.9}
+.profbar select{min-height:44px;border-radius:999px;border:1px solid #ffffff77;background:#ffffff1a;color:#fff;padding:0 14px;font:inherit;max-width:100%}
+.profbar select option{color:#111}
+.profdot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;background:var(--pc,#999)}
+.kind{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-inline-start:6px;vertical-align:middle}
+.bc.cur{outline:2px solid var(--ok)}
 </style>
 <header class="band"><div class="wrap">
   <h1 data-i18n>Studio Hub</h1>
   <p data-i18n>Your brand profiles and content briefs. Claude reads and updates this page as you work; you can also edit here.</p>
+  <div class="profbar"><span class="profdot" id="profDot" aria-hidden="true"></span><label for="profSel" data-i18n>Working on</label><select id="profSel"></select></div>
   <div class="stats">
     <div class="stat hot"><b id="sNeed">0</b><span data-i18n>need you</span></div>
     <div class="stat"><b id="sActive">0</b><span data-i18n>in progress</span></div>
     <div class="stat"><b id="sDone">0</b><span data-i18n>done</span></div>
-    <div class="stat"><b id="sBrands">0</b><span data-i18n>brands</span></div>
+    <div class="stat"><b id="sBrands">0</b><span data-i18n>profiles</span></div>
   </div>
-  <nav><a href="#briefs" id="tBriefs" data-i18n>Briefs</a><a href="#calendar" id="tCal" data-i18n>Calendar</a><a href="#trends" id="tTr" data-i18n>Trends</a><a href="#ideas" id="tIdeas" data-i18n>Ideas</a><a href="#brands" id="tBrands" data-i18n>Brands</a><button type="button" id="langBtn" class="lang" lang="ar">عربي</button></nav>
+  <nav><a href="#briefs" id="tBriefs" data-i18n>Briefs</a><a href="#calendar" id="tCal" data-i18n>Calendar</a><a href="#trends" id="tTr" data-i18n>Trends</a><a href="#ideas" id="tIdeas" data-i18n>Ideas</a><a href="#brands" id="tBrands" data-i18n>Profiles</a><button type="button" id="langBtn" class="lang" lang="ar">عربي</button></nav>
   <div id="crisis" class="crisis" hidden></div>
   <div id="note" role="status">Loading your studio…</div>
 </div></header>
@@ -194,7 +202,7 @@ const MOT={teach:'Teach · تعليم',sell:'Sell · بيع',inform:'Inform · �
 const AR={
 'Studio Hub':'استوديو المحتوى','Your brand profiles and content briefs. Claude reads and updates this page as you work; you can also edit here.':'هوية حساباتك وطلبات المحتوى. Claude يقرأ هالصفحة ويحدثها وانت تشتغل، وتقدر تعدل فيها بنفسك.',
 'need you':'تحتاجك','in progress':'قيد العمل','done':'خلصت','brands':'حسابات',
-'Briefs':'الطلبات','Calendar':'التقويم','Trends':'الترندات','Ideas':'الأفكار','Brands':'الحسابات',
+'Briefs':'الطلبات','Calendar':'التقويم','Trends':'الترندات','Ideas':'الأفكار','Brands':'الحسابات','Profiles':'الحسابات','profiles':'حسابات','Working on':'شغال على','All profiles':'كل الحسابات','Personal':'شخصي','Business':'بزنس','Client project':'مشروع لعميل','Organization':'جهة','Now working on ':'صرت شغال على ','Settings for this profile. Other profiles keep their own.':'إعدادات هالحساب بس. الحسابات الثانية لها إعداداتها.','Studio defaults, used by every profile that has no setting of its own.':'الإعدادات العامة، لكل حساب ما له إعداد خاص.','No profiles yet':'ما في حسابات للحين','Working on this':'شغال عليه الحين','For: ':'لـ: ','until ':'لين ','Posts from: ':'ينشر من: ','post pack (no account linked)':'حزمة نشر (ما في حساب مربوط)','Work on this profile':'اشتغل على هالحساب','Archive':'أرشفة','Tap again to archive':'اضغط مرة ثانية للأرشفة','Archived profiles':'حسابات مؤرشفة','Restore':'استرجاع','Claude picks the profile':'Claude يختار الحساب','Profile archived. Its briefs and results are kept.':'انأرشف الحساب. طلباته ونتايجه محفوظة.','Profile restored':'رجع الحساب',
 'Loading your studio…':'جاري تحميل الاستوديو…','What do you want to make?':'شنو تبي تسوي؟','One sentence is enough, in Arabic or English.':'جملة وحدة تكفي، عربي أو إنجليزي.',
 'Claude picks the brand':'Claude يختار الحساب','Speak':'تكلم','Stop':'وقف','Send to Claude':'أرسل لـ Claude',
 'Needs you':'تحتاجك','In progress':'قيد العمل','Done':'خلصت','All':'الكل','All brands':'كل الحسابات',
@@ -228,6 +236,7 @@ Object.assign(AR,{'Tap a picture to open it full size and save it.':'اضغط ع
 const L=s=>lang==='ar'&&AR[s]!=null?AR[s]:s;
 const LOC=()=>lang==='ar'?'ar-KW-u-nu-latn':undefined;
 let crisis=null,seriesDocs=[],watchDocs=[],settings={};
+let prof='',profSrv=null;try{prof=localStorage.getItem('cs_profile')||''}catch(e){}
 let db=null,trendsDocs=[],trBrandF='',brandStats={},brands=[],briefs=[],ideas=[],filter='need',brandF='',ideaBrandF='',editing='',loaded={b:false,r:false};
 
 function toast(t){const e=$('#toast');e.textContent=L(t);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -335,6 +344,25 @@ function scriptHtml(b){
   </details>`;
 }
 function brandOf(id){return brands.find(b=>b.id===id)}
+const KIND={personal:'Personal',business:'Business',client:'Client project',organization:'Organization'};
+function kindOf(b){return b?.kind||b?.account_type||'personal'}
+function liveProfiles(){return brands.filter(b=>b.status!=='archived')}
+function inProf(id){return !prof||id===prof}
+function defaultProfile(){return settings.studio?.active_profile||settings.studio?.default_brand||''}
+function setProf(v,save){
+  if(v&&!brandOf(v)&&brands.length)v='';prof=v;brandF=trBrandF=ideaBrandF=v;
+  try{localStorage.setItem('cs_profile',v)}catch(e){}
+  ['#fBrand','#fTrBrand','#fIdeaBrand','#iBrand'].forEach(q=>{const el=$(q);if(el)el.value=v});
+  if(save&&v&&db){profSrv=v;db.doc('settings/studio').update({active_profile:v,updated:new Date().toISOString()}).then(()=>toast(L('Now working on ')+(brandOf(v)?.name||v)),()=>toast('Could not save, try again'))}
+  render();
+}
+function renderProfBar(){
+  const sel=$('#profSel');if(!sel)return;const live=liveProfiles();
+  sel.innerHTML=`<option value="">${L('All profiles')}</option>`+live.map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)} · ${esc(L(KIND[kindOf(b)]||'Personal'))}</option>`).join('');
+  sel.value=prof&&live.some(b=>b.id===prof)?prof:'';
+  $('#profDot').style.setProperty('--pc',safeColor(brandOf(prof)?.colors?.primary));
+  $('#profDot').hidden=!prof;
+}
 const HOOKS={myth_flip:'Myth flip',mistake:'Mistake',question:'Question',number:'Number promise',news:'News now',before_after:'Before and after',offer:'Offer first',story:'Story open'};
 const CK=[['brief_sent','Brief sent'],['consent','Consent received'],['draft_received','Draft received'],['approved','Draft approved'],['disclosure_checked','Ad label checked'],['posted','Posted']];
 function collabHtml(b){
@@ -348,10 +376,11 @@ function collabHtml(b){
 }
 
 function stats(){
-  $('#sNeed').textContent=briefs.filter(b=>group(b)==='need').length;
-  $('#sActive').textContent=briefs.filter(b=>group(b)==='active').length;
-  $('#sDone').textContent=briefs.filter(b=>group(b)==='done').length;
-  $('#sBrands').textContent=brands.length;
+  const bs=briefs.filter(b=>inProf(b.who?.account));
+  $('#sNeed').textContent=bs.filter(b=>group(b)==='need').length;
+  $('#sActive').textContent=bs.filter(b=>group(b)==='active').length;
+  $('#sDone').textContent=bs.filter(b=>group(b)==='done').length;
+  $('#sBrands').textContent=liveProfiles().length;
 }
 
 
@@ -359,10 +388,11 @@ function stats(){
 const HOUR=3600e3;
 function tms(v){const t=Date.parse(v||'');return isNaN(t)?null:t}
 const AP_DEF={post:'ask',results:'auto',replies:'draft',extras:'with_parent',radar:'ask',ai_media:'ask'};
-function ap(k){return settings.studio?.autopilot?.[k]??AP_DEF[k]}
-function connected(b){const c=settings.studio?.connections||{};return arr(b.where_when?.channels).some(ch=>c[String(ch).split('_')[0]])}
-function autoPost(b){return ap('post')==='auto'&&connected(b)}
-function autoRes(b){return ap('results')==='auto'&&connected(b)}
+function ap(k,br){return br?.autopilot?.[k]??settings.studio?.autopilot?.[k]??AP_DEF[k]}
+function accountsOf(br){if(!br)return {};if(br.accounts)return br.accounts;const c={...(settings.studio?.connections||{})};delete c.checked_at;return br.id===(settings.studio?.default_brand||brands[0]?.id)?c:{}}
+function connected(b){const c=accountsOf(brandOf(b.who?.account));return arr(b.where_when?.channels).some(ch=>c[String(ch).split('_')[0]])}
+function autoPost(b){return ap('post',brandOf(b.who?.account))==='auto'&&connected(b)}
+function autoRes(b){return ap('results',brandOf(b.who?.account))==='auto'&&connected(b)}
 function stepsOf(b){
   const k=b.blocks||{},present=b.why?.motive_primary==='present'||b.where_when?.destination==='private',real=['real','mixed'].includes(b.format?.source);
   const posted=!!(k.publish?.posted_at)||['published','measured'].includes(b.status);
@@ -502,13 +532,13 @@ function msHtml(b){
 }
 function agendaItems(){
   const ev=[],now=Date.now();
-  for(const b of briefs){if(b.status==='cancelled')continue;const k=b.blocks||{},br=brandOf(b.who?.account)||{},t=b.what?.topic||'Untitled';
+  for(const b of briefs){if(b.status==='cancelled'||!inProf(b.who?.account))continue;const k=b.blocks||{},br=brandOf(b.who?.account)||{},t=b.what?.topic||'Untitled';
     const sl=k.publish?.slot||b.where_when?.slot;if(sl)ev.push({t:tms(sl),kind:k.publish?.posted_at?'Posted':'Post',title:t,brand:br,id:b.id,done:!!k.publish?.posted_at});
     for(const c of arr(k.publish?.checkins))ev.push({t:tms(c.at),kind:c.checkpoint==='24h'?'24h results':'7d results',title:t,brand:br,id:b.id,done:!!k.metrics?.[c.checkpoint]});
     for(const r of arr(k.repurpose?.items))if(r.suggested_slot)ev.push({t:tms(r.suggested_slot),kind:(r.approved?'Post ':'Suggested: ')+(r.label||'extra format').split(' (')[0],title:t,brand:br,id:b.id,done:false});
     if(b.where_when?.deadline&&!['published','measured','delivered'].includes(b.status))ev.push({t:tms(b.where_when.deadline+'T23:59:00'),kind:'Deadline',title:t,brand:br,id:b.id,done:false});
   }
-  for(const i of ideas)if(i.expires&&i.status==='new')ev.push({t:tms(i.expires+'T23:59:00'),kind:'Idea expires',title:i.title,brand:brandOf(i.brand)||{},done:false});
+  for(const i of ideas)if(i.expires&&i.status==='new'&&inProf(i.brand))ev.push({t:tms(i.expires+'T23:59:00'),kind:'Idea expires',title:i.title,brand:brandOf(i.brand)||{},done:false});
   return ev.filter(e=>e.t&&e.t>now-7*24*HOUR&&e.t<now+35*24*HOUR).sort((a,b)=>a.t-b.t);
 }
 function renderAgenda(){
@@ -521,7 +551,7 @@ function renderAgenda(){
 }
 function renderToday(){
   const el=$('#today');if(!el)return;
-  const mine=briefs.filter(b=>b.status!=='cancelled').map(b=>({b,n:nextOf(b),od:overdueOf(b)})).filter(x=>x.n.who==='you').sort((a,b)=>b.od.length-a.od.length);
+  const mine=briefs.filter(b=>b.status!=='cancelled'&&inProf(b.who?.account)).map(b=>({b,n:nextOf(b),od:overdueOf(b)})).filter(x=>x.n.who==='you').sort((a,b)=>b.od.length-a.od.length);
   if(!mine.length){el.innerHTML=`<p class="muted" style="margin:0">${L('Nothing needs you right now.')}</p>`;return}
   el.innerHTML=`<h3>${L('Your next steps')} (${mine.length})</h3>`+mine.map(({b,n,od})=>{const br=brandOf(b.who?.account)||{};return `<div class="todo ${od.length?'late':''}" style="--c:${safeColor(br.colors?.primary)}"><span dir="auto"><b>${esc(b.what?.topic||'Untitled')}</b> · ${esc(br.name||'')}</span><span>${esc(n.text)}${od.length?' · <b>'+L('overdue')+'</b>':''}</span></div>`}).join('');
 }
@@ -549,8 +579,8 @@ function renderBriefs(){
 }
 function renderBriefsInner(){
   const sel=$('#fBrand'),cur=sel.value;
-  sel.innerHTML=`<option value="">${L('All brands')}</option>`+brands.map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)}</option>`).join('');
-  sel.value=cur;
+  sel.innerHTML=`<option value="">${L('All brands')}</option>`+liveProfiles().map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)}</option>`).join('');
+  sel.value=brandF;
   const list=briefs.filter(b=>(filter==='all'||group(b)===filter)&&(!brandF||b.who?.account===brandF))
     .sort((a,b)=>String(b.updated||b.created||'').localeCompare(String(a.updated||a.created||'')));
   if(!list.length){
@@ -609,16 +639,18 @@ function rhythmHtml(br){
 }
 const AP_OPTS=[['post','Posting',[['ask','I post myself'],['auto','Claude posts for me']]],['results','Results',[['auto','Read automatically'],['screenshots','I send screenshots']]],['replies','Comment replies',[['draft','Drafts only'],['send','Send simple ones']]],['extras','Extra formats',[['with_parent','Approve with the post'],['ask','Ask me each time']]],['radar','Trend radar',[['weekly','Every week'],['ask','Off']]],['ai_media','AI images and video',[['free','Free only'],['ask','Free, then ask'],['paid','Paid allowed']]]];
 function aiSpendHtml(){const b=settings.studio?.ai_budget||{},m=new Date().toISOString().slice(0,7),sp=Number((b.spent||{})[m]||0),cap=Number(b.monthly_cap_usd??5);
-  return ap('ai_media')==='free'&&!sp?'':`<p class="meta" style="margin:6px 0 0">${L('AI spend this month: ')}$${sp.toFixed(2)} / $${cap.toFixed(2)}</p>`}
+  return ap('ai_media',brandOf(prof))==='free'&&!sp?'':`<p class="meta" style="margin:6px 0 0">${L('AI spend this month: ')}$${sp.toFixed(2)} / $${cap.toFixed(2)}</p>`}
 function renderAutopilot(){
-  const el=$('#autopilot');if(!el)return;const cn=Object.entries(settings.studio?.connections||{}).filter(([k,v])=>v&&k!=='checked_at').map(([k])=>k);
-  el.innerHTML=`<h3>${L('Autopilot')}</h3><p class="meta" style="margin:0 0 8px">${cn.length?L('Connected: ')+esc(cn.join(', ')):L('No accounts connected: you post and send screenshots; everything else runs by itself.')}</p>
-    ${AP_OPTS.map(([k,l,opts])=>`<div class="bar" style="margin:6px 0"><span style="min-width:9em">${esc(L(l))}</span>${opts.map(([v,vl])=>`<button class="chip" data-a="ap-set" data-k="${k}" data-v="${v}" aria-pressed="${ap(k)===v}">${esc(L(vl))}</button>`).join('')}</div>`).join('')}${aiSpendHtml()}`;
+  const el=$('#autopilot');if(!el)return;const pb=brandOf(prof);
+  const cn=Object.entries(pb?accountsOf(pb):(settings.studio?.connections||{})).filter(([k,v])=>v&&k!=='checked_at').map(([k])=>k);
+  el.innerHTML=`<h3>${L('Autopilot')}${pb?' · <span dir="auto">'+esc(pb.name||pb.id)+'</span>':''}</h3><p class="meta" style="margin:0 0 4px">${pb?L('Settings for this profile. Other profiles keep their own.'):L('Studio defaults, used by every profile that has no setting of its own.')}</p><p class="meta" style="margin:0 0 8px">${cn.length?L('Connected: ')+esc(cn.join(', ')):L('No accounts connected: you post and send screenshots; everything else runs by itself.')}</p>
+    ${AP_OPTS.map(([k,l,opts])=>`<div class="bar" style="margin:6px 0"><span style="min-width:9em">${esc(L(l))}</span>${opts.map(([v,vl])=>`<button class="chip" data-a="ap-set" data-k="${k}" data-v="${v}" aria-pressed="${ap(k,pb)===v}">${esc(L(vl))}</button>`).join('')}</div>`).join('')}${aiSpendHtml()}`;
 }
 function renderBrands(){
   renderAutopilot();
-  if(!brands.length){$('#brandList').innerHTML=`<div class="empty"><b>${L('No brands yet')}</b>${L('Ask Claude: “set up my brand”. It takes about two minutes.')}</div>`;return}
-  $('#brandList').innerHTML=brands.map(b=>{
+  if(!brands.length){$('#brandList').innerHTML=`<div class="empty"><b>${L('No profiles yet')}</b>${L('Ask Claude: “set up my brand”. It takes about two minutes.')}</div>`;return}
+  const live=liveProfiles().slice().sort((a,b)=>(b.id===prof)-(a.id===prof)),arch=brands.filter(b=>b.status==='archived');
+  $('#brandList').innerHTML=live.map(b=>{
     const c=b.colors||{},ap=b.approval||{};
     if(editing===b.id) return `<article class="bc"><h3>${esc(b.name||b.id)}</h3>
       <form class="ed" data-id="${esc(b.id)}">
@@ -638,7 +670,10 @@ function renderBrands(){
         <label>Approver name<input type="text" name="ap_name" value="${esc(ap.approver_name)}"></label>
         <div class="acts"><button class="pri" type="submit">${L('Save')}</button><button type="button" data-a="close">${L('Cancel')}</button></div>
       </form></article>`;
-    return `<article class="bc"><h3 dir="auto">${esc(b.name||b.id)}</h3><p class="muted" style="margin:2px 0 0">${esc(b.handle||'')}</p>
+    const cur=b.id===prof,cl=b.client||{},acc=Object.entries(accountsOf(b)).filter(([,v])=>v).map(([k,v])=>k+(typeof v==='object'&&v.handle?' '+v.handle:''));
+    return `<article class="bc ${cur?'cur':''}" data-pid="${esc(b.id)}"><h3 dir="auto">${esc(b.name||b.id)}<span class="kind">${esc(L(KIND[kindOf(b)]||'Personal'))}</span></h3><p class="muted" style="margin:2px 0 0">${esc(b.handle||'')}${cur?' · <b>'+L('Working on this')+'</b>':''}</p>
+      ${kindOf(b)==='client'&&(cl.name||cl.ends)?`<p class="meta" dir="auto">${L('For: ')}${esc(cl.name||'')}${cl.ends?' · '+L('until ')+esc(cl.ends):''}</p>`:''}
+      <p class="meta">${L('Posts from: ')}${acc.length?esc(acc.join(', ')):L('post pack (no account linked)')}</p>
       <div class="sw" aria-label="Brand colors">${['primary','secondary','accent','background','text'].map(k=>`<i style="background:${safeColor(c[k])}" title="${k}"></i>`).join('')}</div>
       <dl>
         <dt>${L('About')}</dt><dd dir="auto">${esc(b.niche||L('Not set'))}</dd>
@@ -652,13 +687,14 @@ function renderBrands(){
       </dl>
       ${rhythmHtml(b)}
       ${chartHtml(b)}
-      <div class="acts"><button data-a="edit" data-id="${esc(b.id)}" ${db?'':'disabled'}>${L('Edit')}</button></div></article>`}).join('');
+      <div class="acts">${cur?'':`<button class="pri" data-a="prof-use" data-id="${esc(b.id)}">${L('Work on this profile')}</button>`}<button data-a="edit" data-id="${esc(b.id)}" ${db?'':'disabled'}>${L('Edit')}</button>${live.length>1?`<button data-a="prof-archive" data-id="${esc(b.id)}" ${db?'':'disabled'}>${L('Archive')}</button>`:''}</div></article>`}).join('')
+    +(arch.length?`<details class="bc"><summary>${L('Archived profiles')} (${arch.length})</summary>${arch.map(b=>`<p class="bar" style="margin:10px 0 0"><span dir="auto">${esc(b.name||b.id)} <span class="kind">${esc(L(KIND[kindOf(b)]||'Personal'))}</span></span><button data-a="prof-restore" data-id="${esc(b.id)}" ${db?'':'disabled'}>${L('Restore')}</button></p>`).join('')}</details>`:'');
 }
 
 const VORD={ride:0,adapt:1,watch:2,avoid:3},VLAB={ride:'Ride it',adapt:'Adapt it',watch:'Watch',avoid:'Avoid'},SLAB={emerging:'Emerging',rising:'Rising',peaking:'Peaking',fading:'Fading'};
 function renderTrends(){
   const el=$('#trends');if(!el)return;
-  const sel=$('#fTrBrand'),cur=sel.value;sel.innerHTML=`<option value="">${L('All brands')}</option>`+brands.map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)}</option>`).join('');sel.value=cur;
+  const sel=$('#fTrBrand');sel.innerHTML=`<option value="">${L('All brands')}</option>`+liveProfiles().map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)}</option>`).join('');sel.value=trBrandF;
   const latest={};for(const t of trendsDocs){if(trBrandF&&t.brand!==trBrandF)continue;const k=t.brand||'overall';if(!latest[k]||String(t.ran_at)>String(latest[k].ran_at))latest[k]=t}
   const list=Object.values(latest);
   if(!list.length){el.innerHTML=`<div class="empty"><b>${L('No trend scan yet')}</b>${L('Ask Claude: “what’s trending in my niche?”')}</div>`;return}
@@ -679,8 +715,8 @@ function renderTrends(){
 }
 function renderIdeas(){
   const sel=$('#fIdeaBrand'),cur=sel.value;
-  sel.innerHTML=`<option value="">${L('All brands')}</option>`+brands.map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)}</option>`).join('');
-  sel.value=cur;
+  sel.innerHTML=`<option value="">${L('All brands')}</option>`+liveProfiles().map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)}</option>`).join('');
+  sel.value=ideaBrandF;
   const today=new Date();today.setHours(0,0,0,0);
   const list=ideas.filter(i=>(i.status==='new'||i.status==='picked_on_page')&&(!ideaBrandF||i.brand===ideaBrandF)&&!(i.expires&&new Date(i.expires)<today))
     .sort((a,b)=>(b.score?.total||0)-(a.score?.total||0));
@@ -696,7 +732,7 @@ function renderIdeas(){
       <div class="acts">${picked?`<button data-a="unpick" data-id="${esc(i.id)}">${L('Undo')}</button>`:`<button class="pri" data-a="pick" data-id="${esc(i.id)}">${L('Use this')}</button><button data-a="dismiss" data-id="${esc(i.id)}">${L('Dismiss')}</button>`}</div>
     </div></article>`}).join('');
 }
-function render(){fillIntentBrands();renderCrisis();renderTrends();renderWatch();renderSeries();stats();renderToday();renderBriefs();renderIdeas();renderAgenda();if(!editing)renderBrands()}
+function render(){renderProfBar();fillIntentBrands();renderCrisis();renderTrends();renderWatch();renderSeries();stats();renderToday();renderBriefs();renderIdeas();renderAgenda();if(!editing)renderBrands()}
 
 function route(){
   const h=['#brands','#ideas','#calendar','#trends'].includes(location.hash)?location.hash.slice(1):'briefs';
@@ -712,6 +748,7 @@ $('#langBtn').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{local
 
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
   filter=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));renderBriefs()}));
+$('#profSel').addEventListener('change',e=>setProf(e.target.value,true));
 $('#fBrand').addEventListener('change',e=>{brandF=e.target.value;renderBriefs()});
 $('#fIdeaBrand').addEventListener('change',e=>{ideaBrandF=e.target.value;renderIdeas()});
 $('#fTrBrand').addEventListener('change',e=>{trBrandF=e.target.value;renderTrends()});
@@ -751,9 +788,13 @@ document.addEventListener('click',e=>{
   if(a==='resume-crisis'){write(()=>db.doc('briefs/'+id).update({updated:now,blocks:{publish:{resume_in_crisis:true,on_hold:null}}}),'Post resumed. Tell Claude “continue” to set its reminder.');return}
   if(a==='series-pause'||a==='series-resume'){write(()=>db.doc('series/'+id).update({status:a==='series-pause'?'paused':'active',updated:now}),a==='series-pause'?'Series paused':'Series resumed');return}
   if(a==='collab-ck'){write(()=>db.doc('briefs/'+id).update({updated:now,blocks:{collab:{checklist:{[b.dataset.k]:true}}}}),'Saved');return}
-  if(a==='ap-set'){if(!db){toast('Saving is not available in this view');return}const k=b.dataset.k,v=b.dataset.v;db.doc('settings/studio').update({autopilot:{[k]:v},updated:now}).then(()=>toast('Saved. Tell Claude “continue” to apply it.'),()=>toast('Could not save, try again'));return}
+  if(a==='ap-set'){if(!db){toast('Saving is not available in this view');return}const k=b.dataset.k,v=b.dataset.v;(prof&&brandOf(prof)?db.doc('brands/'+prof).update({autopilot:{[k]:v},updated:now}):db.doc('settings/studio').update({autopilot:{[k]:v},updated:now})).then(()=>toast('Saved. Tell Claude “continue” to apply it.'),()=>toast('Could not save, try again'));return}
   if(a==='rep-skip'||a==='rep-undo-skip'){const br=briefs.find(x=>x.id===id),items=arr(br?.blocks?.repurpose?.items).map(x=>({...x}));const k=+b.dataset.k;if(!items[k])return;items[k].skip=a==='rep-skip';items[k].approved=a!=='rep-skip';
     write(()=>db.doc('briefs/'+id).update({updated:now,blocks:{repurpose:{items}}}),a==='rep-skip'?'Skipped':'Undone');return}
+  if(a==='prof-use'){setProf(id,true);return}
+  if(a==='prof-archive'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent=L('Tap again to archive');setTimeout(()=>{delete b.dataset.armed;b.textContent=L('Archive')},5000);return}
+    write(()=>db.doc('brands/'+id).update({status:'archived',archived_at:now,updated:now}),'Profile archived. Its briefs and results are kept.');if(prof===id)setProf('',false);return}
+  if(a==='prof-restore'){write(()=>db.doc('brands/'+id).update({status:'active',updated:now}),'Profile restored');return}
   if(a==='edit'){editing=id;renderBrands()}
   if(a==='close'){editing='';renderBrands()}
 });
@@ -775,7 +816,7 @@ document.addEventListener('submit',e=>{
 });
 
 // intention box
-function fillIntentBrands(){const sel=$('#iBrand');if(!sel)return;const cur=sel.value;sel.innerHTML=`<option value="">${L('Claude picks the brand')}</option>`+brands.map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)}</option>`).join('');sel.value=cur}
+function fillIntentBrands(){const sel=$('#iBrand');if(!sel)return;const cur=sel.value||prof;sel.innerHTML=`<option value="">${L('Claude picks the profile')}</option>`+liveProfiles().map(b=>`<option value="${esc(b.id)}">${esc(b.name||b.id)}</option>`).join('');sel.value=cur}
 $('#intent').addEventListener('submit',async e=>{e.preventDefault();const t=$('#iText').value.trim();if(!t){toast('Write or say what you want to make');return}
   if(!db){toast('Open this page in Claude to send');return}
   const now=new Date().toISOString(),id='int-'+now.replace(/[^0-9]/g,'').slice(0,14);
@@ -805,11 +846,12 @@ function fail(){clearTimeout(timer);note('This view cannot load your studio data
   try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
   if(!db){fail();note('Open this page in Claude, signed in, to see your briefs and brands.');render();return}
   note('Loading your studio…');
-  db.collection('brands').onSnapshot(s=>{brands=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ready('b');render()},fail);
+  db.collection('brands').onSnapshot(s=>{brands=s.docs.map(d=>({...d.data(),id:d.id}));if(prof&&!brandF&&brandOf(prof)){brandF=trBrandF=ideaBrandF=prof}if(!s.metadata.fromCache)ready('b');render()},fail);
   db.collection('trends').onSnapshot(s=>{trendsDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('stats').onSnapshot(s=>{brandStats={};s.docs.forEach(d=>{brandStats[d.id]=d.data()});render()},()=>{});
   db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('settings').onSnapshot(s=>{settings={};s.docs.forEach(d=>{settings[d.id]=d.data()});crisis=settings.crisis||null;
+    const sp=defaultProfile();if(sp&&sp!==profSrv){profSrv=sp;if(sp!==prof){prof=sp;brandF=trBrandF=ideaBrandF=sp;try{localStorage.setItem('cs_profile',sp)}catch(e){}}}
     let stored=null;try{stored=localStorage.getItem('cs_lang')}catch(e){}if(!stored&&settings.studio?.lang&&settings.studio.lang!==lang){lang=settings.studio.lang;applyLang()}render()},()=>{});
   db.collection('series').onSnapshot(s=>{seriesDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('watch').onSnapshot(s=>{watchDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});

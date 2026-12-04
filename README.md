@@ -32,6 +32,7 @@ New to it? Start with [Tutorial 1: your first carousel](docs/tutorials/01-first-
 | Replies to comments and DMs | Drafts in your voice, with sensitive messages flagged |
 | Ad drafts | Variants, audience, budget split and stop-loss rules (you launch and control the spend) |
 | A collab or customer video | A one-page partner brief, a ready message, consent text and a checklist |
+| Several identities | Separate profiles for your personal account, your business and client projects, each with its own look, voice, accounts and results; switch with one sentence |
 | An ad from a product page | Features in the page's order, the real price, the product's media where rights allow |
 | A photo you don't have | Openly licensed photos and sounds with the credit line ready |
 | A picture or scene nobody can photograph | Free AI images and short AI clips, labelled as AI, with paid options only if you choose |

@@ -2,7 +2,23 @@
   "id": "brand-slug",
   "name": "Display name",
   "handle": "@handle",
-  "account_type": "personal | business | organization",
+  "kind": "personal | business | client | organization",
+  "status": "active | archived",
+  "client": {
+    "name": null,
+    "contact": null,
+    "ends": null,
+    "billing_note": null
+  },
+  "accounts": {
+    "instagram": {
+      "via": "composio",
+      "handle": "@handle",
+      "account_id": null
+    }
+  },
+  "autopilot": {},
+  "account_type": "(old name of kind; read it when kind is missing)",
   "niche": "What the account is about, one line",
   "language": "ar | en | ar+en",
   "dialect": "kuwaiti | gulf | msa | egyptian | levantine | en",

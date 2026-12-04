@@ -37,9 +37,9 @@ External approver (`guardrails.approval_required` with `who.approver`): before t
 
 ## Step 4: Posting (automatic when allowed)
 
-Read `settings/studio.autopilot.post` and `.connections` (rules in `../studio-hub/references/autopilot.md`):
-- `auto` and the channel is connected: publish at the slot. If the slot is within the next few minutes or already passed by less than 24 hours, publish now; otherwise create a one-time scheduled task at the slot whose prompt publishes this brief (files rebuilt or stored in the connector's storage, caption, alt text per image, crisis check first), records `posted_at`, the link and the platform id, and sets the check-ins. Stories that need stickers stay in the post pack for the user.
-- `ask` or not connected: the reminder flow below. If the user has never been asked and an account is connected, ask the one consent question from the `onboarding` skill once, then continue.
+Read the brief's profile: its `autopilot.post` (else `settings/studio.autopilot.post`) and its own `accounts` (rules in `../studio-hub/references/autopilot.md` and `../studio-hub/references/profiles.md`). Post only from the account linked to this profile for that channel, never from another profile's account; name the profile and the account in every scheduled-task prompt and message.
+- `auto` and the channel has an account linked to this profile: publish at the slot. If the slot is within the next few minutes or already passed by less than 24 hours, publish now; otherwise create a one-time scheduled task at the slot whose prompt publishes this brief (files rebuilt or stored in the connector's storage, caption, alt text per image, crisis check first), records `posted_at`, the link and the platform id, and sets the check-ins. Stories that need stickers stay in the post pack for the user.
+- `ask`, or no account linked to this profile for the channel: the reminder flow below (client projects: the post pack is ready to send to the client). If the user has never been asked and an account is connected, ask the one consent question from the `onboarding` skill once, then continue.
 After publishing, tell the user in one line with the link; no other action is needed from them.
 
 ## Step 4a: Reminder at the posting time (when Claude does not post)

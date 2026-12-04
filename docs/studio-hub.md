@@ -4,8 +4,9 @@ Your private dashboard. Claude reads and updates it as you work, and you can edi
 
 ## Top band
 
-- **Counts:** how many briefs need you, are in progress, or are done, and how many brands you have.
-- **Tabs:** Briefs, Calendar, Trends, Ideas, Brands.
+- **Working on:** the profile you are working on (personal, business, a client project or an organization). Pick another and the whole page switches to it; pick "All profiles" to see everything. Claude uses the same choice in chat, so switching here or saying "switch to …" in chat does the same thing.
+- **Counts:** how many briefs need you, are in progress, or are done, for the profile you're on, and how many profiles you have.
+- **Tabs:** Briefs, Calendar, Trends, Ideas, Profiles.
 - **عربي / English:** switches the whole page language and direction. Your choice is remembered.
 - **Crisis mode banner:** shows when posting is paused (see below).
 
@@ -47,9 +48,11 @@ Post times, extra-format suggestions, 24-hour and 7-day result check-ins, deadli
 - **Series:** your recurring series, their cadence, episodes posted, and the next episode. You can pause or resume each one.
 - **Saved ideas,** strongest first. **Use this** marks one to start, **Dismiss** removes it. Then say "continue".
 
-## Brands tab
+## Profiles tab
 
-- **Autopilot** (top): choose who posts, whether results are read automatically, whether simple comment replies are sent, whether extra formats are approved with the post, and the weekly trend radar. The defaults suit most people.
+- **Autopilot** (top): choose who posts, whether results are read automatically, whether simple comment replies are sent, whether extra formats are approved with the post, the weekly trend radar and AI media. With a profile picked, these settings apply to that profile only (for example: Claude posts for your personal account, but a client's posts wait for you). With "All profiles", they are the defaults for every profile.
+- **Your profiles:** the one you're working on comes first. Each card shows its type, who a client project is for, and which account it posts from. A profile with no linked account gets a post pack instead, so nothing is ever posted from the wrong account.
+- **Work on this profile**, **Archive** (for finished projects; everything is kept) and **Restore** under "Archived profiles".
 
 - Colours, tone, channels, audience, approval and results so far.
 - **This week:** posts planned or posted against your weekly goal.

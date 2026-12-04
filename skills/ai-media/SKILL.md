@@ -15,14 +15,14 @@ Always use what the user already has first: their own photos and footage, then t
 
 ## Steps
 
-1. **Pick the route without asking.** Read `settings/studio.autopilot.ai_media` (default `ask`):
+1. **Pick the route without asking.** Read the brief profile's `autopilot.ai_media`, else `settings/studio.autopilot.ai_media` (default `ask`; client projects default to `free`):
    - `free`: free routes only. If they are used up for today, say so in one line and offer tomorrow or the unlimited free motion (Step 4).
    - `ask` (default): free routes first; if they are used up, show the paid option with its price and wait for a yes.
    - `paid`: free first, then paid without asking while this month's spend stays under `settings/studio.ai_budget.monthly_cap_usd` (default 5). Over the cap: ask.
    Free routes, in order:
    - Inside Claude: the user's Hugging Face connector (`dynamic_space`, FLUX.1 schnell or Qwen-Image for images, Wan 2.2 for image to video), when its Spaces tools are switched on. If the call says invoke is disabled, tell the user once: "Turn on Spaces in your Hugging Face MCP settings to make free AI images here."
    - A code sandbox with internet (for example the connector's workbench) or the user's computer: `ai_media.py image ... --provider auto` (Cloudflare free tier if set up, then Hugging Face, then Pollinations). Copy `ai_media.py` there as text when needed.
-   - Paid (only as allowed above): the connector's image and video tools (Gemini image, MiniMax image, Gemini video). Always state the cost before running, record it as `cost_usd` in the record, and add it to `settings/studio.ai_budget.spent` for the month.
+   - Paid (only as allowed above): the connector's image and video tools (Gemini image, MiniMax image, Gemini video). Always state the cost before running, record it as `cost_usd` in the record, and add it to `settings/studio.ai_budget.spent` for the month and to `ai_budget.by_profile[<profile>]` (so client work can be billed).
 2. **Write the prompt.** One clear scene: subject, setting, light, angle, mood, brand colours as plain words ("warm sand background, deep green accents"). Always end with "no text, no letters, no logos". Never ask the model for Arabic or English words inside the image: text goes on top in production, where it is correct and in the brand font. Size: 1080x1350 for feed, 1080x1920 for stories and reels, 1080x1080 for square.
 3. **Generate and look.** `ai_media.py image --prompt "..." --size 1080x1350 --out ai --n 2`. Open every image and check: hands, faces, food and products look right, nothing strange in the background, no stray letters, space left for the headline. Regenerate with a new seed, or change the prompt, at most twice; then use the best one or fall back to a vector-art layout.
 4. **Motion.**

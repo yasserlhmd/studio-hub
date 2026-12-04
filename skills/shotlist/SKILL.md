@@ -28,7 +28,7 @@ In this skill's folder:
 
 ## Filming fallback (no clips yet)
 
-If the clips have not arrived `settings/studio.autopilot.filming_fallback_days` days (default 5) after the shot list, prepare a no-filming version of the same approved script without waiting to be asked: the quote card or carousel derivative if the script has one, otherwise an animated reel with captions (or narration if the user said a synthetic voice is fine). Offer it in one line: "Post this version instead, or keep waiting for your clips?" The filmed version stays open.
+If the clips have not arrived the profile's `autopilot.filming_fallback_days` (else `settings/studio.autopilot.filming_fallback_days`) days (default 5) after the shot list, prepare a no-filming version of the same approved script without waiting to be asked: the quote card or carousel derivative if the script has one, otherwise an animated reel with captions (or narration if the user said a synthetic voice is fine). Offer it in one line: "Post this version instead, or keep waiting for your clips?" The filmed version stays open.
 
 ## Part B: Capture check (when files arrive)
 

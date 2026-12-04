@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: Sets up a brand profile for Content Studio through a short friendly interview and saves it to the Studio Hub. Used the first time someone uses Content Studio, and when the user says "set up my brand", "add a new account", "add my business", "change my brand colors", "update my brand", "عرّف حسابي", "أضف حساب جديد", "عدّل هوية البراند".
+description: Sets up a profile for Content Studio (personal, business, a client project or an organization) through a short friendly interview and saves it to the Studio Hub. Used the first time someone uses Content Studio, and when the user says "set up my brand", "add a new profile", "add a new account", "add my business", "I'm doing content for a client", "new project for someone", "change my brand colors", "update my brand", "عرّف حسابي", "أضف حساب جديد", "عدّل هوية البراند".
 ---
 
 # Onboarding: set up a brand profile
@@ -16,7 +16,7 @@ Goal: a complete brand profile in about two minutes, with at most 3 rounds of qu
 ## Round 1: the basics (one message, tap-to-answer where possible)
 
 Ask together, with options the user can tap:
-- Account type: Personal creator / Business / Organization
+- Profile type: Personal / Business / A project for someone else (client, friend, event) / Organization. Save it as `kind` (`personal`, `business`, `client`, `organization`).
 - Main language: Arabic / English / Both
 - If Arabic: dialect: MSA (فصحى) / Gulf (for example Kuwaiti, Saudi, Emirati) / Egyptian / Levantine / Maghrebi
 - Channels (multi-select): Instagram, TikTok, X, Threads, YouTube, LinkedIn, Facebook, Snapchat
@@ -45,7 +45,9 @@ Using the template at `references/brand-profile.template.json` in this skill's f
 - `cta_defaults`: write in the brand's language and dialect.
 - `core_hashtags`: 3 to 5, in the brand's language.
 - `claims_sensitivity`: `high` when the niche touches health, nutrition, fitness, medicine, safety, finance or law; otherwise `normal`.
-- `approval.required`: true for Organization accounts; ask for the approver's name only in that case (one short follow-up).
+- `approval.required`: true for Organization and client profiles; ask for the approver's name only in those cases (one short follow-up).
+- Client projects: in the same follow-up ask who it is for and, optionally, when the project ends; save `client.name` and `client.ends`, and the client-project defaults from `../studio-hub/references/profiles.md`. The look and voice are the client's, not the user's.
+- `status`: `active`.
 - `timezone` and `region`: from the user's location if known (device location or what they said); otherwise ask once in round 1 ("Which country is your audience mainly in?") and use that country's main timezone. Region-specific defaults (posting times, moments, local advertising rules) follow `region`.
 - `posting_goal_per_week`: ask only if the user mentions a target; otherwise 3. The studio page tracks progress against it.
 
@@ -53,9 +55,9 @@ Using the template at `references/brand-profile.template.json` in this skill's f
 
 1. Show a short profile card: name, handle, language and dialect, tone, audience, channels, pillars, colors (as swatches with hex), fonts, approval.
 2. Ask for one confirmation: "Save this?" with options Save / Change something.
-3. On Save, write the brand to the hub. If it is the user's first brand, also set `settings/studio.default_brand` to it.
-4. Connections: check which of the user's social accounts are already connected through their connector platform (see `../studio-hub/references/autopilot.md`). Save them in `settings/studio.connections` and the autopilot defaults in `settings/studio.autopilot`.
-5. One consent question, only if a posting account is connected (tap choices): "Want me to post for you at the approved times, read the results and run a weekly trend check? (Yes, all / Only results and trends / No, I'll post myself)". Save the answer as `autopilot.post` and `autopilot.radar`; on yes, create the weekly radar scheduled task now. Never ask again unless the user brings it up.
+3. On Save, write the profile to the hub and make it the working profile (`settings/studio.active_profile`; for the first profile also `default_brand`). Say in the closing line that it is now the working profile and that "switch to <other>" changes it.
+4. Connections: check which social accounts are connected through the user's connector platform (see `../studio-hub/references/autopilot.md`). Link to this profile only the accounts whose handle matches it (save in the profile's `accounts`); if it is unclear, ask once which connected account belongs to this profile, with "none of these" as an option. Never link one account to two profiles unless the user says so. Keep `settings/studio.connections` as the full list and the studio autopilot defaults in `settings/studio.autopilot`.
+5. One consent question, only if a posting account is linked to this profile and the user has not answered it before (for client projects ask about this profile specifically) (tap choices): "Want me to post for you at the approved times, read the results and run a weekly trend check? (Yes, all / Only results and trends / No, I'll post myself)". Save the answer as `autopilot.post` and `autopilot.radar`; on yes, create the weekly radar scheduled task now. Never ask again unless the user brings it up.
 6. Close with one line: the brand is saved, what runs by itself from now on, and that they can just say what they want to make.
 
 ## Editing a brand

@@ -217,3 +217,65 @@ def test_ai_media_setting_and_spend_line(page):
     page.wait_for_timeout(80)
     assert page.evaluate("window.__store.settings.studio.autopilot.ai_media") == "free"
     assert "AI spend this month" not in page.locator("#autopilot").inner_text()  # free only and nothing spent: no money line
+
+
+def test_profile_switch_filters_everything_and_is_remembered(page):
+    sel = page.locator("#profSel")
+    opts = sel.locator("option").all_inner_texts()
+    assert opts[0] == "All profiles" and any("Sample Bakery" in o for o in opts)
+    all_need = int(page.inner_text("#sNeed"))
+    sel.select_option("bakery")
+    page.wait_for_timeout(80)
+    assert page.evaluate("window.__store.settings.studio.active_profile") == "bakery"
+    assert page.evaluate("localStorage.getItem('cs_profile')") == "bakery"
+    assert int(page.inner_text("#sNeed")) <= all_need
+    page.click("[data-f=all]")
+    ids = page.eval_on_selector_all("#rail article[data-bid]", "els=>els.map(e=>e.dataset.bid)")
+    assert ids and all(i in ("b-sched-sell", "b-collab") for i in ids)  # only the bakery's briefs
+    assert page.input_value("#iBrand") == "bakery"  # new requests default to the working profile
+    # Profiles tab: current profile first, marked
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    first = page.locator("#brandList article.bc").first
+    assert first.get_attribute("data-pid") == "bakery" and "Working on this" in first.inner_text()
+    # the page follows a switch made in chat (settings changed elsewhere)
+    page.evaluate("window.__store.settings.studio.active_profile='creator'")
+    page.locator("#langBtn").click()  # any write triggers the live update
+    page.locator("#langBtn").click()
+    page.wait_for_timeout(120)
+    assert page.input_value("#profSel") == "creator"
+
+
+def test_profile_autopilot_is_separate_and_archive_restore(page):
+    page.locator("#profSel").select_option("bakery")
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    assert "Settings for this profile" in page.inner_text("#autopilot")
+    page.locator("[data-a=ap-set][data-k=replies][data-v=send]").click()
+    page.wait_for_timeout(80)
+    assert page.evaluate("window.__store.brands.bakery.autopilot.replies") == "send"
+    assert (page.evaluate("window.__store.settings.studio.autopilot") or {}).get("replies") is None  # studio default untouched
+    # the bakery has no linked account: posts from a post pack, never from the creator's connection
+    page.evaluate("window.__store.settings.studio.connections={instagram:'composio'};window.__store.settings.studio.default_brand='creator'")
+    page.locator("#profSel").select_option("creator")
+    page.wait_for_timeout(80)
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    bak = page.locator("article[data-pid=bakery]")
+    assert "post pack" in bak.inner_text() and "instagram" in page.locator("article[data-pid=creator]").inner_text()
+    btn = bak.locator("[data-a=prof-archive]")
+    btn.click()
+    btn.click()
+    page.wait_for_timeout(100)
+    assert page.evaluate("window.__store.brands.bakery.status") == "archived"
+    assert page.inner_text("#sBrands") == "1" and "Sample Bakery" not in " ".join(page.locator("#profSel option").all_inner_texts())
+    page.locator("details.bc summary").click()
+    page.locator("[data-a=prof-restore][data-id=bakery]").click()
+    page.wait_for_timeout(100)
+    assert page.evaluate("window.__store.brands.bakery.status") == "active" and page.inner_text("#sBrands") == "2"
+
+
+def test_profile_switcher_in_arabic(page):
+    page.locator("#langBtn").click()
+    page.wait_for_timeout(80)
+    assert "شغال على" in page.inner_text("header") and page.locator("#profSel option").first.inner_text() == "كل الحسابات"

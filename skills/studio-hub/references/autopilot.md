@@ -1,6 +1,6 @@
 # Autopilot: defaults that make things just happen
 
-Content Studio asks the user for as little as possible. Every step has an ideal default; the user changes a default only when they want to (on the studio page, Brands tab, "Autopilot", or by saying so). Store the choices in `settings/studio.autopilot`.
+Content Studio asks the user for as little as possible. Every step has an ideal default; the user changes a default only when they want to (on the studio page, Brands tab, "Autopilot", or by saying so). Store the studio defaults in `settings/studio.autopilot`; a profile's own choices go in that profile's `autopilot` and win over the defaults (see `profiles.md`).
 
 | Setting | Default | What happens |
 |---|---|---|

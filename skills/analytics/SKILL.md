@@ -13,7 +13,7 @@ In this skill's folder:
 
 ## Step 1: Get the numbers (connected account first)
 
-If the post's account is connected (`settings/studio.connections`), read the post's insights (reach, views, saves, shares, likes, comments, watch time for videos) and the baseline posts' insights through the connection; no screenshots needed. Otherwise ask for screenshots as below.
+If the brief's profile has the channel's account linked (its `accounts`; older studios: `settings/studio.connections` for the default profile), read the post's insights (reach, views, saves, shares, likes, comments, watch time for videos) and the baseline posts' insights through the connection; no screenshots needed. Otherwise ask for screenshots as below.
 
 At a check-in (24 hours or 7 days after `blocks.publish.posted_at`), or when the user asks, name the exact screens per channel the brief was posted on, for example "Instagram: open the post, tap View insights, screenshot the whole page (scroll for the second half)". Keep it to one message. The user can also send them whenever they like.
 

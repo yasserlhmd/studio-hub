@@ -1,6 +1,6 @@
 ---
 name: studio-hub
-description: Finds, creates, reads and writes the Studio Hub, the artifact page that stores the user's brand profiles and content briefs for Content Studio. Used by the onboarding and intake skills before they load or save anything, and when the user says "open my studio", "show my briefs", "show my brands", "show my ideas", "show my results", "show my trends", "where are my briefs", "افتح الاستوديو".
+description: Finds, creates, reads and writes the Studio Hub, the artifact page that stores the user's profiles (personal, business, client projects) and content briefs for Content Studio, and switches the working profile. Used by the onboarding and intake skills before they load or save anything, and when the user says "switch to my business profile", "work on <name>", "which profile am I on", "show my profiles", "archive this project", «حوّل على حساب», «اشتغل على»,  "open my studio", "show my briefs", "show my brands", "show my ideas", "show my results", "show my trends", "where are my briefs", "افتح الاستوديو".
 ---
 
 # Studio Hub
@@ -9,7 +9,7 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 
 | Path | What | Written by |
 |---|---|---|
-| `brands/<brand-id>` | One brand profile (shape: `../onboarding/references/brand-profile.template.json`, relative to this skill's folder) | onboarding, user edits on the page |
+| `brands/<brand-id>` | One profile: personal, business, client project or organization (rules: `references/profiles.md`; shape: `../onboarding/references/brand-profile.template.json`, relative to this skill's folder) | onboarding, user edits on the page |
 | `briefs/<brief-id>` | One brief (shape: `../intake/references/brief.schema.json`) | intake and every later process |
 | `ideas/<idea-id>` | One saved idea in the backlog (shape in `../ideation/SKILL.md`, section Idea backlog) | ideation, user picks on the page |
 | `stats/<brand-id>` | Rolling results per brand: posts measured, medians per channel, best hours, formats, pillars and `hook_styles` (winning and weak) | analytics |
@@ -21,7 +21,7 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `settings/crisis` | Crisis mode: `{ "active", "reason", "since", "review_at", "set_by", "sources" }` | trend-radar, the page |
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
 | `settings/studio.ai_budget` | `{ "monthly_cap_usd": 5, "spent": { "2026-12": 0.7 } }`: paid AI media spend by month, only written when a paid route runs | ai-media |
-| `settings/studio` | `{ "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.17.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
+| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.18.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
 
 The user never sees paths, ids or JSON. Talk about "your studio", "your brands", "your briefs".
 
@@ -36,7 +36,7 @@ The user never sees paths, ids or JSON. Talk about "your studio", "your brands",
 1. Read `assets/hub.html` in this skill's folder. Publish it unchanged as a new artifact titled `Studio Hub` with icon `board`.
 2. Declare the page's capabilities with exactly:
    `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}}`
-3. Write `settings/studio` with `created` set to now and `plugin_version` `0.17.0`.
+3. Write `settings/studio` with `created` set to now and `plugin_version` `0.18.0`.
 4. Tell the user in one line that their studio page is ready and that they can open it any time to see brands and briefs.
 
 ## Keep the page up to date
@@ -52,9 +52,13 @@ After finding the hub, compare `settings/studio.plugin_version` with this plugin
 - Never overwrite user-owned brief fields (`who`, `why`, `what`, `format`, `for_whom`, `where_when`, `inputs`, `motive_extras`) from a later process. Later processes only add keys under `blocks` and change `status`.
 - If a write is refused because the user can only view the page, say so in one line and keep the brief in the conversation instead.
 
+## Profiles
+
+Follow `references/profiles.md`: one working profile remembered in `settings/studio.active_profile` and shared with the page's "Working on" picker; say which profile is in use at the start of a conversation when there are several; switch on request in one line with what is waiting there; keep each profile's data, voice, accounts and autopilot settings separate; archive finished client projects without losing anything.
+
 ## Autopilot
 
-Follow `references/autopilot.md`: ideal defaults for every step, detect what already happened before asking, and act through connected accounts where the user allowed it. The user customizes on the Brands tab (Autopilot panel) or in chat.
+Follow `references/autopilot.md`: ideal defaults for every step, detect what already happened before asking, and act through connected accounts where the user allowed it. The user customizes on the Profiles tab (Autopilot panel) or in chat. With a profile picked, the panel edits that profile's own `autopilot`; with "All profiles", it edits the studio defaults.
 
 ## The dashboard and "continue"
 
