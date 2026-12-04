@@ -47,6 +47,11 @@ nav a[aria-current=page]{background:#fff;color:var(--band);font-weight:500}
 .profdot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;background:var(--pc,#999)}
 .kind{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-inline-start:6px;vertical-align:middle}
 .bc.cur{outline:2px solid var(--ok)}
+.su{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.su li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;font-size:15px}
+.su .st{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.su .st.ok{color:var(--ok);border-color:currentColor}.su .st.missing{background:var(--acc);color:#fff;border-color:var(--acc)}
+.su details{grid-column:2;margin:0}.su ol{margin:6px 0 0;padding-inline-start:20px}
 </style>
 <header class="band"><div class="wrap">
   <h1 data-i18n>Studio Hub</h1>
@@ -169,6 +174,7 @@ form.ed input[type=text],form.ed textarea{width:100%;padding:10px 12px;border-ra
   <div id="seriesList"></div><div class="rail" id="ideaRail"></div>
 </section>
 <section id="vBrands" hidden>
+  <div id="setup" class="todayp"></div>
   <div id="autopilot" class="todayp"></div>
   <div class="brands" id="brandList"></div>
 </section>
@@ -202,7 +208,7 @@ const MOT={teach:'Teach · تعليم',sell:'Sell · بيع',inform:'Inform · �
 const AR={
 'Studio Hub':'استوديو المحتوى','Your brand profiles and content briefs. Claude reads and updates this page as you work; you can also edit here.':'هوية حساباتك وطلبات المحتوى. Claude يقرأ هالصفحة ويحدثها وانت تشتغل، وتقدر تعدل فيها بنفسك.',
 'need you':'تحتاجك','in progress':'قيد العمل','done':'خلصت','brands':'حسابات',
-'Briefs':'الطلبات','Calendar':'التقويم','Trends':'الترندات','Ideas':'الأفكار','Brands':'الحسابات','Profiles':'الحسابات','profiles':'حسابات','Working on':'شغال على','All profiles':'كل الحسابات','Personal':'شخصي','Business':'بزنس','Client project':'مشروع لعميل','Organization':'جهة','Now working on ':'صرت شغال على ','Settings for this profile. Other profiles keep their own.':'إعدادات هالحساب بس. الحسابات الثانية لها إعداداتها.','Studio defaults, used by every profile that has no setting of its own.':'الإعدادات العامة، لكل حساب ما له إعداد خاص.','No profiles yet':'ما في حسابات للحين','Working on this':'شغال عليه الحين','For: ':'لـ: ','until ':'لين ','Posts from: ':'ينشر من: ','post pack (no account linked)':'حزمة نشر (ما في حساب مربوط)','Work on this profile':'اشتغل على هالحساب','Archive':'أرشفة','Tap again to archive':'اضغط مرة ثانية للأرشفة','Archived profiles':'حسابات مؤرشفة','Restore':'استرجاع','Claude picks the profile':'Claude يختار الحساب','Profile archived. Its briefs and results are kept.':'انأرشف الحساب. طلباته ونتايجه محفوظة.','Profile restored':'رجع الحساب',
+'Briefs':'الطلبات','Calendar':'التقويم','Trends':'الترندات','Ideas':'الأفكار','Brands':'الحسابات','Profiles':'الحسابات','Your setup':'تجهيزاتك','to do':'باقي','Ready':'جاهز','To do':'باقي','Limited':'محدود','Optional':'اختياري','How':'الطريقة','Setup':'التجهيز','checked ':'آخر فحص ','Not checked yet. Tell Claude “check my setup”.':'ما انفحص للحين. قول لـ Claude «افحص تجهيزاتي».','Everything else already works. Tap a step to see how, or tell Claude “help me connect …”.':'الباقي كله شغال. اضغط على أي خطوة تشوف الطريقة، أو قول لـ Claude «ساعدني أربط …».','All set. Claude checks again every week.':'كل شي جاهز. Claude يفحص مرة كل أسبوع.','profiles':'حسابات','Working on':'شغال على','All profiles':'كل الحسابات','Personal':'شخصي','Business':'بزنس','Client project':'مشروع لعميل','Organization':'جهة','Now working on ':'صرت شغال على ','Settings for this profile. Other profiles keep their own.':'إعدادات هالحساب بس. الحسابات الثانية لها إعداداتها.','Studio defaults, used by every profile that has no setting of its own.':'الإعدادات العامة، لكل حساب ما له إعداد خاص.','No profiles yet':'ما في حسابات للحين','Working on this':'شغال عليه الحين','For: ':'لـ: ','until ':'لين ','Posts from: ':'ينشر من: ','post pack (no account linked)':'حزمة نشر (ما في حساب مربوط)','Work on this profile':'اشتغل على هالحساب','Archive':'أرشفة','Tap again to archive':'اضغط مرة ثانية للأرشفة','Archived profiles':'حسابات مؤرشفة','Restore':'استرجاع','Claude picks the profile':'Claude يختار الحساب','Profile archived. Its briefs and results are kept.':'انأرشف الحساب. طلباته ونتايجه محفوظة.','Profile restored':'رجع الحساب',
 'Loading your studio…':'جاري تحميل الاستوديو…','What do you want to make?':'شنو تبي تسوي؟','One sentence is enough, in Arabic or English.':'جملة وحدة تكفي، عربي أو إنجليزي.',
 'Claude picks the brand':'Claude يختار الحساب','Speak':'تكلم','Stop':'وقف','Send to Claude':'أرسل لـ Claude',
 'Needs you':'تحتاجك','In progress':'قيد العمل','Done':'خلصت','All':'الكل','All brands':'كل الحسابات',
@@ -552,8 +558,9 @@ function renderAgenda(){
 function renderToday(){
   const el=$('#today');if(!el)return;
   const mine=briefs.filter(b=>b.status!=='cancelled'&&inProf(b.who?.account)).map(b=>({b,n:nextOf(b),od:overdueOf(b)})).filter(x=>x.n.who==='you').sort((a,b)=>b.od.length-a.od.length);
-  if(!mine.length){el.innerHTML=`<p class="muted" style="margin:0">${L('Nothing needs you right now.')}</p>`;return}
-  el.innerHTML=`<h3>${L('Your next steps')} (${mine.length})</h3>`+mine.map(({b,n,od})=>{const br=brandOf(b.who?.account)||{};return `<div class="todo ${od.length?'late':''}" style="--c:${safeColor(br.colors?.primary)}"><span dir="auto"><b>${esc(b.what?.topic||'Untitled')}</b> · ${esc(br.name||'')}</span><span>${esc(n.text)}${od.length?' · <b>'+L('overdue')+'</b>':''}</span></div>`}).join('');
+  const sm=setupMissing().length,sl=sm?`<p class="meta" style="margin:8px 0 0"><a href="#brands">${L('Setup')}: ${sm} ${L('to do')}</a></p>`:'';
+  if(!mine.length){el.innerHTML=`<p class="muted" style="margin:0">${L('Nothing needs you right now.')}</p>`+sl;return}
+  el.innerHTML=`<h3>${L('Your next steps')} (${mine.length})</h3>`+sl+mine.map(({b,n,od})=>{const br=brandOf(b.who?.account)||{};return `<div class="todo ${od.length?'late':''}" style="--c:${safeColor(br.colors?.primary)}"><span dir="auto"><b>${esc(b.what?.topic||'Untitled')}</b> · ${esc(br.name||'')}</span><span>${esc(n.text)}${od.length?' · <b>'+L('overdue')+'</b>':''}</span></div>`}).join('');
 }
 /* Keep what the person opened or typed when live updates re-render the cards. */
 function uiState(root){
@@ -640,6 +647,16 @@ function rhythmHtml(br){
 const AP_OPTS=[['post','Posting',[['ask','I post myself'],['auto','Claude posts for me']]],['results','Results',[['auto','Read automatically'],['screenshots','I send screenshots']]],['replies','Comment replies',[['draft','Drafts only'],['send','Send simple ones']]],['extras','Extra formats',[['with_parent','Approve with the post'],['ask','Ask me each time']]],['radar','Trend radar',[['weekly','Every week'],['ask','Off']]],['ai_media','AI images and video',[['free','Free only'],['ask','Free, then ask'],['paid','Paid allowed']]]];
 function aiSpendHtml(){const b=settings.studio?.ai_budget||{},m=new Date().toISOString().slice(0,7),sp=Number((b.spent||{})[m]||0),cap=Number(b.monthly_cap_usd??5);
   return ap('ai_media',brandOf(prof))==='free'&&!sp?'':`<p class="meta" style="margin:6px 0 0">${L('AI spend this month: ')}$${sp.toFixed(2)} / $${cap.toFixed(2)}</p>`}
+const SU_ST={ok:'Ready',missing:'To do',limited:'Limited',optional:'Optional'};
+function setupMissing(){return arr(settings.studio?.setup?.items).filter(i=>i.status==='missing')}
+function renderSetup(){
+  const el=$('#setup');if(!el)return;const su=settings.studio?.setup;
+  if(!su){el.innerHTML=`<h3>${L('Your setup')}</h3><p class="meta" style="margin:0">${L('Not checked yet. Tell Claude “check my setup”.')}</p>`;return}
+  const items=arr(su.items).slice().sort((a,b)=>['missing','limited','optional','ok'].indexOf(a.status)-['missing','limited','optional','ok'].indexOf(b.status));
+  const miss=items.filter(i=>i.status==='missing').length;
+  el.innerHTML=`<h3>${L('Your setup')}${miss?` · ${miss} ${L('to do')}`:''}</h3><p class="meta" style="margin:0 0 8px">${miss?L('Everything else already works. Tap a step to see how, or tell Claude “help me connect …”.'):L('All set. Claude checks again every week.')}${su.checked_at?' · '+L('checked ')+esc(fmtSlot(su.checked_at)):''}</p>
+    <ul class="su">${items.map(i=>`<li><span class="st ${esc(i.status)}">${esc(L(SU_ST[i.status]||i.status))}</span><span dir="auto"><b>${esc(i.label||i.id)}</b>${i.note?' · '+esc(i.note):''}</span>${arr(i.how).length&&i.status!=='ok'?`<details><summary>${L('How')}</summary><ol dir="auto">${arr(i.how).map(h=>`<li>${esc(h)}</li>`).join('')}</ol></details>`:''}</li>`).join('')}</ul>`;
+}
 function renderAutopilot(){
   const el=$('#autopilot');if(!el)return;const pb=brandOf(prof);
   const cn=Object.entries(pb?accountsOf(pb):(settings.studio?.connections||{})).filter(([k,v])=>v&&k!=='checked_at').map(([k])=>k);
@@ -647,7 +664,7 @@ function renderAutopilot(){
     ${AP_OPTS.map(([k,l,opts])=>`<div class="bar" style="margin:6px 0"><span style="min-width:9em">${esc(L(l))}</span>${opts.map(([v,vl])=>`<button class="chip" data-a="ap-set" data-k="${k}" data-v="${v}" aria-pressed="${ap(k,pb)===v}">${esc(L(vl))}</button>`).join('')}</div>`).join('')}${aiSpendHtml()}`;
 }
 function renderBrands(){
-  renderAutopilot();
+  renderSetup();renderAutopilot();
   if(!brands.length){$('#brandList').innerHTML=`<div class="empty"><b>${L('No profiles yet')}</b>${L('Ask Claude: “set up my brand”. It takes about two minutes.')}</div>`;return}
   const live=liveProfiles().slice().sort((a,b)=>(b.id===prof)-(a.id===prof)),arch=brands.filter(b=>b.status==='archived');
   $('#brandList').innerHTML=live.map(b=>{

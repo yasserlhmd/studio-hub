@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.18.0 (unreleased)
+## 0.19.0 (unreleased)
+
+- New: **setup** skill. Works for a user who starts with nothing:
+  - Silent inventory of Claude features, connectors, plugins and tools before onboarding; free workspace packages installed automatically.
+  - One provider per job (posting, results, reminders, AI media), saved in the studio; a second connector for the same job is never added or used twice; Content Studio is never installed twice.
+  - At most three missing items shown, each with one tap (connector card) or a step-by-step guide.
+  - Guides for the hard parts: connector sign-in, professional Instagram account, Facebook Page, LinkedIn and YouTube requirements, honest TikTok and X limits, Hugging Face Spaces, allowed domains, Cloudflare and Hugging Face tokens, local tools, removing duplicates.
+  - Rechecks weekly and whenever a connection fails or expires.
+- `install/check.py --json`: packages, FFmpeg and download-host reachability for the setup skill.
+- Studio Hub: "Your setup" card on the Profiles tab (missing first, steps for each) and a setup line under "Your next steps".
+- Docs: tutorial 12 (connect your accounts) in English and Arabic; installation guide explains starting with nothing connected.
+
+## 0.18.0
 
 - New: **profiles**. Personal, business, client project and organization profiles in one studio.
   - A working profile, remembered and shared between chat and the Studio Hub ("Working on" picker); Claude says which profile it is on and switches with one sentence ("switch to …", «حوّل على …»).

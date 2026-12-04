@@ -279,3 +279,21 @@ def test_profile_switcher_in_arabic(page):
     page.locator("#langBtn").click()
     page.wait_for_timeout(80)
     assert "شغال على" in page.inner_text("header") and page.locator("#profSel option").first.inner_text() == "كل الحسابات"
+
+
+def test_setup_card_lists_missing_first_with_steps(page):
+    page.evaluate("""window.__store.settings.studio.setup={checked_at:new Date().toISOString(),providers:{posting:'composio'},items:[
+      {id:'hub',label:'Studio Hub',status:'ok'},
+      {id:'instagram',label:'Instagram posting',status:'missing',how:['Switch to a professional account','Connect Instagram']},
+      {id:'tiktok',label:'TikTok posting',status:'limited',note:'posts would be private'}]}""")
+    page.locator("#langBtn").click()
+    page.locator("#langBtn").click()
+    page.wait_for_timeout(100)
+    assert "Setup: 1 to do" in page.inner_text("#today")
+    page.goto(page.url.split("#")[0] + "#brands")
+    page.wait_for_timeout(80)
+    card = page.locator("#setup")
+    rows = card.locator(".su > li").all_inner_texts()
+    assert "To do" in rows[0] and "Instagram posting" in rows[0] and "Ready" in rows[-1]
+    card.locator("details summary").first.click()
+    assert "Switch to a professional account" in card.inner_text()

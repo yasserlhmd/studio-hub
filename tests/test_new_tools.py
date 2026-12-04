@@ -101,3 +101,12 @@ def test_product_page_extracts_in_order():
 def test_product_page_cli_on_file(tmp_path):
     r = subprocess.run([sys.executable, ROOT / "skills/product-ad/scripts/product_page.py", FX / "product.html", "--out", tmp_path / "p.json"], capture_output=True, text=True)
     assert r.returncode == 0 and json.loads(r.stdout)["media"] == 6
+
+
+# ---------- setup check ----------
+def test_setup_check_json_offline():
+    r = subprocess.run([sys.executable, str(ROOT / "install" / "check.py"), "--json", "--no-network"], capture_output=True, text=True)
+    d = json.loads(r.stdout)
+    assert {"python_ok", "tools", "packages", "hosts", "ready"} <= set(d)
+    assert d["packages"]["playwright"]["required"] is True and "huggingface.co" in d["hosts"]
+    assert d["hosts"]["huggingface.co"]["reachable"] is None

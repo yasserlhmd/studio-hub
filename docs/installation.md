@@ -19,6 +19,9 @@ Two levels. Most people only need Level 1.
 2. Open the file in Claude (drag it into a chat, or open it from the desktop app) and press **Accept** on the plugin card.
 3. Check it worked: start a new chat and type `/`. You should see skills such as `onboarding`, `intake` and `studio-hub`.
 4. Say **"set up my brand"** and answer the three short rounds. Claude creates your Studio Hub.
+5. **Claude checks your setup for you.** Before the questions, it looks at what your Claude already has (connectors, plugins, tools). It installs the free pieces in its own workspace by itself, never adds a second tool for a job that's already covered, and shows you at most three things worth adding, each with one tap or a step-by-step guide. The list stays on the Studio Hub (Profiles tab, "Your setup"). Say **"check my setup"** any time. The hard parts, like switching Instagram to a professional account, are in [Tutorial 12](tutorials/12-connect-your-accounts.md).
+
+**Starting with nothing connected is fine.** You can make and design everything from day one. Posting uses a post pack and a reminder, and results come from screenshots, until you connect accounts.
 
 **If Claude says a download is blocked:** some tools download free models or media the first time (speech model, voices, cutout model, free photos). On a paid plan you can allow these sites in Claude's settings (Settings, then Capabilities, allowed domains): `huggingface.co` (speech model and voices), `api.openverse.org` and `commons.wikimedia.org` (free photos and sounds). On Team or Enterprise plans an admin sets this. Or use Level 2 below.
 

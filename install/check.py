@@ -5,6 +5,7 @@
   --install   install the missing Python packages and the Chromium browser for Playwright
   --models    pre-download the speech model (small), the cutout model and the default voices,
               so later steps work offline
+  --json      print the result as JSON (used by the setup skill), including which download hosts are reachable
 Nothing here is required to use Content Studio inside Claude; it makes the video, caption,
 voice and cutout tools available on your own machine too.
 """
@@ -58,6 +59,37 @@ def report():
     return ok
 
 
+HOSTS = {  # host: what needs it
+    "huggingface.co": "speech model, free voices, AI media",
+    "github.com": "cutout model, face model, fonts",
+    "registry.npmjs.org": "fonts",
+    "pypi.org": "Python packages",
+}
+
+
+def reachable(host, timeout=6):
+    import urllib.error
+    import urllib.request
+    try:
+        urllib.request.urlopen(urllib.request.Request(f"https://{host}/", method="HEAD", headers={"User-Agent": "ContentStudio-check"}), timeout=timeout)
+        return True
+    except urllib.error.HTTPError:
+        return True  # the host answered
+    except Exception:
+        return False
+
+
+def as_json(net=True):
+    import json
+    out = {"python": platform.python_version(), "system": platform.system(),
+           "python_ok": sys.version_info >= (3, 10),
+           "tools": {t: bool(shutil.which(t)) for t in ("ffmpeg", "ffprobe")},
+           "packages": {pip: {"installed": has(mod), "required": req, "for": why} for mod, pip, why, req in PKGS},
+           "hosts": {h: {"reachable": reachable(h) if net else None, "for": why} for h, why in HOSTS.items()}}
+    out["ready"] = out["python_ok"] and all(out["tools"].values()) and all(v["installed"] for v in out["packages"].values() if v["required"])
+    return json.dumps(out, indent=1)
+
+
 def install():
     missing = [p for m, p, _, _ in PKGS if not has(m)]
     if missing:
@@ -102,11 +134,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--install", action="store_true")
     ap.add_argument("--models", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-network", action="store_true", help="with --json: skip the host checks")
     a = ap.parse_args()
     if a.install:
         install()
     if a.models:
         models()
+    if a.json:
+        print(as_json(net=not a.no_network))
+        return
     ok = report()
     print("\nReady." if ok else "\nSome required pieces are missing (see above). Run with --install, and install FFmpeg.")
     sys.exit(0 if ok else 1)

@@ -16,6 +16,8 @@
 2. **Say "set up my brand".** There are three short rounds of questions, about two minutes. Claude then creates your private **Studio Hub** page.
 3. **Say what you want to make,** in one sentence, in Arabic or English. Then follow "Your turn" on the Studio Hub, or just say **"continue"**.
 
+Nothing installed yet? That's fine: Content Studio checks what your Claude already has, installs the free pieces itself and guides you through the rest. See [Tutorial 12](docs/tutorials/12-connect-your-accounts.md).
+
 New to it? Start with [Tutorial 1: your first carousel](docs/tutorials/01-first-carousel.md).
 
 ## What you can make
@@ -49,10 +51,11 @@ Intention -> Brief -> Ideas / Remix plan -> Fact-checked script -> (Film) -> Des
 
 The full process map (BPMN) and how the pieces fit are in [docs/architecture.md](docs/architecture.md).
 
-## The skills (24)
+## The skills (25)
 
 | Skill | What it does |
 |---|---|
+| setup | Checks what you already have, adds only what's missing (no duplicates), and walks you through the hard parts like a professional Instagram account or connector sign-in |
 | onboarding | Brand profile: language, dialect, tone, audience, channels, pillars, colours, fonts, approval, weekly goal |
 | studio-hub | Your Studio Hub page: briefs, calendar, trends, ideas, series, brands, results charts, English and Arabic interface |
 | intake | Turns any request into a brief with at most two quick questions |
@@ -105,6 +108,7 @@ Chromium via Playwright, Fontsource and Google Fonts (SIL OFL), Pillow, FFmpeg, 
   9. [Collabs, customer videos and product ads](docs/tutorials/09-collabs-and-product-ads.md)
   10. [Learn which hooks work for you](docs/tutorials/10-hook-tests.md)
   11. [AI images and video, free first](docs/tutorials/11-ai-images-and-video.md)
+  12. [Connect your accounts (the hard parts, step by step)](docs/tutorials/12-connect-your-accounts.md)
 - [FAQ](docs/faq.md) and [Troubleshooting](docs/troubleshooting.md)
 - [دليل البداية بالعربي](docs/ar/README.md)
 - For contributors: [Architecture](docs/architecture.md) and [CONTRIBUTING.md](CONTRIBUTING.md)

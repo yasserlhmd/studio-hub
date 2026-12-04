@@ -9,6 +9,7 @@ Goal: a complete brand profile in about two minutes, with at most 3 rounds of qu
 
 ## Before starting
 
+0. Run the `setup` skill's inventory silently (Steps 1 and 2): what Claude features, connectors and tools the user already has. Do not show anything yet.
 1. Follow the `studio-hub` skill to find the user's hub. If none exists, create it.
 2. List existing brands. If the user wants to change one, skip to "Editing a brand".
 3. Match the user's language: if they write in Arabic, interview in Arabic in their dialect; otherwise English.
@@ -58,7 +59,8 @@ Using the template at `references/brand-profile.template.json` in this skill's f
 3. On Save, write the profile to the hub and make it the working profile (`settings/studio.active_profile`; for the first profile also `default_brand`). Say in the closing line that it is now the working profile and that "switch to <other>" changes it.
 4. Connections: check which social accounts are connected through the user's connector platform (see `../studio-hub/references/autopilot.md`). Link to this profile only the accounts whose handle matches it (save in the profile's `accounts`); if it is unclear, ask once which connected account belongs to this profile, with "none of these" as an option. Never link one account to two profiles unless the user says so. Keep `settings/studio.connections` as the full list and the studio autopilot defaults in `settings/studio.autopilot`.
 5. One consent question, only if a posting account is linked to this profile and the user has not answered it before (for client projects ask about this profile specifically) (tap choices): "Want me to post for you at the approved times, read the results and run a weekly trend check? (Yes, all / Only results and trends / No, I'll post myself)". Save the answer as `autopilot.post` and `autopilot.radar`; on yes, create the weekly radar scheduled task now. Never ask again unless the user brings it up.
-6. Close with one line: the brand is saved, what runs by itself from now on, and that they can just say what they want to make.
+6. Setup card: run the `setup` skill's Steps 3 and 5 for this profile's channels. Show only what is missing, at most three items, each with one tap or one guide. Skip this step entirely when nothing is missing.
+7. Close with one line: the profile is saved, what runs by itself from now on, and that they can just say what they want to make.
 
 ## Editing a brand
 
