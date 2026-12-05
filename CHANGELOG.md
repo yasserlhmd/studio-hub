@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.2
+
+- Kaggle from a phone tested live: the connector takes the new `KGAT_` token in its single field; a free T4 GPU run finished in about a minute.
+
 ## 0.32.1
 
 - Kaggle's new API tokens (`KGAT_...`, `KAGGLE_API_TOKEN`) are supported; the setup guide says when to use the legacy key instead.

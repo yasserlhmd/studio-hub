@@ -106,7 +106,7 @@ Each step only needs the ones above it. Everything after step 3 is optional, and
 | 5 | A connector platform (for example Composio), then each channel | Posting and results for you | Tutorial 12 |
 | 6 | Custom Hugging Face connector `https://huggingface.co/mcp?login`, then its Spaces list, then a new chat | Free AI pictures, character pictures, voice change, lip sync | Section 10 |
 | 7 | Groq key, pasted only into the connector's secure form | Large-model Arabic captions, free | Section 10 |
-| 8 | Kaggle: verify your phone, then the token in the connector's form | Free GPU about 30 hours a week | Section 10 |
+| 8 | Kaggle: verify your phone, then a new `KGAT_` API token in the connector's single field | Free GPU about 30 hours a week | Section 10 |
 | 9 | Allowed domain `huggingface.co` | Only for offline models in Claude's workspace | Section 9 |
 | 10 | Paid boosts | Only if one pays off for you | [Paid boosts](paid-options.md) |
 
