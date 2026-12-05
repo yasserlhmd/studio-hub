@@ -24,6 +24,8 @@ Content Studio only uses free tools. Some free tools have small daily limits. Th
 
 ## Hugging Face Spaces for the connector
 
+If Claude says Spaces are disabled because "gradio=none is set": the gallery connector has Spaces off. Add a custom connector instead (claude.ai in a browser > Settings > Connectors > Add custom connector, URL `https://huggingface.co/mcp?login`, sign in), switch off the gallery one, and start a new chat. A phone browser is enough.
+
 Some Spaces stop offering MCP and the Hugging Face connector disables them. As of 5 December 2026 these are running and MCP-ready; add them on huggingface.co/settings/mcp under Spaces tools:
 
 | Job | Space |

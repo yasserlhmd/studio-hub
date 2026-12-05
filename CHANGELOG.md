@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.1
+
+- Setup guide: how to run Hugging Face Spaces from Claude when the gallery connector has them switched off (add the custom connector address instead; works from a phone browser).
+
 ## 0.31.0
 
 Hugging Face Spaces audit (two Spaces stopped working as MCP tools):
