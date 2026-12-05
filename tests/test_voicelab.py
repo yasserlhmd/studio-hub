@@ -114,3 +114,14 @@ def test_pick_audio_skips_stream_playlist(tmp_path):
     assert vl._pick_audio((str(pl), str(wav))) == str(wav)
     with pytest.raises(vl.Unavailable):
         vl._pick_audio((str(pl),))
+
+
+def test_local_voice_model_refuses_small_machines(tmp_path, monkeypatch):
+    monkeypatch.delenv("CS_ALLOW_SLOW", raising=False)
+    monkeypatch.setattr(vl, "MIN_RAM_GB", 10_000)
+    with pytest.raises(vl.Unavailable, match="memory"):
+        vl.say_local("مرحبا", tmp_path / "v.wav", "ar", tmp_path / "o.wav")
+    with pytest.raises(vl.Unavailable, match="memory"):
+        vl.convert_chatterbox_local(tmp_path / "s.wav", tmp_path / "t.wav", tmp_path / "o.wav")
+    monkeypatch.setenv("CS_ALLOW_SLOW", "1")
+    assert vl.enough_memory()

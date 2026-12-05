@@ -244,6 +244,8 @@ def convert_seed_vc(src, target, out, _client=None):
 
 
 def convert_chatterbox_local(src, target, out):
+    if not enough_memory():
+        raise Unavailable(f"this computer has under {MIN_RAM_GB} GB of memory, so a local voice model would take hours")
     try:
         from chatterbox.vc import ChatterboxVC
         import torchaudio
@@ -327,9 +329,22 @@ def say_space(text, voice, lang, out, _client=None, exaggeration=0.5, cfg=0.5, s
 
 
 _LOCAL = {}
+MIN_RAM_GB = 6
+
+
+def enough_memory(min_gb=None):
+    """Chatterbox on a CPU needs real memory; on small machines it swaps and takes hours."""
+    if os.environ.get("CS_ALLOW_SLOW") == "1":
+        return True
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9 >= (min_gb or MIN_RAM_GB)
+    except (ValueError, OSError, AttributeError):
+        return True
 
 
 def say_local(text, voice, lang, out, exaggeration=0.5, cfg=0.5, seed=0):
+    if not enough_memory():
+        raise Unavailable(f"this computer has under {MIN_RAM_GB} GB of memory, so a local voice model would take hours")
     try:
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
         import torchaudio

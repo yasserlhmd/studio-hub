@@ -47,7 +47,7 @@ Then hand the audio to `voiceover` (slide timing, music ducking) or to productio
 
 - `clean`: FFmpeg only, offline, unlimited.
 - `convert`: Seed-VC on a free Hugging Face Space (GPL-3.0 code), then Chatterbox VC (MIT) on the user's computer.
-- `say`: Chatterbox Multilingual (MIT, Arabic, zero-shot cloning; outputs carry an inaudible watermark) on a free Space, then the same model on the user's computer (`pip install chatterbox-tts`).
+- `say`: Chatterbox Multilingual (MIT, Arabic, zero-shot cloning; outputs carry an inaudible watermark) on a free Space, then the same model on the user's computer (`pip install chatterbox-tts "setuptools<81"`; needs about 6 GB of memory, so the script skips it on smaller machines rather than run for hours).
 - Free Spaces share a small daily GPU allowance. When it runs out, the script says so: offer to try later, to use the user's computer, or to keep the user's own cleaned voice. A free Hugging Face token (set on their computer, never pasted in chat) gives more.
 
 ## Rules

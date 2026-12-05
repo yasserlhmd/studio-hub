@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.25.0
+
+Found by testing on real, free media (a first reel from start to finish, and real Kuwaiti speech):
+- Free stock downloads retry politely when Wikimedia says "too many requests", and keep going if one file fails (listed in FAILED.json). Credits now add up across downloads into the same folder.
+- The quality check knows Readex Pro and Rubik are free fonts (it wrongly failed them).
+- The voice lab no longer tries a local voice model on computers with under 6 GB of memory (it would take hours); it says so and offers the other routes.
+- Arabic tutorials have Arabic picture descriptions.
+- Tested end to end: free clips, free Arabic voice, golden grade, captions spelled from the script (100% coverage), quality check passed, posted privately to YouTube. Script-guided captions on a real Kuwaiti speaker: 99% of the script matched, every misheard word fixed.
+
 ## 0.24.0
 
 - **Approver page.** Brands with a client, manager or committee approver can get their own small page: the approver sees each waiting post (slides, caption, time, channels) in English or Arabic and taps Approve or Request changes. It holds only that brand's waiting posts, never the Studio Hub. The answer reaches Claude on "continue", and the Studio Hub shows "Waiting for approver", "Approver said yes" or "Approver asked for changes" on the brief. Tutorial 15.
