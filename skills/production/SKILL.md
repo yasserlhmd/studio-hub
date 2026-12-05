@@ -100,6 +100,10 @@ When the brief needs a picture, clip, sound or icon the user does not have (and 
 - Music: prefer the platform's own library at posting time; `--kind audio` finds CC0 or CC BY sounds for edits.
 - Grade stock clips and photos with the piece's look (Step 2d) so they match the user's own footage.
 
+## Step 2j: Editable copies (Claude artifact types)
+
+When the session lists the **Design** type, also lay the finished slides, cover or ad out as one Design artifact (one artboard per frame, platform size, the profile's Design System as default) so the user can fix a word or colour themselves; still render the PNGs below for posting. Decks and PDF guides go to the **Slides** type the same way. If the user edits the artifact, re-render from their edit. Map and fallbacks: `../studio-hub/references/claude-features.md`.
+
 ## Step 3: Render
 
 ```

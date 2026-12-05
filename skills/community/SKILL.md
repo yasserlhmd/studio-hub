@@ -59,6 +59,8 @@ When the user says "send replies", "send them", "أرسل الردود", or "con
 
 Autopilot exception: if the profile's `autopilot.replies` is `send`, simple positive comments (thanks, emoji, a question answered word for word by the answer bank) may be sent without approval. Anything flagged, negative, medical, legal, about money, a DM, or from an account that looks like a minor always waits for approval.
 
+After the first successful send on a channel, set `settings/studio.send_routes` for it so the hub's **Send now** button posts approved replies with the user's own connector (steps in `../studio-hub/references/claude-features.md`). The page's **New version** button redrafts in `reply_style` on the user's tap.
+
 ## Step 6: Learn
 
 - Approved items with `edited: true` are the best signal: update `reply_style` from them (`references/reply-style.md`).

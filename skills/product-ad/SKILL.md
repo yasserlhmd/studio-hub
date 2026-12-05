@@ -38,6 +38,8 @@ Hand over to `scripting` with:
 
 Production uses the downloaded media as `photo` with `photo_source` set to `user` for the user's own product, or to `maker` with `photo_credit` naming the page. For packshots on the brand colour, use the cutout tool. Then `qa` and `publish` as usual.
 
+When the **Design** type is listed, lay the ad slides out as an editable Design artifact as well as the rendered files (`../studio-hub/references/claude-features.md`).
+
 ## Rules
 
 - Never invent a feature, spec, price, discount or review.

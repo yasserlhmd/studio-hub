@@ -13,3 +13,5 @@ Rules:
 - Raise the `hub-version` number on the first line of hub.html whenever hub.html changes (users' pages republish only when it changes).
 - Speed: follow `skills/studio-hub/references/speed.md` when writing skill steps.
 - Never use the em-dash character.
+- Use Claude's own features before building our own: hub page capabilities, artifact types and connectors, as mapped in `skills/studio-hub/references/claude-features.md`. Each one is optional: detect it, fall back quietly, never block. Approval stays in chat or the hub; a comment is feedback, not approval.
+- Hub page features run only on the user's tap (Ask Claude, Send now, Listen, Export). Never auto-send, never resend after an unclear result.

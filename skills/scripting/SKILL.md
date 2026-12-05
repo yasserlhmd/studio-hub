@@ -72,6 +72,8 @@ Then options: Approve / Change the hook / Edit something / Rewrite.
 - Edit or change: apply, show only what changed, ask again.
 - No reply: save the script unapproved; the brief stays in `scripting` and shows on the studio page.
 
+For long scripts, reports or anything the user wants to mark up, also put the script in a **Docs** artifact (through the Claude Docs connector) and link it as `blocks.script.artifact_url`; comments there are feedback, approval still happens in chat or on the hub (`../studio-hub/references/claude-features.md`).
+
 ## Saving the script
 
 `blocks.script`:

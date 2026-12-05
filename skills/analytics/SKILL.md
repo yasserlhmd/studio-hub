@@ -17,6 +17,8 @@ If the brief's profile has the channel's account linked (its `accounts`; older s
 
 At a check-in (24 hours or 7 days after `blocks.publish.posted_at`), or when the user asks, name the exact screens per channel the brief was posted on, for example "Instagram: open the post, tap View insights, screenshot the whole page (scroll for the second half)". Keep it to one message. The user can also send them whenever they like.
 
+When a Windsor.ai social media connector is connected, read the insights there first (call its field list before reading); it covers Instagram, Facebook, TikTok, YouTube, LinkedIn and Threads. Screenshots stay the fallback. Monthly or on request, publish the results as a **Data** artifact (every number with its source and date) when the type is listed (`../studio-hub/references/claude-features.md`).
+
 ## Step 2: Read the numbers
 
 For each screenshot: identify the platform, the post (match by image or caption to a published brief; ask once if unclear), and the date shown. Read every visible number into the fields in `references/metrics.md`. Never guess a hidden or cut-off number: leave it out and note it. Read back the numbers in one compact line per channel so the user can correct a misread.

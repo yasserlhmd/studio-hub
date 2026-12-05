@@ -62,6 +62,10 @@ Using the template at `references/brand-profile.template.json` in this skill's f
 6. Setup card: run the `setup` skill's Steps 3 and 5 for this profile's channels. Show only what is missing, at most three items, each with one tap or one guide. Skip this step entirely when nothing is missing.
 7. Close with one line: the profile is saved, what runs by itself from now on, and that they can just say what they want to make.
 
+## Brand kit (Design System)
+
+After saving, when the session lists the **Design System** type, create one for the profile from its colours, fonts, logo and tone (title: `<profile name> brand kit`) and save its url in `brands/<id>.design_system_url`. Designs, decks and renders read it. Skip quietly if the type is not listed (`../studio-hub/references/claude-features.md`).
+
 ## Editing a brand
 
 When the user asks to change something ("make the bakery color green", "add TikTok"):

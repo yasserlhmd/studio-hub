@@ -90,6 +90,8 @@ In plan mode, show the calendar instead: one line per slot (`day, time: title ·
 - Every presented idea that was NOT picked goes to the backlog (next section).
 - Close with one line saying how many briefs are ready, then go straight into the `scripting` skill with the first picked brief. Other picked briefs wait as `confirmed` on the studio page.
 
+For a big brainstorm, a pillars map or a campaign plan, offer a **Whiteboard** artifact with one block per idea grouped by pillar, when the type is listed; picks still go to `ideas/` (`../studio-hub/references/claude-features.md`).
+
 ## Idea backlog
 
 Store each idea at `ideas/<idea-id>` in the hub:

@@ -66,6 +66,8 @@ Your growth team: the org chart (you, the Studio Director, the Accounts Manager,
 
 New comments, messages and mentions from your channels, each with a reply in your style and other versions. Edit, **Approve reply** or **Ignore**, one by one or selected together; then tell Claude "send replies". See [Tutorial 18](tutorials/18-one-inbox.md).
 
+**Claude buttons** (where your Claude app supports them): **New version** redrafts a reply in your style, **Listen** reads it aloud, **Send now** posts an approved reply with your own connected account (your tap is the approval), **More hooks** on scripts, **Comment** on any brief, **Export** for a full backup, and **Install app** in the Claude desktop app. See [Tutorial 22](tutorials/22-claude-features.md).
+
 Also on the **Calendar** tab: **Upcoming occasions** with countdowns, prep-by dates, **Plan it** and **Skip** ([Tutorial 20](tutorials/20-occasions.md)), and "Review by" dates for posts waiting for your feedback. The **Trends** tab now holds your competitors: type, growth, ads, weak spots, recent moves and suggestions ([Tutorial 21](tutorials/21-competitors.md)).
 
 ## Profiles tab

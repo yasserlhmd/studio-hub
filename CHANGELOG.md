@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.38.0: more of Claude, built in
+
+- Studio Hub buttons that use Claude's own page features: **New version** redrafts an inbox reply in your style, **More hooks** writes fresh hooks for a script, **Listen** reads a reply or the teleprompter aloud, **Comment** on any brief, **Export** saves a full backup, **Install app** puts the hub on your desktop (Claude desktop app).
+- **Send now:** once a channel has sent a reply from chat, approved replies get a Send now button that posts through your own connector. Your tap is the approval; failures say how to fix them, and an unclear result never resends by itself.
+- Claude artifact types for outputs you keep and edit: **Design** (editable carousels, covers, ads), **Design System** (one brand kit per profile), **Data** (results and ads dashboards), **Docs** (scripts, briefs and reports you comment on), **Slides** (media kits, decks) and **Whiteboard** (brainstorms, pillars, series and campaign plans). Rendered files for posting stay as before.
+- Connectors used when you have them: Windsor.ai for real insights instead of screenshots, Motion for winning Meta ad creatives and competitor ads, HyperFrames and Descript for video projects, Canva and Figma for designs, Gmail drafts for collab outreach (never sent without approval).
+- New guide: `studio-hub/references/claude-features.md`. Tutorial 22 (English and Arabic).
+
 ## 0.37.1
 
 - Process map (BPMN summary) and data model updated for the growth team, inbox, ads across platforms, occasions, competitors and review ahead of time.

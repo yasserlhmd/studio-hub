@@ -33,6 +33,10 @@ Each head also exists as an agent of this plugin (`accounts-manager`, `social-me
 3. Save `team/<brand-id>` per `references/org-chart.md` and tell the Owner in two lines who does what.
 4. Offer once to schedule the weekly growth meeting as a scheduled task.
 
+## Claude features for the team
+
+The weekly growth meeting can go out as a **Data** artifact (numbers) or a **Slides** deck (to present), campaign and pillar planning as a **Whiteboard**, and memos for the user stay on the hub's Team tab. Use them only when the type is listed (`../studio-hub/references/claude-features.md`).
+
 ## Rules
 
 - Each head works only in its own lane and writes only the data it owns. Work in another lane goes through a memo.

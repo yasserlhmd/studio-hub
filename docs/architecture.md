@@ -13,33 +13,36 @@ Content Studio is a Claude plugin: a folder of skills (`skills/<name>/SKILL.md`)
 Pools:
 - **Owner:** the user, the main stakeholder and final say.
 - **Growth team:** Studio Director (main chat) with the Accounts Manager, Social Media Expert and Ad Buyer as agents; Quality independent.
-- **Studio Hub:** the dashboard and database (Team, Inbox, Calendar, Trends tabs).
+- **Studio Hub:** the dashboard and database (Team, Inbox, Calendar, Trends tabs), with Claude page features: Ask Claude (New version, More hooks), Send now through the owner's connector, Listen, Comment, Export, Install app.
+- **Claude artifacts:** Design, Design System, Data, Docs, Slides and Whiteboard, for outputs the owner keeps and edits.
 - **Content engine:** the skills.
 - **Platforms and tools:** social apps, ad managers, trend sources, free engines.
 
 ```
 0 Setup (inventory, one provider per job; skipped if checked < 7 days) -> 0b Profile (pick or create)
+-> 0b2 Brand kit (Design System artifact per profile, if the type is listed)
 -> 0c Growth team setup (goal, ads cap, weekly meeting)
 Owner intention -> 1 Intake -> Route?
    team / growth / ads / inbox / calendar -> Studio Director routes to a head (direct "Ad buyer: ..." or indirect split)
    vague  -> 2 Ideation (fed by 16 Trend radar, 17 Competitor watch, 18 Series, 26 Inspiration, 35 Occasions) -> owner picks
    remix  -> 3 Source analysis + rights -> owner approves plan
    defined
--> 4 Research + scripting -> owner approves -> Real footage?
+-> 4 Research + scripting (long scripts also as a Docs artifact for comments) -> owner approves -> Real footage?
    yes -> 5 Shot list + footage check -> owner films (long recordings -> 20 Clipper)
--> 6 Production (+ cutouts, 23 free stock, 24 AI media) -> 6d Cinema finish -> 6e Motion graphics
+-> 6 Production (+ cutouts, 23 free stock, 24 AI media; editable Design / Slides artifact beside the rendered files) -> 6d Cinema finish -> 6e Motion graphics
    -> speech? 19 Captions | narrated? 21 Voiceover (32 Voice lab) -> 19 | on screen? 33 Character lab (consent)
 -> 7 Repurpose -> 8 QA gate (fix loop to 6)
 -> 9 Review ahead of time (final version to the owner >= review lead before the slot, default 24 h; feedback loop; not approved 1 h before -> move slot)
 -> Crisis mode on? yes: hold | no -> 10 Publish (connected channel, 1 h heads-up "hold") or post pack -> posted
--> 24 h / 7 d results -> 12 Analytics + lessons -> 14 Recycle | boost candidate -> 13 Ad Buyer
+-> 24 h / 7 d results (Windsor.ai if connected, else screenshots) -> 12 Analytics + lessons (Data artifact) -> 14 Recycle | boost candidate -> 13 Ad Buyer
 13 Ads: plan -> paused drafts in Meta / TikTok / Google / Snapchat (LinkedIn, X after approval) -> owner approves exact amount -> launch
    -> results across platforms -> stop-loss (auto-pause only if owner chose) | scale (owner approves new budget)
-11 Inbox: comments, DMs, mentions -> drafts in the owner's style -> owner approves / ignores -> send approved -> learn from edits
+11 Inbox: comments, DMs, mentions -> drafts in the owner's style (hub: New version) -> owner approves / ignores -> send approved (chat, or hub Send now through the owner's connector) -> learn from edits
 35 Occasions: 90-day list -> owner plans / skips -> prep-by date -> brief (back to 1)
 17 Competitors: search + owner list -> monthly study -> snapshots -> moves -> suggestions (idea / stand apart / respond)
 Memos: heads <-> heads; to owner only for money, going public, risk, real choices, owner-only facts, goal off track
-Weekly growth meeting -> reports from each head -> growth brief -> owner decisions -> heads act
+Weekly growth meeting -> reports from each head -> growth brief (Data or Slides artifact) -> owner decisions -> heads act
+Brainstorms, pillars, series and campaign plans -> Whiteboard artifact (optional) -> picks to ideas/
 Release -> version guard -> GitHub -> marketplace sync -> hub republishes only if hub-version changed -> "What's new"
 ```
 

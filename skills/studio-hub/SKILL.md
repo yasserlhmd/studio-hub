@@ -24,10 +24,11 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `boards/<board-id>` | Inspiration boards: references, palette, patterns, applied or draft (shape in the `inspiration` skill) | inspiration |
 | `series/<series-id>` | Recurring series plans and episodes (shape in the `series` skill) | series |
 | `settings/crisis` | Crisis mode: `{ "active", "reason", "since", "review_at", "set_by", "sources" }` | trend-radar, the page |
+| `settings/studio.send_routes` | Channel to connector tool call for the page's **Send now** button (rules in `references/claude-features.md`) | community |
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
 | `settings/studio.setup` | What the user has and what is missing, the chosen provider per job, and the steps for each missing item (shape in the `setup` skill) | setup |
 | `settings/studio.ai_budget` | `{ "monthly_cap_usd": 5, "spent": { "2026-12": 0.7 } }`: paid AI media spend by month, only written when a paid route runs | ai-media |
-| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.37.1", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
+| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.38.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
 
 The user never sees paths, ids or JSON. Talk about "your studio", "your brands", "your briefs".
 
@@ -43,15 +44,16 @@ Do this **once per conversation**, then reuse the slug, the active profile, the 
 
 1. Publish `assets/hub.html` from this skill's folder unchanged as a new artifact titled `Studio Hub` with icon `board`, **with the publish-files tool and the file's path** (`as: index.html`). Never read the page into the conversation and never send it as text: it is about 150 KB and would take minutes.
 2. Declare the page's capabilities with exactly:
-   `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}}`
-3. Write `settings/studio` with `created` set to now, `plugin_version` `0.37.1` and `hub_version` from the first line of `assets/hub.html`.
+   `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}, "sample": {}, "tts": {}, "comments": {"composer_only": true}, "downloads": true, "desktop": {}}`
+   plus `"mcp": {"servers": [...]}` only when `settings/studio.send_routes` exists (see `references/claude-features.md`).
+3. Write `settings/studio` with `created` set to now, `plugin_version` `0.38.0` and `hub_version` from the first line of `assets/hub.html`.
 4. Tell the user in one line that their studio page is ready and that they can open it any time to see brands and briefs.
 
 ## Keep the page up to date
 
 Once per conversation, after finding the hub:
 1. Read only the **first line** of `assets/hub.html` (`<!DOCTYPE html><!-- hub-version: N -->`, for example with `head -1`). If it equals `settings/studio.hub_version`, the page is current: do not republish, even if the plugin version changed.
-2. If it differs, republish `assets/hub.html` to the same artifact (same slug) with the publish-files tool and the file's path (never as text), re-declare capabilities exactly as in "Create the hub" (this keeps all data; only the page changes), then set `settings/studio.hub_version`.
+2. If it differs, republish `assets/hub.html` to the same artifact (same slug) with the publish-files tool and the file's path (never as text), re-declare capabilities exactly as in "Create the hub" (declare first, then publish, when the new page uses a capability the old one did not) (this keeps all data; only the page changes), then set `settings/studio.hub_version`.
 3. If `settings/studio.plugin_version` is older than this plugin's version (in `.claude-plugin/plugin.json`), update it and read only the top of `CHANGELOG.md`, the sections between the old and the new version (in the plugin folder) and write `settings/studio.whats_new = { "version": "<new>", "items": ["..."], "seen": false }`: at most five short lines, in the user's language, about what the user can now do (no file names or internals). The page shows them once as a banner. Tell the user in one line that their studio was updated and the one change that matters most to them. Never delete or rewrite data during an upgrade.
 
 ## Read and write
@@ -88,3 +90,7 @@ Some sessions cannot publish artifacts or use their database. Then:
 4. If the user attaches a `studio.json`, load it as the hub for this conversation.
 
 Never block the user's work because the hub is unavailable.
+
+## Claude features
+
+Use Claude's own features where they fit: the page's Ask Claude, Send now, Listen, Comment, Export and Install app buttons; the Design, Design System, Data, Docs, Slides and Whiteboard artifact types; and connectors such as Windsor.ai and Motion. Map and rules: `references/claude-features.md`.

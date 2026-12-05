@@ -35,6 +35,8 @@ From the request and the brief (run `intake` first if there is none), settle the
 8. Timeline: draft date, feedback round (one), posting date.
 9. Files: how to send (original quality, no screen recordings).
 
+When the session lists them, write the partner brief as a **Docs** artifact (the partner can comment) and the media kit or rate card as a **Slides** deck; outreach emails may be saved as Gmail drafts, never sent without approval (`../studio-hub/references/claude-features.md`).
+
 ## Step 3: Consent and fairness
 
 - **People in UGC and staff videos:** get written consent to post, using the short consent text in the reference.

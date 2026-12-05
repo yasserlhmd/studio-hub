@@ -41,6 +41,8 @@ For the strongest 3 findings, write one idea each in the brand's voice: the patt
 
 Then add the differentiate and respond suggestions (section 4 of `references/competitor-study.md`); send ad-related moves to the Ad Buyer and profile or response gaps to the Accounts Manager as memos.
 
+When the Motion Creative Analytics connector is connected, use its competitor ad library for brands the user tracks, and offer a **Whiteboard** competitor map when the type is listed (`../studio-hub/references/claude-features.md`).
+
 ## Step 5: Save and tell
 
 Save `watch/<brand-id>` = `{ "brand", "accounts": [ ... ], "ran_at", "posts": { "<handle>": [ ... ] }, "findings": [ { "pattern", "evidence": [links], "accounts": [handles], "why_it_works" } ], "gaps": [ ... ], "not_enough_data": [handles] }`.

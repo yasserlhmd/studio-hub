@@ -19,5 +19,5 @@
   const db = { doc, collection: col => ({ path: col, doc: id => doc(col + '/' + id),
     onSnapshot: (next, err) => { (subs[col] ||= []).push(next); setTimeout(() => next(snapOf(col)), 5); return () => {}; } }) };
   window.__store = store;
-  window.claude = { use: async name => name === 'db' ? (window.__NO_DB__ ? null : db) : name === 'user' ? (window.__USER__ || null) : null };
+  window.claude = { use: async name => name === 'db' ? (window.__NO_DB__ ? null : db) : name === 'user' ? (window.__USER__ || null) : ((window.__CAPS__ && window.__CAPS__[name]) || null) };
 })();

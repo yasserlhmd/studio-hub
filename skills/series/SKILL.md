@@ -28,6 +28,8 @@ List 8 episode topics that fit the pillar (use the latest trend radar, the creat
 `series/<series-id>` = `{ "id", "brand", "name", "numbering", "pillar", "motive", "preset", "structure": [...], "cadence": { "weekday", "time" }, "look": { "tag_text", "accent", "cover_layout" }, "length": null | n, "episodes": [ { "n", "topic", "idea_id", "brief_id", "status": "planned | in_progress | posted | skipped", "posted_at" } ], "status": "active | paused | ended", "created" }`.
 `series-id`: `series-<short ascii slug>`.
 
+When the type is listed, the season plan may also go on a **Whiteboard** (one column per episode) and the fixed look into the profile's **Design System** (`../studio-hub/references/claude-features.md`).
+
 ## Running episodes
 
 - When a brief comes from a series idea, set `what.series = { "id", "episode" }` in intake, and pass `look` and `structure` to scripting and production. Scripting keeps the structure; production adds the series tag.

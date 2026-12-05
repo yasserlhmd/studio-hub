@@ -36,6 +36,8 @@ In one message, with tap options: objective (more people see it / more profile v
 2. For each chosen platform with a connected ad account: upload the approved files, then create the campaign, ad group or ad set and ads **as paused** with the plan's objective, audience, budget and dates (`references/ad-platforms.md`). Read each one back and save its id and status. A platform with no connection gets numbered manual steps instead (create with the objective, budget and dates, audience, upload the files, paste the copy, choose the button, keep it paused).
 3. Show the Owner: the recommendation in one line, the variants, the budget split, the stop-loss rules, and where each draft sits.
 
+When the Motion Creative Analytics connector is connected, check which Meta creatives already win (hook rate, spend, goal metric) before choosing what to boost, and show results as a **Data** artifact when the type is listed (`../studio-hub/references/claude-features.md`).
+
 ## Step 5: Launch (only with approval)
 
 1. Ask once, as a decision memo to the Owner (Team tab) or in chat with tap options: "Launch '<name>' on <platform>: <amount> <currency> <daily | total>, <start> to <end>. Pause automatically at the stop-loss?" Options: launch with auto-pause (recommended), launch without auto-pause, change the amount, not now.

@@ -80,6 +80,8 @@ Then offer three options: Approve / Edit / Cancel (tap options where possible).
 - Cancel: do not save.
 - No reply: save with `status: draft` so it appears under "Needs you" on the studio page.
 
+Outputs that suit a Claude artifact type (design, deck, doc, dashboard, board, brand kit) follow `../studio-hub/references/claude-features.md`.
+
 ## Housekeeping (silent)
 
 When the studio is opened, cancel drafts and test briefs with no activity for `settings/studio.autopilot.stale_drafts_days` days (default 14), with `cancelled_reason` saying why; they stay restorable on the page. Mention it in one line only if any were cancelled.

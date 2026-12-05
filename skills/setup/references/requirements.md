@@ -10,6 +10,11 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | Reminders at posting time | Recommended | Phone tools in the Claude app (calendar event) > scheduled tasks | The post pack shows the time |
 | Automatic posting | Optional | A connector platform with publishing tools for the channel (for example Composio) | Post pack + reminder; the user taps post |
 | Reading results and comments | Optional | The same connector that posts > a read-only analytics connector (for example Windsor.ai) | Insight screenshots |
+| Editable designs, brand kits, dashboards, docs, decks, boards | Recommended | Claude artifact types (Design, Design System, Data, Docs, Slides, Whiteboard), listed with the artifact tool; nothing to install | Rendered files and the hub |
+| Ad creative analysis | Optional | Motion Creative Analytics connector (Meta ads) | Ad manager numbers only |
+| Cloud video projects | Optional | HyperFrames by HeyGen connector, Descript connector | Local render scripts |
+| Designs kept in a design tool | Optional | Canva or Figma connector | Rendered files |
+| Hub buttons: Send now, New version, Listen, Comment, Export, Install app | Automatic | Built into the hub page (Claude page features); Send now needs a connector that posts | Do it in chat |
 | Weekly trend radar and results check-ins | Optional | Scheduled tasks (built in) | Run on request ("check trends") |
 | Free AI images and video | Optional | Custom Hugging Face connector (`https://huggingface.co/mcp?login`, guide 7) > `ai_media.py` in a workspace or computer with internet | Free media finder, vector art, motion from stills |
 | Paid AI media | Never required | Connector platform's paid image and video tools | Free routes |
