@@ -72,6 +72,20 @@ Threads also needs your own free Meta app, once.
 6. Copy the **Threads app ID** and **Threads app secret** into the connector's Threads form. On a phone the secret box can be tiny: try **App settings, Basic**, or zoom the page out. Never tap **Reset**.
 7. **Continue**, then **Allow**. If the Threads login keeps looping, log in at threads.net in the same browser first (Continue with Instagram), then try again.
 
+## 7b. Telegram channel (free, about 5 minutes)
+
+1. Create a channel (pencil icon, New Channel), make it **Public** and give it a link name.
+2. Open **@BotFather** (blue tick), tap **Start**, send `/newbot`, give a name and a username ending in `bot`. Check the exact username in BotFather's "Done!" message.
+3. In BotFather tap your bot, then **API Token**, and copy the code into your notes. Never paste it into the chat.
+4. In your channel: Edit, Administrators, Add Admin, type the bot's username, keep **Manage Messages** on (it includes posting), switch the rest off, Save.
+5. Ask Claude to connect Telegram and paste the token only into the secure connect form.
+
+## 7c. Ad managers (optional)
+
+- **Meta, TikTok, Google Ads:** one connect link each. For Meta choose "current Businesses only"; for Google enter the 10-digit Customer ID of an account that is not cancelled.
+- **Snapchat Ads:** finish the Ads Manager signup (choose Skip Ad Creation), add a business address, then Business Details, OAuth Apps, + OAuth App with the redirect `https://backend.composio.dev/api/v1/auth-apps/add`; add its keys in the Composio dashboard, then connect. Check the ad account time zone.
+- **LinkedIn and X Ads:** create a developer app and apply for ads API access; connection waits for their approval.
+
 ## 8. Free AI inside Claude (Hugging Face)
 
 Free AI pictures, character pictures, voice change, talking photos and lip sync, on your own free daily allowance (a few GPU minutes).

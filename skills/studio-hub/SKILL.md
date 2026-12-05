@@ -27,7 +27,7 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
 | `settings/studio.setup` | What the user has and what is missing, the chosen provider per job, and the steps for each missing item (shape in the `setup` skill) | setup |
 | `settings/studio.ai_budget` | `{ "monthly_cap_usd": 5, "spent": { "2026-12": 0.7 } }`: paid AI media spend by month, only written when a paid route runs | ai-media |
-| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.37.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
+| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.37.1", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
 
 The user never sees paths, ids or JSON. Talk about "your studio", "your brands", "your briefs".
 
@@ -44,7 +44,7 @@ Do this **once per conversation**, then reuse the slug, the active profile, the 
 1. Publish `assets/hub.html` from this skill's folder unchanged as a new artifact titled `Studio Hub` with icon `board`, **with the publish-files tool and the file's path** (`as: index.html`). Never read the page into the conversation and never send it as text: it is about 150 KB and would take minutes.
 2. Declare the page's capabilities with exactly:
    `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}}`
-3. Write `settings/studio` with `created` set to now, `plugin_version` `0.37.0` and `hub_version` from the first line of `assets/hub.html`.
+3. Write `settings/studio` with `created` set to now, `plugin_version` `0.37.1` and `hub_version` from the first line of `assets/hub.html`.
 4. Tell the user in one line that their studio page is ready and that they can open it any time to see brands and briefs.
 
 ## Keep the page up to date

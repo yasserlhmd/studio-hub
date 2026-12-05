@@ -10,7 +10,7 @@ Your private dashboard. Claude reads and updates it as you work, and you can edi
 
 - **Working on:** the profile you are working on (personal, business, a client project or an organization). Pick another and the whole page switches to it; pick "All profiles" to see everything. Claude uses the same choice in chat, so switching here or saying "switch to …" in chat does the same thing.
 - **Counts:** how many briefs need you, are in progress, or are done, for the profile you're on, and how many profiles you have.
-- **Tabs:** Briefs, Calendar, Trends, Ideas, Profiles.
+- **Tabs:** Briefs, Calendar, Trends, Ideas, Team, Inbox, Profiles. Team and Inbox show a count badge when something needs you.
 - **عربي / English:** switches the whole page language and direction. Your choice is remembered.
 - **Crisis mode banner:** shows when posting is paused (see below).
 
@@ -57,6 +57,16 @@ Post times, extra-format suggestions, 24-hour and 7-day result check-ins, deadli
 
 - **Series:** your recurring series, their cadence, episodes posted, and the next episode. You can pause or resume each one.
 - **Saved ideas,** strongest first. **Use this** marks one to start, **Dismiss** removes it. Then say "continue".
+
+## Team tab
+
+Your growth team: the org chart (you, the Studio Director, the Accounts Manager, the Social Media Expert, the Ad Buyer and Quality), your goal and ads cap, **Needs you** decisions with tap options (or **Later**), the latest weekly growth brief, an **Ads across platforms** table with spend against your cap, and the notes the team is working on. See [Tutorial 19](tutorials/19-growth-team.md).
+
+## Inbox tab
+
+New comments, messages and mentions from your channels, each with a reply in your style and other versions. Edit, **Approve reply** or **Ignore**, one by one or selected together; then tell Claude "send replies". See [Tutorial 18](tutorials/18-one-inbox.md).
+
+Also on the **Calendar** tab: **Upcoming occasions** with countdowns, prep-by dates, **Plan it** and **Skip** ([Tutorial 20](tutorials/20-occasions.md)), and "Review by" dates for posts waiting for your feedback. The **Trends** tab now holds your competitors: type, growth, ads, weak spots, recent moves and suggestions ([Tutorial 21](tutorials/21-competitors.md)).
 
 ## Profiles tab
 

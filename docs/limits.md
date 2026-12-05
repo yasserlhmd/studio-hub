@@ -17,7 +17,10 @@ Content Studio only uses free tools. Some free tools have small daily limits. Th
 | Model downloads in a cloud chat | huggingface.co may not be on Claude's allowed list | Groq captions need no download; the setup check names the blocked hosts and the free key that avoids each | Built 0.27 |
 | Which free keys you have | Hard to know what is set | `python3 install/check.py` lists each free key, what it unlocks and where to get it | Built 0.27 |
 | Burned Arabic captions | Punctuation on the wrong side | Fixed | Built 0.26 |
-| X posting | X charges per post through its API | Post pack: Claude writes it, you post | No free fix |
+| X posting | X charges per post through its API (about $0.015, $0.20 with a link) | Post pack; or your own X app on pay-per-use with a spending limit | No free fix |
+| WhatsApp Status and Channels | No official posting API | Post pack; WhatsApp's own channel scheduling; Click-to-WhatsApp ads through Meta | No free fix |
+| Telegram channel | None | Your own bot (free, official) posts after your approval | Built 0.37 |
+| Snapchat and LinkedIn Ads | Need your own developer app; LinkedIn reviews access | Step-by-step guides; Meta, TikTok and Google connect in one tap | Covered |
 | Pinterest boards | No free API | Screenshots or Are.na | No free fix |
 | Pexels | New API keys paused | Openverse, Wikimedia, Pixabay, NASA and museums cover it | Covered |
 | Results from Instagram and TikTok | No free read API for every account | Connector where one exists, otherwise your insight screenshots | Covered |

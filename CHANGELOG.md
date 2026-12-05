@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.37.1
+
+- Process map (BPMN summary) and data model updated for the growth team, inbox, ads across platforms, occasions, competitors and review ahead of time.
+- Setup and limits: Telegram channel posting (tested, free, official bot), WhatsApp Status and Channels (post pack; no official API), Snapchat Ads (tested), X Ads and LinkedIn Ads requirements.
+- Publish: files for connectors that need a public link go through the connector's workbench upload, never as text.
+- Studio Hub guide: Team and Inbox tabs, occasions and competitors. Tutorial 12: Telegram and ad manager steps.
+
 ## 0.37.0: faster
 
 - The Studio Hub page is published from its file path, never sent through the chat as text (about 150 KB that took minutes each time).

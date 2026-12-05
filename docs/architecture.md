@@ -11,28 +11,36 @@ Content Studio is a Claude plugin: a folder of skills (`skills/<name>/SKILL.md`)
 ## Process map (BPMN summary)
 
 Pools:
-- **Creator:** the user, the main stakeholder.
-- **Studio Hub:** the dashboard and database.
+- **Owner:** the user, the main stakeholder and final say.
+- **Growth team:** Studio Director (main chat) with the Accounts Manager, Social Media Expert and Ad Buyer as agents; Quality independent.
+- **Studio Hub:** the dashboard and database (Team, Inbox, Calendar, Trends tabs).
 - **Content engine:** the skills.
-- **Platforms and tools:** social apps, trend sources, free engines.
+- **Platforms and tools:** social apps, ad managers, trend sources, free engines.
 
 ```
-0 Setup (inventory, one provider per job) -> 0b Profile (pick or create) ->
-Creator intention -> 1 Intake -> Route?
-   vague  -> 2 Ideation (fed by 16 Trend radar, 17 Creator watch, 18 Series, 26 Inspiration boards) -> creator picks
-   remix  -> 3 Source analysis + rights -> creator approves plan
+0 Setup (inventory, one provider per job; skipped if checked < 7 days) -> 0b Profile (pick or create)
+-> 0c Growth team setup (goal, ads cap, weekly meeting)
+Owner intention -> 1 Intake -> Route?
+   team / growth / ads / inbox / calendar -> Studio Director routes to a head (direct "Ad buyer: ..." or indirect split)
+   vague  -> 2 Ideation (fed by 16 Trend radar, 17 Competitor watch, 18 Series, 26 Inspiration, 35 Occasions) -> owner picks
+   remix  -> 3 Source analysis + rights -> owner approves plan
    defined
--> 4 Research + scripting -> creator approves -> Real footage?
-   yes -> 5 Shot list + footage check -> creator films (long recordings -> 20 Clipper)
--> 6 Production (+ photo cutouts, 23 free stock, 24 AI media) -> 6d Cinema finish -> 6e Motion graphics
-   -> speech? 19 Captions (34 script-guided) | narrated? 21 Voiceover (32 Voice lab: teleprompter read) -> 19
-   -> on screen? 33 Character lab (consent, images, talking video)
--> 7 Repurpose -> 8 QA gate (fix loop to 6) -> 9 Approval (external approver optional)
--> Crisis mode on? yes: hold light posts | no -> 10 Post pack + reminder -> creator posts
--> 24 h / 7 d timers -> creator sends screenshots -> 12 Analytics + lessons
-   -> 14 Recycle -> 2 Ideation ; 13 Ads drafts ; lessons -> 2
-Comments -> 11 Community replies
-Release -> version guard -> GitHub release -> marketplace sync -> Studio Hub upgrade + "What's new"
+-> 4 Research + scripting -> owner approves -> Real footage?
+   yes -> 5 Shot list + footage check -> owner films (long recordings -> 20 Clipper)
+-> 6 Production (+ cutouts, 23 free stock, 24 AI media) -> 6d Cinema finish -> 6e Motion graphics
+   -> speech? 19 Captions | narrated? 21 Voiceover (32 Voice lab) -> 19 | on screen? 33 Character lab (consent)
+-> 7 Repurpose -> 8 QA gate (fix loop to 6)
+-> 9 Review ahead of time (final version to the owner >= review lead before the slot, default 24 h; feedback loop; not approved 1 h before -> move slot)
+-> Crisis mode on? yes: hold | no -> 10 Publish (connected channel, 1 h heads-up "hold") or post pack -> posted
+-> 24 h / 7 d results -> 12 Analytics + lessons -> 14 Recycle | boost candidate -> 13 Ad Buyer
+13 Ads: plan -> paused drafts in Meta / TikTok / Google / Snapchat (LinkedIn, X after approval) -> owner approves exact amount -> launch
+   -> results across platforms -> stop-loss (auto-pause only if owner chose) | scale (owner approves new budget)
+11 Inbox: comments, DMs, mentions -> drafts in the owner's style -> owner approves / ignores -> send approved -> learn from edits
+35 Occasions: 90-day list -> owner plans / skips -> prep-by date -> brief (back to 1)
+17 Competitors: search + owner list -> monthly study -> snapshots -> moves -> suggestions (idea / stand apart / respond)
+Memos: heads <-> heads; to owner only for money, going public, risk, real choices, owner-only facts, goal off track
+Weekly growth meeting -> reports from each head -> growth brief -> owner decisions -> heads act
+Release -> version guard -> GitHub -> marketplace sync -> hub republishes only if hub-version changed -> "What's new"
 ```
 
 The rendered BPMN with build status per process lives on the roadmap page.
@@ -45,11 +53,15 @@ The rendered BPMN with build status per process lives on the roadmap page.
 | `briefs/<id>` | `skills/intake/references/brief.schema.json`. User-owned fields stay fixed; later processes only add `blocks.*` and change `status` |
 | `ideas/<id>` | `skills/ideation/SKILL.md` (Idea backlog) |
 | `trends/<brand>-<date>` | `skills/trend-radar/SKILL.md` |
-| `watch/<brand>` | `skills/creator-watch/SKILL.md` |
+| `watch/<brand>` | `skills/creator-watch/SKILL.md`, `references/competitor-study.md` |
 | `series/<id>` | `skills/series/SKILL.md` |
 | `stats/<brand>`, `faq/<brand>`, `intentions/<id>` | `skills/studio-hub/SKILL.md` |
 | `settings/studio`, `settings/crisis` | `skills/studio-hub/SKILL.md` (also `active_profile`, `setup`, `ai_budget`, `whats_new`) |
 | `boards/<id>` | `skills/inspiration/SKILL.md` |
+| `inbox/<brand>` | `skills/community/SKILL.md` |
+| `team/<brand>`, `memos/<id>`, `reports/<brand>-<date>` | `skills/growth-team/references/org-chart.md`, `memos.md`, `growth-meeting.md` |
+| `ads/<brand>` | `skills/ads/references/ad-platforms.md` |
+| `occasions/<brand>` | `skills/ideation/references/occasions.md` |
 
 Brief status flow: `draft -> confirmed -> scripting -> producing -> in_qa -> awaiting_approval -> scheduled -> published -> measured`. Private documents go to `delivered`; any brief can become `cancelled`.
 

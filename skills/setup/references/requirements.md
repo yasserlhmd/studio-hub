@@ -32,7 +32,9 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | TikTok | Any account. On Composio, needs the user's own TikTok developer app (guide 6). Unaudited apps can only direct-post privately. | Send the video to the TikTok inbox as a draft (upload, publish off) and give the caption in the post pack; the user posts it publicly from the TikTok notification. Direct posting only when the connector says public posting is allowed. |
 | X | Posting through the API is paid per post (about $0.015, or $0.20 with a link, in 2026). | Default to the post pack; post automatically only if the user turns it on knowing the price. |
 | Threads | Composio covers it, with the user's own Meta developer app (tested). | Automatic posting after the guide 6 setup; post pack until then. |
-| Snapchat | Not covered by the usual connectors. | Post pack. |
+| Snapchat | Stories and Spotlight are not covered by connectors. | Post pack (Snapchat's own Profile Manager can schedule up to 30 days ahead). |
+| Telegram | A channel the user owns, plus a bot made with @BotFather and added as a channel admin with Post Messages; public link (for example t.me/name) is simplest. Composio `telegram`, the bot token pasted in the connect form (tested). | Free and official. Photos must be at a public https link: render in the Composio workbench and use `upload_local_file`'s link, or a link a connector returned. Stories stay manual. |
+| WhatsApp | Status and Channels have no official posting API; Business messaging is paid per message. | Post pack, using WhatsApp's own channel scheduling. Never use unofficial QR-linking services (risk of a ban). Click-to-WhatsApp ads run through Meta Ads. |
 
 ### Ad managers (optional, for the Ad Buyer)
 
@@ -41,8 +43,9 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | Meta Ads (Facebook, Instagram) | An active ad account with a payment method the user set up in Meta; at sign-in choose "current Businesses only" and tick the ad accounts | Composio `metaads` (tested) |
 | TikTok Ads | A TikTok Ads Manager advertiser account | Composio `tiktok_ads` (tested) |
 | Google Ads | A Google Ads account that is not cancelled; the connect form asks for its 10-digit Customer ID (top right in Google Ads); a manager account works too | Composio `googleads` (tested) |
-| Snapchat Ads | A Snapchat Ads Manager ad account, plus the user's own Snapchat developer app (Composio has no ready sign-in for it) | Composio `snapchat` after adding the app's keys in the Composio dashboard |
-| LinkedIn Ads | A LinkedIn Campaign Manager ad account, plus the user's own LinkedIn developer app with Advertising API access, which LinkedIn reviews (can take days or weeks) | Composio `linkedin_ads` after adding the app's keys in the Composio dashboard |
+| Snapchat Ads | A Snapchat Ads Manager ad account with a business address and payment method, plus the user's own OAuth app (Business Details > OAuth Apps, redirect `https://backend.composio.dev/api/v1/auth-apps/add`); check the ad account time zone | Composio `snapchat` after adding the app's keys in the Composio dashboard (tested) |
+| X Ads | An ads.x.com account, an X developer app (pay-per-use, set a spending limit) and approved Ads API access | No Composio toolkit: after approval, the user's own X app in Composio `twitter` and the proxy to X's ads API |
+| LinkedIn Ads | A LinkedIn Campaign Manager ad account, plus the user's own LinkedIn developer app (needs a LinkedIn Page) with Advertising API access, which LinkedIn reviews (can take days or weeks) | Composio `linkedin_ads` after adding the app's keys in the Composio dashboard |
 
 Without them the Ad Buyer still plans and gives manual steps. With them it drafts paused campaigns and reads results; launches and budget raises always wait for the Owner's approval of the exact amount (`../../ads/references/ad-platforms.md`). Claude never touches billing.
 

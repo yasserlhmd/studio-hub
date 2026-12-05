@@ -45,6 +45,8 @@ External approver (`guardrails.approval_required` with `who.approver`): before t
 
 ## Step 4: Posting (automatic when allowed)
 
+Images and videos for connectors that need a public link (for example Telegram): never send files as text; render or copy the file in the connector platform's workbench and pass its upload link, or use a link an earlier connector step returned.
+
 If posting fails because a connection is missing or expired, run the `setup` skill for that channel (reconnect card or guide), keep the post pack ready, and never retry in a loop.
 
 Read the brief's profile: its `autopilot.post` (else `settings/studio.autopilot.post`) and its own `accounts` (rules in `../studio-hub/references/autopilot.md` and `../studio-hub/references/profiles.md`). Post only from the account linked to this profile for that channel, never from another profile's account; name the profile and the account in every scheduled-task prompt and message.
