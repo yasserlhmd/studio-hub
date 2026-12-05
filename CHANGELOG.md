@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.3
+
+- Brand setup shows palette options as colour swatches with a sample post, not codes only.
+- Setup guide is honest about TikTok and Threads on Composio: each needs the user's own developer app; the post pack stays the free default. Threads automatic posting documented.
+
 ## 0.32.2
 
 - Kaggle from a phone tested live: the connector takes the new `KGAT_` token in its single field; a free T4 GPU run finished in about a minute.

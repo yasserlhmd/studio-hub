@@ -34,7 +34,7 @@ Ask with tap options plus free text:
 ## Round 3: look (one message)
 
 - "Do you have brand colors or a logo? Send them, paste color codes, or describe the vibe."
-- If the user has nothing, propose 3 ready palettes that fit the niche (5 colors each: primary, secondary, accent, background, text) and let them tap one. Check text/background contrast is at least 4.5:1.
+- If the user has nothing, propose 3 ready palettes that fit the niche (5 colors each: primary, secondary, accent, background, text) and let them tap one. Check text/background contrast is at least 4.5:1. Show the options as colour swatches, never as hex codes alone: draw them inline where the chat can show a visual (a row of five swatches plus a small sample post per palette), otherwise render one PNG with all options and send it, then ask for the pick.
 - Fonts: do not ask. Default to IBM Plex Sans Arabic + IBM Plex Sans. For a premium or formal tone use Noto Naskh Arabic + Noto Serif. For a playful tone use Tajawal + Poppins. All are free, open fonts.
 - If a logo image is shared, keep it in the conversation and note `logo: "shared in chat"`; logo storage comes in a later version.
 

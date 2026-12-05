@@ -44,10 +44,13 @@ If it doesn't work: the Page was not ticked on the permissions screen (reconnect
 2. For custom thumbnails and long videos, verify the account once: youtube.com/verify (a phone code).
 3. Connect through the connector and pick the channel.
 
-## 6. TikTok and X: what to expect
+## 6. TikTok, X and Threads: what to expect
 
 - TikTok: apps that TikTok has not audited can only direct-post privately, so Content Studio sends the video to the TikTok inbox as a draft instead (upload with publish off, the AI label set when it applies). TikTok notifies the user; they open it, paste the caption from the post pack and post it publicly. One tap instead of a private post.
-- X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price.
+- TikTok setup: on Composio, TikTok has no ready sign-in, so connecting it means creating a free TikTok developer app (developers.tiktok.com, Content Posting API, redirect URL from the Composio page), then entering its client key and secret on the Composio setup page. About 20 minutes, possible from a phone browser. Until then, and for most users, the post pack is the default: video plus caption, posted from the TikTok app in under a minute.
+- X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price, or uses a paid scheduler (see `paid-options.md`).
+- Threads: the connector can post text, images, videos and carousels and read insights, but on Composio it also needs the user's own Meta developer app (developers.facebook.com, Threads API use case, its app ID and secret on the Composio setup page). Until then: post pack.
+- Offer these setups only when the user asks for automatic posting on that channel; the post pack is a complete free route.
 
 ## 7. Free AI inside Claude: the Hugging Face connector
 
