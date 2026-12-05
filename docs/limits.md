@@ -30,8 +30,6 @@ Some Spaces stop offering MCP and the Hugging Face connector disables them. As o
 
 | Job | Space |
 |---|---|
-| Cloned voice reading new scripts (Arabic) | ResembleAI/Chatterbox-Multilingual-TTS |
-| Arabic dialect voice (Gulf setting) | oddadmix/lahgtna-chatterbox-demo |
 | Voice change, same words | hugging-apps/x-vc-voice-conversion, hugging-apps/meanvc2-voice-conversion |
 | Talking photo with lip sync | hugging-apps/leaptalk-talking-head |
 | Lip sync on a video | fffiloni/LatentSync |
@@ -39,6 +37,10 @@ Some Spaces stop offering MCP and the Hugging Face connector disables them. As o
 | Character from new angles | akhaliq/Qwen-Image-Edit-2511-LoRAs-Fast |
 | Short video from a picture | zerogpu-aoti/wan2-2-fp8da-aoti-faster |
 | Quick AI images | evalstate/flux1_schnell |
+
+Voice cloning (Chatterbox Multilingual) and the Arabic dialect voice (Lahgtna) are not in the list: on 5 December 2026 their MCP calls failed with "Not Found" while the Spaces themselves run. The plugin reaches them through its own script route with a free `HF_TOKEN` on a computer, or Kaggle.
+
+Tested live through the connector on 5 December 2026: quick image (seconds), character picture edit (seconds), voice change (10 s of audio in 2.6 s), talking photo (2 s of video in 1.3 s of GPU time) and lip sync on a video all worked.
 
 Remove Plachta/Seed-VC and Qwen/Qwen-Image-Edit from that page: they no longer work as MCP (the plugin's scripts still use Seed-VC directly as a backup). Re-check any time with `python3 install/check_spaces.py`.
 

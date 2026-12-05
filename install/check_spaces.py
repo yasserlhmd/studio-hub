@@ -11,8 +11,8 @@ import urllib.request
 
 # (space, job, needs MCP for the connector route)
 SPACES = [
-    ("ResembleAI/Chatterbox-Multilingual-TTS", "cloned voice reading new scripts (Arabic)", True),
-    ("oddadmix/lahgtna-chatterbox-demo", "Arabic dialect voice, Gulf setting", True),
+    ("ResembleAI/Chatterbox-Multilingual-TTS", "cloned voice (script route; MCP call fails as of 2026-12-05)", False),
+    ("oddadmix/lahgtna-chatterbox-demo", "Arabic dialect voice (script route; MCP call fails as of 2026-12-05)", False),
     ("hugging-apps/x-vc-voice-conversion", "voice change, same words", True),
     ("hugging-apps/meanvc2-voice-conversion", "voice change, second option", True),
     ("hugging-apps/leaptalk-talking-head", "talking photo with lip sync", True),

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.2
+
+- Live tests through the Hugging Face connector: quick image, character picture edit, voice change, talking photo and lip sync all work from a phone. Voice cloning Spaces fail through the connector and use the script route instead. Connector tips added to the skills.
+
 ## 0.31.1
 
 - Setup guide: how to run Hugging Face Spaces from Claude when the gallery connector has them switched off (add the custom connector address instead; works from a phone browser).
