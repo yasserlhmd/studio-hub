@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.7
+
+- Installation guide (English and Arabic): how to make sure Content Studio answers in a new chat, with the `Content Studio:` prefix or `/content-studio:intake`.
+
 ## 0.32.6
 
 - Removed the `icon` field from plugin.json: the marketplace sync flagged it as an unknown key. The icon file stays in `.claude-plugin/` for listings.

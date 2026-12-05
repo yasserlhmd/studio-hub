@@ -126,6 +126,14 @@ When you say "set up my brand", Claude:
 
 Then just say what you want to make.
 
+### Make sure Content Studio answers
+
+Open a **new chat** after installing or updating, so the latest version loads. Then use any of these:
+
+- Start your message with **Content Studio:**, for example `Content Studio: a carousel about my new menu`.
+- Type **/** and pick a skill, for example `/content-studio:intake` for any content request, `/content-studio:setup` to check your setup, or `/content-studio:studio-hub` to open your Studio Hub.
+- Check the reply: Content Studio replies use your active profile and end with a short next step. If Claude answers generically, repeat the request with `/content-studio:intake`.
+
 ## 9. Settings that matter
 
 | Setting | Where | Why |
