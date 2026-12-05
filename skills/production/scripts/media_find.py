@@ -341,7 +341,10 @@ def get(found_path, picks, out_dir, opener=None):
         credits.append(f"{name}: {it['credit']}")
         saved.append({"file": name, "license": it["license"], "credit": it["credit"], "page": it.get("page"),
                       "source": it.get("source"), "credit_required": it.get("credit_required", True)})
-    (out / "CREDITS.txt").write_text("\n".join(credits) + "\n", encoding="utf-8")
+    # keep credits from earlier downloads into the same folder; one line per file
+    prev = (out / "CREDITS.txt").read_text(encoding="utf-8").splitlines() if (out / "CREDITS.txt").exists() else []
+    lines = {ln.split(":", 1)[0]: ln for ln in prev + credits if ln.strip()}
+    (out / "CREDITS.txt").write_text("\n".join(lines.values()) + "\n", encoding="utf-8")
     if failed:
         (out / "FAILED.json").write_text(json.dumps(failed, ensure_ascii=False, indent=1), encoding="utf-8")
     return saved

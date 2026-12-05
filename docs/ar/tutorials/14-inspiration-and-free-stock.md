@@ -2,7 +2,7 @@
 
 # الدرس ١٤: لوحات الإلهام والمواد المجانية
 
-![A moodboard with patterns, palette and free stock sources](../../images/tut-14.jpg)
+![لوحة إلهام مع الأنماط والألوان ومصادر المواد المجانية](../../images/tut-14.jpg)
 
 ## لوحات الإلهام (مثل بنترست لهويتك)
 

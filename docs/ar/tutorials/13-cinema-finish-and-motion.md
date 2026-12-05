@@ -2,7 +2,7 @@
 
 # الدرس ١٣: لمسة سينمائية وموشن جرافيك
 
-![Eleven colour looks, a before and after grade, and an animated icon](../../images/tut-13.jpg)
+![إحدى عشر لون، وقبل وبعد التلوين، وأيقونة متحركة](../../images/tut-13.jpg)
 
 ## تلوين الفيديو والمؤثرات
 

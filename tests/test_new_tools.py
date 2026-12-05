@@ -226,3 +226,27 @@ def test_media_find_retries_429_then_keeps_going(tmp_path):
         {"n": 2, "url": "https://x/ok.webm", "title": "b", "license": "cc0", "credit": "c2"}]}))
     saved = mf.get(found, {1, 2}, tmp_path / "out", opener)
     assert [s["file"] for s in saved] == ["video-02.webm"] and (tmp_path / "out" / "FAILED.json").exists()
+
+
+def test_media_find_credits_add_up_across_downloads(tmp_path):
+    import io
+    import media_find as mf
+    found = tmp_path / "f.json"
+    found.write_text(json.dumps({"kind": "video", "results": [
+        {"n": 1, "url": "https://x/a.webm", "title": "a", "license": "cc0", "credit": "credit A"},
+        {"n": 2, "url": "https://x/b.webm", "title": "b", "license": "by", "credit": "credit B"}]}))
+    op = lambda req, timeout=30: io.BytesIO(b"x")
+    mf.get(found, {1}, tmp_path / "out", op)
+    mf.get(found, {2}, tmp_path / "out", op)
+    mf.get(found, {2}, tmp_path / "out", op)
+    lines = (tmp_path / "out" / "CREDITS.txt").read_text().splitlines()
+    assert lines == ["video-01.webm: credit A", "video-02.webm: credit B"]
+
+
+def test_qa_free_fonts_cover_every_renderer_font():
+    import render
+    src = (ROOT / "skills" / "qa" / "scripts" / "qa.py").read_text()
+    import re as _re
+    block = _re.search(r"OFL_FONTS = \{([^}]*)\}", src, _re.S).group(1)
+    qa_fonts = set(_re.findall(r'"([^"]+)"', block))
+    assert set(render.FONT_PKGS) <= qa_fonts, set(render.FONT_PKGS) - qa_fonts

@@ -2,7 +2,7 @@
 
 # الدرس ١: أول كاروسيل لك
 
-![A finished five-slide carousel for a café, made by Content Studio](../../images/tut-01.jpg)
+![كاروسيل جاهز من خمس شرائح لمقهى، مسوى بأستوديو المحتوى](../../images/tut-01.jpg)
 
 الوقت: ١٥ دقيقة تقريباً، أغلبها شغل Claude.
 

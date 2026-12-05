@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SPECS = json.loads((HERE.parent / "references" / "platform-specs.json").read_text(encoding="utf-8"))
 OFL_FONTS = {"IBM Plex Sans Arabic", "IBM Plex Sans", "Tajawal", "Noto Naskh Arabic", "Noto Serif",
-             "Poppins", "Cairo", "Noto Sans Arabic"}
+             "Poppins", "Cairo", "Noto Sans Arabic", "Readex Pro", "Rubik"}
 EMDASH = "\u2014"
 AR_DIGITS = re.compile(r"[٠-٩۰-۹]")
 LAT_DIGITS = re.compile(r"[0-9]")

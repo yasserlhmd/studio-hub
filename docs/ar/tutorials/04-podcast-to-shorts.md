@@ -2,7 +2,7 @@
 
 # الدرس ٤: من بودكاست أو محاضرة إلى مقاطع قصيرة
 
-![A long recording with three moments picked and cut into vertical shorts](../../images/tut-04.jpg)
+![تسجيل طويل مختار منه ثلاث لحظات ومقصوص لمقاطع عمودية](../../images/tut-04.jpg)
 
 ١. أرسل التسجيل وقول «طلع ريلز من هالحلقة».
 ٢. Claude يحول الكلام لنص مرة وحدة ويقراه كامل.
