@@ -47,7 +47,14 @@ If it doesn't work: the Page was not ticked on the permissions screen (reconnect
 ## 6. TikTok, X and Threads: what to expect
 
 - TikTok: apps that TikTok has not audited can only direct-post privately, so Content Studio sends the video to the TikTok inbox as a draft instead (upload with publish off, the AI label set when it applies). TikTok notifies the user; they open it, paste the caption from the post pack and post it publicly. One tap instead of a private post.
-- TikTok setup: on Composio, TikTok has no ready sign-in, so connecting it means creating a free TikTok developer app (developers.tiktok.com, Content Posting API, redirect URL from the Composio page), then entering its client key and secret on the Composio setup page. About 20 minutes, possible from a phone browser. Until then, and for most users, the post pack is the default: video plus caption, posted from the TikTok app in under a minute.
+- TikTok setup (tested from a phone, about 30 minutes): on Composio, TikTok has no ready sign-in, so the user makes a free TikTok developer app. Do everything in the **Sandbox** (Production needs verified URLs and TikTok review):
+  1. developers.tiktok.com > Manage apps > Create app, type **Other** (cannot be changed later).
+  2. Sandbox tab > Create sandbox. In the sandbox: App details (1024 px icon, category, description, terms and privacy links such as the repo's `docs/terms.md` and `docs/privacy.md`, platform Web, Web URL).
+  3. Sandbox > Add products: **Login Kit** and **Content Posting API**. Login Kit > Web > Redirect URI: the one shown on the Composio form (currently `https://backend.composio.dev/api/v1/auth-apps/add`, no trailing slash). Direct Post optional (unreviewed apps can only post as "Only me").
+  4. Sandbox > Scopes: `user.info.basic`, `user.info.profile`, `user.info.stats`, `video.list`, `video.upload`, `video.publish` (Composio asks for all of them; a missing one gives a "scope" error).
+  5. Sandbox settings > Target users: add the user's TikTok account. Apply changes.
+  6. dashboard.composio.dev > TikTok > Connect account: paste the **sandbox** client key and secret (not the Production ones), Continue, Authorize.
+  TikTok's error page names the wrong field (client_key, redirect_uri or scope). Until this is done, the post pack is the default.
 - X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price, or uses a paid scheduler (see `paid-options.md`).
 - Threads: the connector can post text, images, videos and carousels and read insights, but on Composio it also needs the user's own Meta developer app (developers.facebook.com, Threads API use case, its app ID and secret on the Composio setup page). Until then: post pack.
 - Offer these setups only when the user asks for automatic posting on that channel; the post pack is a complete free route.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.4
+
+- TikTok inbox drafts tested live from a phone. The setup guide now has the exact sandbox steps, the six scopes Composio needs, and what each TikTok error means.
+- Privacy policy and terms pages added (`docs/privacy.md`, `docs/terms.md`) for platform developer apps.
+
 ## 0.32.3
 
 - Brand setup shows palette options as colour swatches with a sample post, not codes only.
