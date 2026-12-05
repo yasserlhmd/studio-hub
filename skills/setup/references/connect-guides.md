@@ -49,29 +49,37 @@ If it doesn't work: the Page was not ticked on the permissions screen (reconnect
 - TikTok: apps that TikTok has not audited can only direct-post privately, so Content Studio sends the video to the TikTok inbox as a draft instead (upload with publish off, the AI label set when it applies). TikTok notifies the user; they open it, paste the caption from the post pack and post it publicly. One tap instead of a private post.
 - X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price.
 
-## 7. Free AI images and video inside Claude (Hugging Face)
+## 7. Free AI inside Claude: the Hugging Face connector
 
-1. Add the Hugging Face connector (card from the registry, or claude.ai > Settings > Connectors > Hugging Face) and sign in with a free Hugging Face account.
-2. Turn on Spaces for the connector: on huggingface.co, open Settings > MCP, and turn on the Spaces tools (add `evalstate/flux1_schnell`, `mcp-tools/Qwen-Image-Fast` and `zerogpu-aoti/wan2-2-fp8da-aoti-faster` if the page asks which Spaces to add).
-3. Back in Claude: "make a test image". Claude checks it works.
+Why: free AI pictures, character pictures, voice change, talking photos and lip sync, on the user's own free Hugging Face allowance (about 5 GPU minutes a day). Works from a phone. The connector in Claude's gallery has Spaces switched off (its address ends in `gradio=none`) and cannot be edited, so add a custom connector instead.
+1. Make a free account on huggingface.co if there is none.
+2. Open claude.ai in a browser (on a phone, turn on the desktop-site view if the menu is cut off) > Plugins (or Settings > Connectors) > **Add** > **Custom connector**.
+3. Server URL: `https://huggingface.co/mcp?login` (nothing after "login"). Name: "Hugging Face Spaces". Keep OAuth and automatic registration. Tap **Add**.
+4. Sign in to Hugging Face. On the permissions screen keep "Do not grant access to any of your organizations" and tap **Authorize**.
+5. On huggingface.co/settings/mcp, under Spaces tools, add the Spaces that `install/check_spaces.py` lists as ok (character pictures, new angles, voice change, Arabic narrator, talking photo, lip sync, short video, quick images). Remove any Space the page says is no longer available as MCP.
+6. If the gallery Hugging Face connector is also added, remove it (its tools would be doubled).
+7. Start a new chat and say "make a test image". Claude checks it works.
 
-If it doesn't work: the connector says invoke is disabled (step 2 not saved yet); "quota exceeded" (the free daily GPU time is used up; it resets 24 hours after first use).
+If it doesn't work: "gradio=none is set" (the gallery connector is still the one in use: step 2 to 6); "Not Found" from one Space (that Space's MCP endpoint is broken; Claude uses the next route); "quota exceeded" (the free daily GPU time is used up; it resets 24 hours after first use).
 
 ## 8. Let Claude's workspace download models (allowed domains)
 
-Why: captions from speech, the clipper and the free voice download their models from huggingface.co, which Claude's workspace blocks by default.
+Why: only the local models (offline Whisper captions, the clipper, the offline narrator voice) download from huggingface.co, which Claude's workspace blocks by default. Groq captions (guide 9) and the Hugging Face connector (guide 7) do not need this.
 1. On a paid individual plan: claude.ai in a web browser > Settings > Capabilities > allowed domains: add `huggingface.co` (and `cdn-lfs.huggingface.co`, `cas-bridge.xethub.hf.co` if downloads still fail).
 2. On a Team or Enterprise plan: ask the organization's admin to add them (Organization settings > Capabilities).
-3. On the Free plan this is not available: use the computer route (guide 10) or attach videos and let Claude caption from the script.
 
-## 9. More free AI images per day (optional)
+## 9. Free keys, entered in a connector's form (phone) or on a computer
 
-- Cloudflare (about 150 images a day free): create a free account at dash.cloudflare.com > AI > Workers AI > "Use REST API": copy the Account ID, create an API token with Workers AI permission. On the computer that runs the tools, set `CF_ACCOUNT_ID` and `CF_API_TOKEN` as environment variables. Never paste the token into the chat.
-- Hugging Face Spaces from Claude: the Hugging Face connector from Claude's gallery runs with Spaces switched off (its address ends in gradio=none), so Spaces can be listed but not run. Fix, from a phone browser or a computer: open claude.ai in the browser > Settings > Connectors > Add custom connector, name it "Hugging Face Spaces", URL `https://huggingface.co/mcp?login`, add, sign in to Hugging Face and allow. Then turn off or disconnect the gallery Hugging Face connector so the tools are not doubled. Start a new chat to load the tools.
-- Hugging Face Spaces in the connector (free, works from a phone): huggingface.co/settings/mcp > Spaces tools, add the Spaces that `install/check_spaces.py` lists as ok (voice clone, Arabic dialect voice, voice change, lip sync, character pictures, short video). Remove any Space the page says is no longer available as MCP. Spaces change, so the plugin checks them before each release.
-- Hugging Face token (your own free GPU allowance): huggingface.co > Settings > Access Tokens > New token (read). Set `HF_TOKEN` on the computer. A free account gets 5 GPU minutes a day (and a few runs); without it, calls share 2 minutes. PRO is not required.
-- Better Arabic captions (free): console.groq.com > API Keys > Create. Set `GROQ_API_KEY` on the computer. The captions tool then uses the large Whisper model (8 hours of audio a day free, no card).
-- Free GPU for voice clone, voice change and large speech models: make a Kaggle account, verify your phone, then kaggle.com > Settings > API > Create New Token. Run `pip install kaggle` and set `KAGGLE_USERNAME` and `KAGGLE_KEY` on the computer. About 30 GPU hours a week, free. Check with `python3 skills/production/scripts/gpu_kaggle.py status`.
+Keys never go in the chat. On a phone, add the matching app to the connector platform (guide 1): Claude sends a link, the user pastes the key into that secure form. On a computer, the same key can be set as an environment variable for the scripts instead.
+
+| Key | What it unlocks | Get it | Phone (connector app) | Computer (environment variable) |
+|---|---|---|---|---|
+| Groq | Large Whisper captions, 8 hours of audio a day, free, no card | console.groq.com > API Keys > Create | groqcloud | `GROQ_API_KEY` |
+| Kaggle | Free GPU about 30 hours a week (voice clone, lip sync, pictures, batches) | Verify your phone in kaggle.com > Settings first, then Settings > API > Create New Token (the downloaded file holds username and key) | kaggle | `KAGGLE_USERNAME`, `KAGGLE_KEY` (or the file in `~/.kaggle/`) |
+| Hugging Face token | Script route to Spaces the connector cannot reach (Chatterbox, Lahgtna Gulf voice) | huggingface.co > Settings > Access Tokens > New token (Read) | not needed with guide 7, except for those Spaces | `HF_TOKEN` |
+| Cloudflare | About 150 extra AI images a day | dash.cloudflare.com > AI > Workers AI > Use REST API (Account ID and a token with Workers AI permission) | not available | `CF_ACCOUNT_ID`, `CF_API_TOKEN` |
+
+If a key was pasted into a chat by mistake: delete it on the provider's site, create a new one, and enter the new one in the form.
 
 ## 10. Tools on your own computer (optional, for heavy video work)
 

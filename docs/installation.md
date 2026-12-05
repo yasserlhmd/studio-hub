@@ -12,13 +12,14 @@ This guide covers every way to install Content Studio, what each setting does, h
 4. [Path C: install from the .plugin file](#4-path-c-install-from-the-plugin-file)
 5. [Path D: a whole team (Team and Enterprise)](#5-path-d-a-whole-team)
 6. [Path E: Claude Code (developers)](#6-path-e-claude-code)
-7. [First run: what happens and what you'll be asked](#7-first-run)
-8. [Settings that matter](#8-settings-that-matter)
-9. [Connecting accounts (optional)](#9-connecting-accounts)
-10. [Updates](#10-updates)
-11. [Tools on your own computer (optional)](#11-tools-on-your-own-computer)
-12. [Removing Content Studio](#12-removing-content-studio)
-13. [Troubleshooting installation](#13-troubleshooting-installation)
+7. [Setup checklist (in order)](#7-setup-checklist-in-order)
+8. [First run: what happens and what you'll be asked](#8-first-run)
+9. [Settings that matter](#9-settings-that-matter)
+10. [Connecting accounts (optional)](#10-connecting-accounts)
+11. [Updates](#11-updates)
+12. [Tools on your own computer (optional)](#12-tools-on-your-own-computer)
+13. [Removing Content Studio](#13-removing-content-studio)
+14. [Troubleshooting installation](#14-troubleshooting-installation)
 
 ## 1. Before you start
 
@@ -51,7 +52,7 @@ Time: about 5 minutes. You use your phone's browser once to install, then the Cl
 5. **Install:** Content Studio appears in the list. Tap **Install**.
 6. **Turn on automatic updates:** on the Content Studio marketplace, open its menu and turn on **Sync automatically**. If you skip this, use **Check for updates** now and then.
 7. **Check the settings** in Settings, then Capabilities: Code execution and file creation on, Artifacts on.
-8. **Switch to the Claude app.** Start a new chat and say **"set up my brand"** («جهز هويتي»). See [First run](#7-first-run).
+8. **Switch to the Claude app.** Start a new chat and say **"set up my brand"** («جهز هويتي»). See [First run](#8-first-run).
 
 Daily use from the phone:
 - Say or type what you want in the Claude app. Voice works too.
@@ -90,9 +91,28 @@ Each member still has their own private Studio Hub. Client and organization prof
 /plugin install content-studio@content-studio
 ```
 
-Update with `/plugin marketplace update`, or turn on background auto-update for this marketplace. The scripts also run directly from a clone of the repository (see [section 11](#11-tools-on-your-own-computer)).
+Update with `/plugin marketplace update`, or turn on background auto-update for this marketplace. The scripts also run directly from a clone of the repository (see [section 12](#12-tools-on-your-own-computer)).
 
-## 7. First run
+## 7. Setup checklist (in order)
+
+Each step only needs the ones above it. Everything after step 3 is optional, and all of it works from a phone browser.
+
+| # | Step | Why | Guide |
+|---|---|---|---|
+| 1 | Settings > Capabilities: Code execution and file creation, Artifacts, web search | Designs, videos and the Studio Hub | Section 9 |
+| 2 | Install from the marketplace, Sync automatically on | Every new version arrives by itself | Path A |
+| 3 | New chat: "set up my brand" | Your Studio Hub and first profile | Section 8 |
+| 4 | Instagram professional, Facebook Page admin, YouTube channel verified | Needed before connecting them | Tutorial 12 |
+| 5 | A connector platform (for example Composio), then each channel | Posting and results for you | Tutorial 12 |
+| 6 | Custom Hugging Face connector `https://huggingface.co/mcp?login`, then its Spaces list, then a new chat | Free AI pictures, character pictures, voice change, lip sync | Section 10 |
+| 7 | Groq key, pasted only into the connector's secure form | Large-model Arabic captions, free | Section 10 |
+| 8 | Kaggle: verify your phone, then the token in the connector's form | Free GPU about 30 hours a week | Section 10 |
+| 9 | Allowed domain `huggingface.co` | Only for offline models in Claude's workspace | Section 9 |
+| 10 | Paid boosts | Only if one pays off for you | [Paid boosts](paid-options.md) |
+
+Say "check my setup" at any time: Claude shows what is done and the next missing step.
+
+## 8. First run
 
 When you say "set up my brand", Claude:
 1. **Checks your setup silently:** which Claude features, connectors and tools you already have. It installs the free Python packages and the browser it needs in its own workspace by itself. You see nothing unless something is missing.
@@ -106,7 +126,7 @@ When you say "set up my brand", Claude:
 
 Then just say what you want to make.
 
-## 8. Settings that matter
+## 9. Settings that matter
 
 | Setting | Where | Why |
 |---|---|---|
@@ -116,16 +136,17 @@ Then just say what you want to make.
 | Sync automatically (marketplace) | Customize, then Plugins, then the marketplace menu | Recommended: new versions arrive by themselves |
 | Studio Hub settings | Studio Hub, Profiles tab | Autopilot per profile, AI media spending, your setup checklist |
 
-## 9. Connecting accounts
+## 10. Connecting accounts
 
 Optional, and only for what you use. Claude guides each one, step by step, and checks it worked:
 - **Posting and results:** a connector platform such as Composio (free to start) for Instagram, Facebook, LinkedIn and YouTube. Instagram must be a professional (Creator or Business) account.
-- **Free AI images and video inside Claude:** the Hugging Face connector, with Spaces turned on in your Hugging Face MCP settings.
+- **Free AI inside Claude (pictures, character pictures, voice change, talking photos, lip sync):** add a **custom** connector with the address `https://huggingface.co/mcp?login` (Plugins, then Add, then Custom connector), sign in, then add the Spaces from [Free limits](limits.md) on huggingface.co/settings/mcp, and start a new chat. The Hugging Face connector in Claude's gallery has Spaces switched off and cannot be edited, so use the custom one and remove the gallery one.
+- **Free keys from a phone:** Groq (captions) and Kaggle (free GPU) are added as apps in the connector platform; Claude sends a link and you paste the key into that secure form. Verify your phone on Kaggle first. Never paste a key into the chat; if it happens, delete it on the provider's site and make a new one.
 - **More free stock:** free keys for Pixabay or Freesound, kept on your own computer, never in chat.
 
 Full walkthrough, including the hard parts and honest limits (TikTok, X): [Tutorial 12](tutorials/12-connect-your-accounts.md).
 
-## 10. Updates
+## 11. Updates
 
 - **Marketplace with Sync automatically:** nothing to do. New versions install by themselves.
 - **Marketplace without it:** Customize, then Plugins, then **Check for updates** on the Content Studio marketplace.
@@ -133,11 +154,11 @@ Full walkthrough, including the hard parts and honest limits (TikTok, X): [Tutor
 - **After any update,** the next time you open your studio, the Studio Hub page upgrades itself (all data kept) and shows a short "New in Content Studio" note once.
 - Release notes: [CHANGELOG.md](../CHANGELOG.md) and the GitHub releases page. How releases are made: [updates.md](updates.md).
 
-## 11. Tools on your own computer
+## 12. Tools on your own computer
 
 Optional. Useful for very long videos, working offline, or when a model cannot download in Claude's workspace.
 
-### 11.1 Install Python and FFmpeg
+### 12.1 Install Python and FFmpeg
 
 | System | Python 3.10+ | FFmpeg |
 |---|---|---|
@@ -149,18 +170,18 @@ Optional. Useful for very long videos, working offline, or when a model cannot d
 
 On Windows, open a new terminal after installing so the commands are found.
 
-### 11.2 Get the plugin folder
+### 12.2 Get the plugin folder
 
 Clone the repository (`git clone https://github.com/yasserlhmd/studio-hub`), or unzip the `.plugin` file (it is a zip) into a folder. Open a terminal in that folder.
 
-### 11.3 Private Python environment (recommended)
+### 12.3 Private Python environment (recommended)
 
 ```bash
 python3 -m venv ~/.content-studio
 source ~/.content-studio/bin/activate        # Windows: %USERPROFILE%\.content-studio\Scripts\activate
 ```
 
-### 11.4 Install and check
+### 12.4 Install and check
 
 ```bash
 python3 install/check.py --install           # free packages and the Chromium browser
@@ -171,7 +192,7 @@ python3 install/check.py --json              # the same, for Claude (also tests 
 
 First-use downloads: speech model `small` about 500 MB (`medium`, better for dialects, about 1.5 GB); cutout model about 180 MB; each voice about 60 MB; lottie-web about 1 MB.
 
-### 11.5 Try the tools
+### 12.5 Try the tools
 
 ```bash
 # captions in your brand accent colour
@@ -196,9 +217,9 @@ python3 skills/clipper/scripts/clip.py cut episode.mp4 --clips work/clips.json -
 
 Every script explains itself with `--help`.
 
-### 11.6 Optional free keys
+### 12.6 Optional free keys
 
-Set them in your shell profile (never paste them into a chat):
+From a phone, Groq and Kaggle keys go into the connector platform's secure form instead (section 10); the variables below are the computer route. Set them in your shell profile (never paste them into a chat):
 ```bash
 export PIXABAY_KEY=...        # pixabay.com/api/docs
 export FREESOUND_KEY=...      # freesound.org/apiv2/apply
@@ -210,14 +231,14 @@ export KAGGLE_USERNAME=... KAGGLE_KEY=...   # kaggle.com > Settings > API: free 
 
 Which one helps with what is in [Free limits and the way around them](limits.md).
 
-## 12. Removing Content Studio
+## 13. Removing Content Studio
 
 1. Customize, then Plugins: uninstall Content Studio, and remove its marketplace if you added one.
 2. Your Studio Hub page and its data stay in your artifacts until you delete the page.
 3. Disconnect any accounts from your connector platform if you no longer want them linked to Claude.
 4. Scheduled tasks Content Studio created (results check-ins, weekly radar) can be stopped from Claude's scheduled tasks list.
 
-## 13. Troubleshooting installation
+## 14. Troubleshooting installation
 
 | Problem | Fix |
 |---|---|
@@ -226,7 +247,7 @@ Which one helps with what is in [Free limits and the way around them](limits.md)
 | Content Studio doesn't respond to "set up my brand" | Start a new chat after installing; check the plugin is enabled in Customize, then Plugins |
 | "Code execution is off" or no images are made | Settings, then Capabilities: turn on Code execution and file creation |
 | No Studio Hub page appears | Turn on Artifacts; then say "open my studio" |
-| Captions or the free voice say a download is blocked | Allow `huggingface.co` (section 8), or use the computer tools (section 11), or attach the video and Claude captions from the script |
+| Captions or the free voice say a download is blocked | Use Groq captions (section 10), allow `huggingface.co` (section 9), or use the computer tools (section 12), or attach the video and Claude captions from the script |
 | An old version keeps loading | Customize, then Plugins, then Check for updates; if you installed from a file, upload the new file |
 | Two copies of Content Studio | Remove the older one in Customize, then Plugins. Your data is not affected |
 

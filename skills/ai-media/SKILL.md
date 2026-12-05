@@ -20,7 +20,7 @@ Always use what the user already has first: their own photos and footage, then t
    - `ask` (default): free routes first; if they are used up, show the paid option with its price and wait for a yes.
    - `paid`: free first, then paid without asking while this month's spend stays under `settings/studio.ai_budget.monthly_cap_usd` (default 5). Over the cap: ask.
    Free routes, in order:
-   - Inside Claude: the user's Hugging Face connector (`dynamic_space`, FLUX.1 schnell or Qwen-Image for images, Wan 2.2 for image to video), when its Spaces tools are switched on. If the call says invoke is disabled, tell the user once: "Turn on Spaces in your Hugging Face MCP settings to make free AI images here."
+   - Inside Claude: the user's Hugging Face connector (`dynamic_space`, FLUX.1 schnell or Qwen-Image for images, Wan 2.2 for image to video), when it can run Spaces (setup guide 7).
    - A code sandbox with internet (for example the connector's workbench) or the user's computer: `ai_media.py image ... --provider auto` (Cloudflare free tier if set up, then Hugging Face, then Pollinations). Copy `ai_media.py` there as text when needed.
    - Paid (only as allowed above): the connector's image and video tools (Gemini image, MiniMax image, Gemini video). Always state the cost before running, record it as `cost_usd` in the record, and add it to `settings/studio.ai_budget.spent` for the month and to `ai_budget.by_profile[<profile>]` (so client work can be billed).
 2. **Write the prompt.** One clear scene: subject, setting, light, angle, mood, brand colours as plain words ("warm sand background, deep green accents"). Always end with "no text, no letters, no logos". Never ask the model for Arabic or English words inside the image: text goes on top in production, where it is correct and in the brand font. Size: 1080x1350 for feed, 1080x1920 for stories and reels, 1080x1080 for square.
@@ -43,6 +43,6 @@ Always use what the user already has first: their own photos and footage, then t
 
 ## Free Spaces through the Hugging Face connector
 
-If the Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If invoke is switched off, tell the user once: huggingface.co/settings/mcp, turn on Spaces tools.
+If a Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If a call says invoke is disabled ("gradio=none"), the user has the gallery connector: give setup guide 7 once (add the custom connector `https://huggingface.co/mcp?login`).
 
 Connector tips (tested live): call Spaces through the connector's general Space tool (dynamic_space invoke) and pass files as public URLs, including URLs that an earlier Space returned; the per-Space tools reject file inputs. Image Spaces return the picture inline as base64, so ask for modest sizes (about 768 px) and save the result to a file. Chatterbox and Lahgtna voice Spaces fail through the connector; use the script route (HF_TOKEN or Kaggle) for them.

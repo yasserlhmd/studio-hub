@@ -291,3 +291,18 @@ def test_segment_only_transcript_gets_estimated_word_times():
     assert [w["word"] for w in ws] == ["هلا", "والله", "يا", "جماعة"]
     assert ws[0]["start"] == 0.0 and abs(ws[1]["end"] - 2.0) < 0.01 and ws[2]["start"] == 2.0
     assert all(w.get("estimated") for w in ws)
+
+
+def test_kaggle_connector_route_code_compiles_and_fetches_urls():
+    for job, urls in (("asr", {"input": "https://x.hf.space/a.wav"}), ("talk", {"input": "https://x/f.mp4", "audio": "https://x/a.wav"}),
+                      ("say", {"voice": "https://x/v.wav"}), ("convert", {"input": "https://x/s.wav", "voice": "https://x/v.wav"}),
+                      ("image", {"input": "https://x/p.png"})):
+        code, meta = K.kernel_from_urls(job, urls, {"lang": "ar", "lines": ["سطر"], "prompt": "p"}, "someone")
+        compile(code, job, "exec")
+        assert meta["slug"] == f"someone/content-studio-{job}" and meta["enableGpu"] and meta["isPrivate"]
+        assert "urlopen" in code and urls[next(iter(urls))] in code
+    try:
+        K.kernel_from_urls("asr", {"input": "file:///etc/passwd"}, {})
+    except ValueError:
+        return
+    raise AssertionError("non-https input accepted")

@@ -22,6 +22,10 @@ Jobs
   python gpu_kaggle.py asr talk.mp4 --lang ar --out work/asr
   python gpu_kaggle.py say script.txt --voice me.wav --lang ar --out work/say
   python gpu_kaggle.py status
+
+Phone route (no computer, no kaggle tool): when Kaggle is connected in a connector (for example
+Composio's kaggle), print the notebook code with inputs fetched from public links and push it through
+the connector:  python gpu_kaggle.py emit asr --url input=https://... --param lang=ar
 """
 import argparse
 import json
@@ -194,6 +198,38 @@ def build(job, files, params, user, workdir):
     return data, code, kid
 
 
+URL_PREFIX = r'''
+import json, os, subprocess, sys, urllib.request
+IN = "/kaggle/working/in"; OUT = "/kaggle/working"
+os.makedirs(IN, exist_ok=True)
+JOB = json.loads(%r)
+for key, url in JOB.pop("_urls").items():
+    name = key + os.path.splitext(url.split("?")[0])[1].lower()
+    req = urllib.request.Request(url, headers={"User-Agent": "content-studio"})
+    open(os.path.join(IN, name), "wb").write(urllib.request.urlopen(req, timeout=300).read())
+    JOB[key] = name
+def pip(*a): subprocess.run([sys.executable, "-m", "pip", "install", "-q", *a], check=True)
+def done(**kw):
+    json.dump(dict(JOB, **kw), open(os.path.join(OUT, "result.json"), "w"), ensure_ascii=False, indent=1)
+import glob
+'''
+
+
+def kernel_from_urls(job, urls, params, user="me"):
+    """Notebook code and push metadata for the connector route: inputs come from public links
+    (for example a link an earlier Space returned), so no dataset upload is needed."""
+    if job not in JOBS:
+        raise ValueError(f"unknown job {job}")
+    bad = [k for k, u in urls.items() if not str(u).startswith("https://")]
+    if bad:
+        raise ValueError(f"inputs must be https links: {bad}")
+    code = URL_PREFIX % json.dumps(dict(params, job=job, _urls=urls), ensure_ascii=False) + JOBS[job]
+    meta = {"slug": f"{user}/content-studio-{job}", "newTitle": f"content-studio-{job}", "text": code,
+            "language": "python", "kernelType": "script", "isPrivate": True, "enableGpu": True,
+            "enableInternet": True, "datasetDataSources": [], "competitionDataSources": [], "kernelDataSources": []}
+    return code, meta
+
+
 def _run(cmd, runner=None):
     r = (runner or subprocess.run)(cmd, capture_output=True, text=True)
     if r.returncode != 0:
@@ -272,7 +308,17 @@ def main():
     i = sub.add_parser("image"); i.add_argument("ref"); i.add_argument("--prompt", required=True)
     i.add_argument("--count", type=int, default=1); i.add_argument("--out", required=True)
     sub.add_parser("status")
+    e = sub.add_parser("emit", help="print the push body for the connector route")
+    e.add_argument("job", choices=sorted(JOBS)); e.add_argument("--url", action="append", default=[], help="key=https://...")
+    e.add_argument("--param", action="append", default=[], help="key=value"); e.add_argument("--user", default="me")
     x = ap.parse_args()
+    if x.cmd == "emit":
+        urls = dict(u.split("=", 1) for u in x.url)
+        params = dict(p.split("=", 1) for p in x.param)
+        if "lines" in params:
+            params["lines"] = split_lines(params["lines"])
+        print(json.dumps(kernel_from_urls(x.job, urls, params, x.user)[1], ensure_ascii=False))
+        return
     try:
         if x.cmd == "status":
             ok, why = ready()

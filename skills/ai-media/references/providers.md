@@ -6,7 +6,7 @@ Checked December 2026. Free allowances change; when a route fails with a quota m
 
 | Route | Makes | Free allowance | Setup | Notes |
 |---|---|---|---|---|
-| Hugging Face connector (inside Claude) | Images (FLUX.1 schnell, Qwen-Image, FLUX Krea), image editing, background removal, image to video (Wan 2.2) | Shared free GPU time per day (a few minutes: several images and 1 to 3 clips) | Turn on Spaces in the Hugging Face MCP settings | Nothing to install. Best route for people who only use Claude. |
+| Hugging Face connector (inside Claude) | Images (FLUX.1 schnell, Qwen-Image, FLUX Krea), image editing, background removal, image to video (Wan 2.2) | Shared free GPU time per day (a few minutes: several images and 1 to 3 clips) | Add the custom Hugging Face connector and its Spaces list (setup guide 7) | Nothing to install. Best route for people who only use Claude. |
 | Hugging Face Spaces (`ai_media.py --provider hf`, `video`) | Images, image to video | Same daily GPU time; no account needed, a free account and `HF_TOKEN` give more | `pip install gradio_client` | Tested: image in about 8 s, a 3 s clip in about 50 s. |
 | Cloudflare Workers AI (`--provider cloudflare`) | Images (FLUX.1 schnell) | 10,000 neurons a day, about 150 images | Free Cloudflare account: `CF_ACCOUNT_ID`, API token with Workers AI permission in `CF_API_TOKEN` | Most images per day for free. Square output, cropped to size. |
 | Pollinations.ai (`--provider pollinations`) | Images (FLUX) | No account: one image every 15 s at draft size | None; free sign-up gives `POLLINATIONS_TOKEN` for full size | Always available fallback. Without a token the image is about 700 px wide and upscaled: fine for backgrounds, soft for full-screen photos. |

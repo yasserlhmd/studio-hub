@@ -25,7 +25,7 @@ Never make images or videos of a public figure, a celebrity, a politician, a chi
 
 | Want | Command | Notes |
 |---|---|---|
-| A new image in a new place | `image --id ID --prompt "in a bright cafe, holding a cup" --out dir` | Qwen-Image-Edit (Apache-2.0), keeps the face and look |
+| A new image in a new place | `image --id ID --prompt "in a bright cafe, holding a cup" --out dir` | FLUX.2 klein edit (Apache-2.0), keeps the face and look; Qwen-Image-Edit-2511 for new angles; Kaggle as backup |
 | The character saying a voice track | `talk --id ID --audio vo.wav --out talk.mp4` | Lip-synced on a free Space (about 9 s per part, joined); if the free allowance is out, a moving still with the voice, clearly marked not lip-synced |
 | A short clip from a new image | `scene --id ID --image new.png --prompt "turns and smiles" --out clip.mp4` | Wan 2.2 (Apache-2.0), 3 to 5 seconds |
 
@@ -47,6 +47,6 @@ Free routes first. Suggest the paid option only on a real trigger, with the pric
 
 ## Free Spaces through the Hugging Face connector
 
-If the Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If invoke is switched off, tell the user once: huggingface.co/settings/mcp, turn on Spaces tools.
+If a Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If a call says invoke is disabled ("gradio=none"), the user has the gallery connector: give setup guide 7 once (add the custom connector `https://huggingface.co/mcp?login`).
 
 Connector tips (tested live): call Spaces through the connector's general Space tool (dynamic_space invoke) and pass files as public URLs, including URLs that an earlier Space returned; the per-Space tools reject file inputs. Image Spaces return the picture inline as base64, so ask for modest sizes (about 768 px) and save the result to a file. Chatterbox and Lahgtna voice Spaces fail through the connector; use the script route (HF_TOKEN or Kaggle) for them.

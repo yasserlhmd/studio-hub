@@ -37,7 +37,7 @@
    "id": "voice",
    "bpmn": "P21,P32",
    "name": "Voiceover and cloned voice",
-   "free": "Piper voices; your cloned voice on a free Kaggle GPU (Chatterbox); voice change with Seed-VC",
+   "free": "Piper voices; your cloned voice on a free Kaggle GPU (Chatterbox); voice change with X-VC",
    "paid": {
     "name": "ElevenLabs Starter (instant voice clone, commercial use)",
     "price": "$6 a month; Creator $22 adds a professional clone",

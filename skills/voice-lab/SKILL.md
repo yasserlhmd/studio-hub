@@ -46,7 +46,7 @@ Then hand the audio to `voiceover` (slide timing, music ducking) or to productio
 ## Free routes and limits
 
 - `clean`: FFmpeg only, offline, unlimited.
-- `convert`: Seed-VC on a free Hugging Face Space (GPL-3.0 code), then Chatterbox VC (MIT) on the user's computer.
+- `convert`: X-VC (MIT), then MeanVC2 (Apache-2.0) on free Hugging Face Spaces, then Seed-VC (GPL-3.0 code), then Kaggle, then Chatterbox VC (MIT) on the user's computer.
 - `say`: Chatterbox Multilingual (MIT, Arabic, zero-shot cloning; outputs carry an inaudible watermark) on a free Space, then the same model on the user's computer (`pip install chatterbox-tts "setuptools<81"`; needs about 6 GB of memory, so the script skips it on smaller machines rather than run for hours).
 - Free Spaces share a small daily GPU allowance. When it runs out, the script says so: offer to try later, to use the user's computer, or to keep the user's own cleaned voice. A free Hugging Face token (set on their computer, never pasted in chat) gives more.
 
@@ -64,7 +64,7 @@ Free routes first. Suggest the paid option only on a real trigger, with the pric
 
 ## Free Spaces through the Hugging Face connector
 
-If the Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If invoke is switched off, tell the user once: huggingface.co/settings/mcp, turn on Spaces tools.
+If a Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If a call says invoke is disabled ("gradio=none"), the user has the gallery connector: give setup guide 7 once (add the custom connector `https://huggingface.co/mcp?login`).
 
 Connector tips (tested live): call Spaces through the connector's general Space tool (dynamic_space invoke) and pass files as public URLs, including URLs that an earlier Space returned; the per-Space tools reject file inputs. Image Spaces return the picture inline as base64, so ask for modest sizes (about 768 px) and save the result to a file. Chatterbox and Lahgtna voice Spaces fail through the connector; use the script route (HF_TOKEN or Kaggle) for them.
 

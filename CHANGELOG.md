@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.32.0
+
+- Setup for a new account is one ordered checklist (installation guide, Arabic guide and the setup skill), with what each step needs first. Every step works from a phone browser.
+- Hugging Face setup now uses the custom connector (`https://huggingface.co/mcp?login`); the gallery connector has Spaces switched off. The old duplicate Hugging Face guides are merged into one.
+- Groq and Kaggle keys can be entered from a phone in the connector platform's secure form; the computer environment variables stay as an alternative.
+- Kaggle GPU from a phone: `gpu_kaggle.py emit` builds a notebook that fetches its inputs from public links, ready to push through a Kaggle connector.
+- Setup check now looks for Groq and Kaggle connections and spots the Spaces-off Hugging Face connector.
+- Requirements table, tools and licences, and skill notes updated to the tested Spaces (FLUX.2 klein, X-VC, Bayan, LatentSync, LeapTalk).
+
 ## 0.31.4
 
 - Captions from a connector transcript that has sentence timings but no word timings now work: word times are estimated within each sentence (tested live with Groq on an 18-minute Kuwaiti talk).

@@ -10,12 +10,13 @@ Assume nothing: a new user may have no connectors, no other plugins and no tools
 Files in this skill's folder:
 - `references/requirements.md`: every job, what it needs, the options in order of preference, and the fallback.
 - `references/connect-guides.md`: step-by-step guides for the hard parts, in plain words.
+- `references/requirements.md` also has the setup order and what each step depends on: follow it when offering missing items, so a step is never offered before the one it needs.
 
 ## Step 1: Inventory, silently
 
 Never ask what you can see. Check, in one pass, without telling the user each check:
 1. **Claude features in this conversation:** artifact tools (needed for the Studio Hub), scheduled tasks, web search, a code workspace, phone tools (calendar, reminders), the desktop bridge to the user's computer, browser tools. A tool that is only deferred counts as available.
-2. **Connectors already connected:** look at the tool names in this session (for example `Composio`, `Windsor`, `Hugging_Face`, `Canva`, `Google_Drive`). For a connector platform like Composio, list which apps are linked (its connection list or search tool).
+2. **Connectors already connected:** look at the tool names in this session (for example `Composio`, `Windsor`, `Canva`, `Google_Drive`, and any Hugging Face connector). For a connector platform like Composio, list which apps are linked, including the free-key apps `groqcloud` and `kaggle`. For Hugging Face: if its Space tools exist but a test call says "gradio=none", it is the gallery connector: offer guide 7 (custom connector).
 3. **Plugins and skills already installed:** look at the skills list. Note any other content or social media plugin. Never install a second copy of Content Studio, and never install a plugin whose job another installed one already does.
 4. **The code workspace:** run `python3 install/check.py --json` from the plugin folder. It reports Python packages, FFmpeg, and whether the model download hosts are reachable. Install missing Python packages and the Chromium browser in the workspace yourself, quietly, the first time a step needs them (`--install`); this needs no permission and costs nothing.
 5. **The user's computer** (only if the desktop bridge is connected): the same check there, with `device_bash`.

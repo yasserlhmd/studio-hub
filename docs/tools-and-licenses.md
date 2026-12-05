@@ -39,8 +39,11 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | Freesound | Sound effects (free key) | Each sound keeps its CC licence (CC0, CC BY, CC BY-NC; NC kept out of business posts) |
 | Are.na | Inspiration references only, never posted | Each image belongs to its owner |
 | Chatterbox Multilingual and Chatterbox VC (Resemble AI) | Cloned voice for new scripts, voice conversion on a computer | MIT; outputs carry an inaudible watermark |
-| Seed-VC | Another voice with the same pronunciation, on a free Space | GPL-3.0 code (used as a hosted Space, not bundled) |
-| Qwen-Image-Edit | New images of a registered character | Apache-2.0 |
+| X-VC, MeanVC2 | Another voice with the same pronunciation, on free Spaces | MIT, Apache-2.0 |
+| Seed-VC | Voice change backup on a free Space | GPL-3.0 code (used as a hosted Space, not bundled) |
+| Bayan Arabic TTS | Arabic narrator voice on a free Space, then voice change | NVIDIA open model licence (see its model card) |
+| LatentSync | Lip sync on a free Space or Kaggle | Code Apache-2.0, weights OpenRAIL++ |
+| FLUX.2 klein, Qwen-Image-Edit-2511 | New images and angles of a registered character | Apache-2.0 |
 | LeapTalk talking head | Talking videos from a portrait and a voice track, on a free Space | See its model card; hosted Space, not bundled |
 | YuNet face detector (OpenCV Zoo) | Face-following crops, choosing reference stills | MIT |
 | Mermaid | The process map on the roadmap page | MIT |

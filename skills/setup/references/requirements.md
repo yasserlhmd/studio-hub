@@ -11,11 +11,13 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | Automatic posting | Optional | A connector platform with publishing tools for the channel (for example Composio) | Post pack + reminder; the user taps post |
 | Reading results and comments | Optional | The same connector that posts > a read-only analytics connector (for example Windsor.ai) | Insight screenshots |
 | Weekly trend radar and results check-ins | Optional | Scheduled tasks (built in) | Run on request ("check trends") |
-| Free AI images and video | Optional | Hugging Face connector with Spaces switched on > `ai_media.py` in a workspace or computer with internet | Free media finder, vector art, motion from stills |
+| Free AI images and video | Optional | Custom Hugging Face connector (`https://huggingface.co/mcp?login`, guide 7) > `ai_media.py` in a workspace or computer with internet | Free media finder, vector art, motion from stills |
 | Paid AI media | Never required | Connector platform's paid image and video tools | Free routes |
-| Captions, clipper, voiceover models | Optional | Claude's workspace with `huggingface.co` allowed > the user's computer (`install/check.py --models`) | Captions typed from the script; the user's own voice |
-| Voice lab: another voice or a cloned voice | Optional | Free Hugging Face Spaces (Seed-VC, Chatterbox Multilingual) > Chatterbox on the user's computer | The user's own cleaned reading (always free) |
-| Character lab: new images and talking videos | Optional | Free Hugging Face Spaces (Qwen-Image-Edit, LeapTalk, Wan 2.2) | A moving still with the voice; filming for real |
+| Captions from speech | Optional | Groq in a connector (large Whisper, free key, guide 9) > `GROQ_API_KEY` on a computer > local Whisper in Claude's workspace with `huggingface.co` allowed (guide 8) | Captions typed from the script |
+| Clipper and narrator voice models | Optional | Claude's workspace with `huggingface.co` allowed (guide 8) > the user's computer (`install/check.py --models`) | The user's own voice; cut by hand |
+| Voice lab: another voice or a cloned voice | Optional | Hugging Face connector: Arabic narrator (Bayan) then X-VC voice change > Kaggle in a connector or on a computer (Chatterbox) > `HF_TOKEN` script route (Chatterbox, Lahgtna Gulf) | The user's own cleaned reading (always free) |
+| Character lab: new images and talking videos | Optional | Hugging Face connector (FLUX.2 klein edit, LeapTalk, LatentSync, Wan 2.2) > Kaggle (FLUX.2 klein, LatentSync) | A moving still with the voice; filming for real |
+| Heavy GPU jobs (long voice scripts, batches) | Optional | Kaggle in a connector (phone, `gpu_kaggle.py emit`) > Kaggle tool on a computer (`gpu_kaggle.py`) | Hugging Face Spaces, a few runs a day |
 | Photo cutouts | Optional | Workspace or computer with GitHub reachable (model downloads once) | Photos used as they are |
 | The user's own files and footage | Optional | Attach in chat > the desktop app's connected folders | Attach in chat |
 
@@ -30,6 +32,25 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | TikTok | Any account. Unaudited apps can only direct-post privately. | Send the video to the TikTok inbox as a draft (upload, publish off) and give the caption in the post pack; the user posts it publicly from the TikTok notification. Direct posting only when the connector says public posting is allowed. |
 | X | Posting through the API is paid per post (about $0.015, or $0.20 with a link, in 2026). | Default to the post pack; post automatically only if the user turns it on knowing the price. |
 | Threads, Snapchat | Not covered by the usual connectors. | Post pack. |
+
+## Order and dependencies (a new paid account)
+
+Set up in this order; each step only needs the ones before it. Nothing after step 2 is required.
+
+| # | Step | Needs first | Where | Phone? |
+|---|---|---|---|---|
+| 1 | Capabilities: code execution and file creation, artifacts, web search | A paid plan | claude.ai > Settings > Capabilities | Yes (browser) |
+| 2 | Install Content Studio from the marketplace, Sync automatically on | 1 | claude.ai > Customize > Plugins (guide 12) | Yes (browser) |
+| 3 | First run: "set up my brand" (Studio Hub and first profile) | 2 | Any chat | Yes (app) |
+| 4 | Social accounts ready: Instagram professional, Facebook Page admin, YouTube channel verified | none | Each app (guides 2, 3, 5) | Yes (apps) |
+| 5 | Connector platform (Composio) and each channel | 4 | Registry card or Settings > Connectors (guide 1) | Yes |
+| 6 | Hugging Face: custom connector, then the Spaces list, then a new chat | A free Hugging Face account | claude.ai > Plugins > Add > custom connector (guide 7) | Yes (browser) |
+| 7 | Groq key, entered in the connector's form | 5, a free Groq account | console.groq.com, then the connector link (guide 9) | Yes |
+| 8 | Kaggle: phone verification, then the token in the connector's form | 5, a Kaggle account | kaggle.com > Settings (guide 9) | Yes |
+| 9 | Allowed domains (only for local models in Claude's workspace) | 1 | Settings > Capabilities (guide 8) | Yes (browser) |
+| 10 | Paid boosts, only when one pays off | 5 | See `paid-options.md` | Yes |
+
+A computer is optional at every step: it adds heavy local video work and environment variables for the scripts (guide 10).
 
 ## No duplicates
 
