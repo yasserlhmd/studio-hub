@@ -1,6 +1,6 @@
 {
   "name": "content-studio",
-  "version": "0.32.5",
+  "version": "0.32.6",
   "description": "A free, open, Arabic-first content studio for Claude: one sentence of intention becomes a researched, designed, checked and posted piece, with a Studio Hub dashboard, profiles, trends, captions, clipper, voiceover, free-first AI media, results, autopilot, and voice and character labs.",
   "author": {
     "name": "Content Studio contributors"
@@ -20,6 +20,5 @@
     "voiceover"
   ],
   "repository": "https://github.com/yasserlhmd/studio-hub",
-  "homepage": "https://github.com/yasserlhmd/studio-hub",
-  "icon": ".claude-plugin/icon.png"
+  "homepage": "https://github.com/yasserlhmd/studio-hub"
 }

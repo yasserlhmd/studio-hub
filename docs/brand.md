@@ -10,7 +10,7 @@ A post card with a saffron header, three slides (one playing) and a gold spark t
 
 | File | Use |
 |---|---|
-| [`assets/brand/app-icon.svg`](../assets/brand/app-icon.svg) | App icon on Studio Green (also `.claude-plugin/icon.png`, 1024 px) |
+| [`assets/brand/app-icon.svg`](../assets/brand/app-icon.svg) | App icon on Studio Green (also `.claude-plugin/icon.png`, 1024 px, for listings; not read from plugin.json) |
 | [`assets/brand/mark.svg`](../assets/brand/mark.svg) | The mark alone, transparent |
 | [`assets/brand/logo-en-light.svg`](../assets/brand/logo-en-light.svg) / [`logo-en-dark.svg`](../assets/brand/logo-en-dark.svg) | English logo for light and dark grounds |
 | [`assets/brand/logo-ar-light.svg`](../assets/brand/logo-ar-light.svg) / [`logo-ar-dark.svg`](../assets/brand/logo-ar-dark.svg) | Arabic logo, «استوديو المحتوى», mark on the right |

@@ -33,28 +33,77 @@ Claude can post to a Facebook **Page** you manage, not to a personal profile. On
 - **LinkedIn:** your personal profile works straight away. For a company page you need to be a page admin.
 - **YouTube:** you need a channel. Verify your account once at youtube.com/verify to unlock custom thumbnails and long videos.
 
-## 5. TikTok and X: honest limits
+## 5. X: posting costs money
 
-- **TikTok:** apps that TikTok hasn't audited can't post publicly, so Claude sends the video to your TikTok inbox as a draft. TikTok notifies you; open it, paste the caption from the post pack and post.
-- **X:** posting through X's API costs money per post. Content Studio keeps X on the post pack unless you turn it on knowing the price.
+Posting through X's API is charged per post. Content Studio keeps X on the post pack (video, image and caption ready to post yourself) unless you choose a paid option knowing the price.
 
-## 6. Free AI images inside Claude
+## 6. TikTok drafts (optional, about 30 minutes)
 
-1. Add the **Hugging Face** connector and sign in with a free account.
-2. On huggingface.co: **Settings, then MCP**, and turn on **Spaces**.
-3. Say **"make a test image"**.
+TikTok has no one-tap sign-in on the connector, so you make a small free TikTok developer app once. Claude then sends each approved video to your TikTok inbox as a draft; you add a sound and tap Post. Until you do this, you get a post pack.
 
-## 7. Captions, clipper and voice models
+1. On **developers.tiktok.com**, log in with the TikTok account you post from. **Manage apps**, then **Create app**, type **Other** (it can't be changed later).
+2. Switch to the **Sandbox** tab and create a sandbox. Do every step below inside the sandbox. Production needs TikTok's review and verified websites.
+3. **App details:** a 1024 x 1024 icon, a category, one line of description, terms and privacy links (Content Studio's own pages work: `github.com/yasserlhmd/studio-hub/blob/main/docs/terms.md` and `.../privacy.md`), platform **Web**, and a website link.
+4. **Add products:** **Login Kit** and **Content Posting API**.
+5. **Login Kit, Web, Redirect URI:** copy it from the connector's TikTok setup form (it starts with `https://backend.composio.dev/`). Exact match, no slash at the end.
+6. **Scopes:** `user.info.basic`, `user.info.profile`, `user.info.stats`, `video.list`, `video.upload`, `video.publish`.
+7. **Target users:** add your TikTok username. Tap **Apply changes**.
+8. In the connector's TikTok setup form, paste the **sandbox** client key and secret (not the Production ones), then **Continue** and **Authorize**.
 
-These download free models from huggingface.co, which Claude's workspace blocks by default.
+**If TikTok shows "Something went wrong",** the page names the field to fix:
+
+| It names | Fix |
+|---|---|
+| client_key | You used the Production key, or added a space. Copy the Sandbox key again. |
+| redirect_uri | The address isn't saved in the Sandbox's Login Kit, or differs by one character. |
+| scope | A scope from step 6 is missing in the Sandbox. |
+
+**Direct Post** can stay off. TikTok only lets unreviewed apps post as "Only me", so the inbox draft is the better route.
+
+## 7. Threads (optional, about 25 minutes)
+
+Threads also needs your own free Meta app, once.
+
+1. On **developers.facebook.com**, choose **Continue with Facebook** using the account linked to your Instagram, and register as a developer.
+2. **My Apps**, then **Create App**. Tick **only** "Access the Threads API". Choose "I don't want to connect a business portfolio yet".
+3. **Use cases, Customize, Permissions:** add every Threads permission. In development mode they need no review, and a missing one breaks the sign-in.
+4. **Settings, Redirect Callback URLs:** paste the address from the connector's Threads setup form, then press **Enter** so it becomes a tag. Put the same address in the Uninstall and Delete boxes. **Save**.
+5. **App roles, Roles, add person:** choose **Threads Tester** and type your Threads username. In the Threads app, accept it: Settings, Account, Website permissions, Invites.
+6. Copy the **Threads app ID** and **Threads app secret** into the connector's Threads form. On a phone the secret box can be tiny: try **App settings, Basic**, or zoom the page out. Never tap **Reset**.
+7. **Continue**, then **Allow**. If the Threads login keeps looping, log in at threads.net in the same browser first (Continue with Instagram), then try again.
+
+## 8. Free AI inside Claude (Hugging Face)
+
+Free AI pictures, character pictures, voice change, talking photos and lip sync, on your own free daily allowance (a few GPU minutes).
+
+1. Make a free account on huggingface.co.
+2. In claude.ai (a phone browser works): **Plugins**, then **Add**, then **Custom connector**. Address: `https://huggingface.co/mcp?login`. Sign in and **Authorize**.
+3. On **huggingface.co/settings/mcp**, add the Spaces Claude lists for you.
+4. If you also have the Hugging Face connector from Claude's gallery, remove it. It has Spaces switched off and can't be changed.
+5. Start a **new chat** and say **"make a test image"**.
+
+## 9. Free keys from your phone (Groq and Kaggle)
+
+Keys go only into the connector's secure form, never into the chat.
+
+- **Groq** (large-model captions, free): console.groq.com, then **API Keys**, then **Create**. Say "connect Groq" and paste the key into the form.
+- **Kaggle** (free GPU, about 30 hours a week): verify your phone in kaggle.com Settings first. Then **API Tokens**, then **Generate**, and copy the new token (it starts with `KGAT_`) with its copy icon. Say "connect Kaggle" and paste it into the form's single field.
+
+If a key ever ends up in a chat or a screenshot, delete it on the provider's site and make a new one.
+
+## 10. Captions, clipper and voice models offline
+
+Only needed for the offline models in Claude's workspace. Groq captions and the Hugging Face connector don't need it.
 
 - **Paid individual plan:** claude.ai in a web browser, then Settings, then Capabilities. Add `huggingface.co` to allowed domains.
 - **Team or Enterprise:** ask your admin to add it.
-- **Free plan:** run the tools on your computer (see the [installation guide](../installation.md), Level 2).
 
 ## Good to know
 
 - Claude never asks for passwords or keys in the chat.
+- Connector sign-in links expire after about 10 minutes. If one has expired, ask for a new one.
+- After adding a connector, start a new chat so Claude can see its tools.
+- A developer app used only by you stays in testing (sandbox or development) mode. That is enough for your own account, with no review.
 - Each profile posts only from its own account. A client's account is never mixed with yours.
 - If a connection expires, Claude shows the reconnect card once and keeps your post pack ready meanwhile.
 

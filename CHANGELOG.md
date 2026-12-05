@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.6
+
+- Removed the `icon` field from plugin.json: the marketplace sync flagged it as an unknown key. The icon file stays in `.claude-plugin/` for listings.
+- Tutorial 12 (English and Arabic) now covers TikTok drafts, Threads, the custom Hugging Face connector, free Groq and Kaggle keys, and common setup errors, in general terms for any new user.
+
 ## 0.32.5
 
 - Threads posting connected and tested from a phone. The setup guide has the exact Meta steps, the tester invite, and fixes for the tiny secret box and the login loop.
