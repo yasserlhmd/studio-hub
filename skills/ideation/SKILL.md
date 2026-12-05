@@ -5,6 +5,8 @@ description: Content Studio ranked ideas and upcoming occasions turned into brie
 
 # Ideation: vague intention to picked ideas
 
+Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write only what changed, no big files as text, parallel calls).
+
 Output: the user picks one or more ideas; each picked idea becomes a defined brief (`route: defined`, `status: confirmed`); every unpicked idea is kept in the idea backlog. Never mention fields, scores as numbers, or JSON to the user.
 
 References in this skill's folder:

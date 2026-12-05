@@ -10,4 +10,6 @@ Rules:
 - Skill descriptions load on every chat turn: keep each under 240 characters, triggers in English and Arabic.
 - Free and open tools only; paid services only when the user opts in.
 - Escape all outside text in hub.html (`esc()`); `tests/test_hub_security.py` must pass.
+- Raise the `hub-version` number on the first line of hub.html whenever hub.html changes (users' pages republish only when it changes).
+- Speed: follow `skills/studio-hub/references/speed.md` when writing skill steps.
 - Never use the em-dash character.

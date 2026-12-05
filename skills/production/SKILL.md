@@ -5,6 +5,8 @@ description: Content Studio files from an approved script: slides, stories, post
 
 # Production: approved script to finished files
 
+Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write only what changed, no big files as text, parallel calls).
+
 Output: PNG (and optionally MP4) files in the brand look, a preview sheet, a zip pack with captions and posting steps, the files attached to the brief on the Studio Hub, and `blocks.assets` saved. Everything used is free and open: Chromium through Playwright, Fontsource fonts (SIL OFL), Pillow, FFmpeg.
 
 In this skill's folder:

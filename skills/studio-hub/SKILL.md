@@ -27,11 +27,13 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
 | `settings/studio.setup` | What the user has and what is missing, the chosen provider per job, and the steps for each missing item (shape in the `setup` skill) | setup |
 | `settings/studio.ai_budget` | `{ "monthly_cap_usd": 5, "spent": { "2026-12": 0.7 } }`: paid AI media spend by month, only written when a paid route runs | ai-media |
-| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.36.1", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
+| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.37.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
 
 The user never sees paths, ids or JSON. Talk about "your studio", "your brands", "your briefs".
 
 ## Find the hub (every time, before reading or writing)
+
+Do this **once per conversation**, then reuse the slug, the active profile, the brand and `settings/studio` from memory of this conversation. Never list artifacts or re-read settings again in the same conversation unless a write is refused.
 
 1. List the user's artifacts with the query `Studio Hub`. If exactly one owned artifact is titled `Studio Hub`, use its slug for the rest of the conversation.
 2. If several match, use the most recently changed one.
@@ -39,20 +41,24 @@ The user never sees paths, ids or JSON. Talk about "your studio", "your brands",
 
 ## Create the hub
 
-1. Read `assets/hub.html` in this skill's folder. Publish it unchanged as a new artifact titled `Studio Hub` with icon `board`.
+1. Publish `assets/hub.html` from this skill's folder unchanged as a new artifact titled `Studio Hub` with icon `board`, **with the publish-files tool and the file's path** (`as: index.html`). Never read the page into the conversation and never send it as text: it is about 150 KB and would take minutes.
 2. Declare the page's capabilities with exactly:
    `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}}`
-3. Write `settings/studio` with `created` set to now and `plugin_version` `0.36.1`.
+3. Write `settings/studio` with `created` set to now, `plugin_version` `0.37.0` and `hub_version` from the first line of `assets/hub.html`.
 4. Tell the user in one line that their studio page is ready and that they can open it any time to see brands and briefs.
 
 ## Keep the page up to date
 
-After finding the hub, compare `settings/studio.plugin_version` with this plugin's version (in `.claude-plugin/plugin.json`). If the plugin is newer, republish `assets/hub.html` to the same artifact (same slug), re-declare capabilities exactly as in "Create the hub" (this keeps all data; only the page changes), then update `settings/studio.plugin_version`. Read the `CHANGELOG.md` sections between the old and the new version (in the plugin folder) and write `settings/studio.whats_new = { "version": "<new>", "items": ["..."], "seen": false }`: at most five short lines, in the user's language, about what the user can now do (no file names or internals). The page shows them once as a banner. Tell the user in one line that their studio was updated and the one change that matters most to them. Never delete or rewrite data during an upgrade.
+Once per conversation, after finding the hub:
+1. Read only the **first line** of `assets/hub.html` (`<!DOCTYPE html><!-- hub-version: N -->`, for example with `head -1`). If it equals `settings/studio.hub_version`, the page is current: do not republish, even if the plugin version changed.
+2. If it differs, republish `assets/hub.html` to the same artifact (same slug) with the publish-files tool and the file's path (never as text), re-declare capabilities exactly as in "Create the hub" (this keeps all data; only the page changes), then set `settings/studio.hub_version`.
+3. If `settings/studio.plugin_version` is older than this plugin's version (in `.claude-plugin/plugin.json`), update it and read only the top of `CHANGELOG.md`, the sections between the old and the new version (in the plugin folder) and write `settings/studio.whats_new = { "version": "<new>", "items": ["..."], "seen": false }`: at most five short lines, in the user's language, about what the user can now do (no file names or internals). The page shows them once as a banner. Tell the user in one line that their studio was updated and the one change that matters most to them. Never delete or rewrite data during an upgrade.
 
 ## Read and write
 
-- Read one document with the db get tool, a whole collection with the db list tool, a filtered set with the db query tool (for example briefs where `status` is `draft`).
-- Write a whole document with the db write tool. Always write the complete object: read it first, change it, write it back.
+- Read one document with the db get tool, a whole collection with the db list tool, a filtered set with the db query tool (for example briefs where `status` is `draft`). Prefer get and query over list: never load a whole collection to find one document.
+- Write only what changed: db write with `op: "merge"` (or `update`) and only the changed fields, plus the `ifVersion` from your last read or write. Use `set` only to create a document. Nested objects merge; arrays are replaced, so for an array send the whole array of that one field, not the whole document. For a long text field, `db_str_replace` sends only the edit.
+- Several writes that belong together go in one db write call (up to 50 ops), not one call each.
 - Every write to a brief sets `updated` to the current time with the brand's timezone offset (`timezone` in the brand profile).
 - Never delete a brand or brief unless the user asks in this conversation.
 - Never overwrite user-owned brief fields (`who`, `why`, `what`, `format`, `for_whom`, `where_when`, `inputs`, `motive_extras`) from a later process. Later processes only add keys under `blocks` and change `status`.

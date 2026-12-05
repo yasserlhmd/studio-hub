@@ -5,6 +5,8 @@ description: Content Studio growth team: Accounts Manager, Social Media Expert a
 
 # Growth team: a small company that works for the user
 
+Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write only what changed, no big files as text, parallel calls).
+
 Content Studio runs like a real social media company. The user is the **Owner**. Claude in the main chat is the **Studio Director**. Three division heads each own one lane, work on their own, call each other with memos, and come to the Owner only when the Owner's attention is needed.
 
 References in this skill's folder:

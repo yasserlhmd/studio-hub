@@ -5,6 +5,8 @@ description: Content Studio approval, posting time, post pack, reminder or autop
 
 # Approval and posting (easy tier: you tap post)
 
+Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write only what changed, no big files as text, parallel calls).
+
 Output: an approved brief with a posting time, a per-channel post pack on the Studio Hub (files, captions with copy buttons, alt text, steps), a reminder at the posting time, and, after the user posts, `status: published` with the post links. Free: no posting service, no API keys. Posting itself is one tap by the user in each app.
 
 Reference in this skill's folder: `references/best-times.md`.

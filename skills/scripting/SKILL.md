@@ -5,6 +5,8 @@ description: Content Studio research, fact-check and script, on-screen text, cap
 
 # Research + Scripting: confirmed brief to approved script
 
+Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write only what changed, no big files as text, parallel calls).
+
 Output: `blocks.research` and `blocks.script` on the brief, approved by the user. Never show JSON or field names. Never invent a fact, number, quote, study or source.
 
 References in this skill's folder:

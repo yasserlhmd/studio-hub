@@ -5,6 +5,8 @@ description: Content Studio setup: checks connectors, plugins and tools, adds on
 
 # Setup: check first, add only what is missing, guide the hard parts
 
+Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write only what changed, no big files as text, parallel calls).
+
 Assume nothing: a new user may have no connectors, no other plugins and no tools on their computer. Content Studio must still work on day one (designs, scripts, post packs, reminders), and get better with each piece the user adds.
 
 Files in this skill's folder:
@@ -14,11 +16,11 @@ Files in this skill's folder:
 
 ## Step 1: Inventory, silently
 
-Never ask what you can see. Check, in one pass, without telling the user each check:
+Skip this step if `settings/studio.setup.checked_at` is within 7 days and the user did not ask to check again: use the saved result. Otherwise, never ask what you can see. Check, in one pass and with independent checks in the same turn, without telling the user each check:
 1. **Claude features in this conversation:** artifact tools (needed for the Studio Hub), scheduled tasks, web search, a code workspace, phone tools (calendar, reminders), the desktop bridge to the user's computer, browser tools. A tool that is only deferred counts as available.
 2. **Connectors already connected:** look at the tool names in this session (for example `Composio`, `Windsor`, `Canva`, `Google_Drive`, and any Hugging Face connector). For a connector platform like Composio, list which apps are linked, including the free-key apps `groqcloud` and `kaggle`. For Hugging Face: if its Space tools exist but a test call says "gradio=none", it is the gallery connector: offer guide 7 (custom connector).
 3. **Plugins and skills already installed:** look at the skills list. Note any other content or social media plugin. Never install a second copy of Content Studio, and never install a plugin whose job another installed one already does.
-4. **The code workspace:** run `python3 install/check.py --json` from the plugin folder. It reports Python packages, FFmpeg, and whether the model download hosts are reachable. Install missing Python packages and the Chromium browser in the workspace yourself, quietly, the first time a step needs them (`--install`); this needs no permission and costs nothing.
+4. **The code workspace:** only when a workspace step is next (render, video, captions), run `python3 install/check.py --json` from the plugin folder. It reports Python packages, FFmpeg, and whether the model download hosts are reachable. Install missing Python packages and the Chromium browser in the workspace yourself, quietly, the first time a step needs them (`--install`); this needs no permission and costs nothing.
 5. **The user's computer** (only if the desktop bridge is connected): the same check there, with `device_bash`.
 6. **How Content Studio itself was installed:** read `install` in the same `check.py --json` result.
    - `marketplace`: added from `yasserlhmd/studio-hub`, so new versions can arrive by themselves. Claude can't see the "Sync automatically" switch, so add one `optional` item: "Check that Sync automatically is on" (guide 12, last step).

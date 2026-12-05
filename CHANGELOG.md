@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.37.0: faster
+
+- The Studio Hub page is published from its file path, never sent through the chat as text (about 150 KB that took minutes each time).
+- The page republishes only when the page itself changes (`hub-version` on its first line), not on every plugin version.
+- The hub, profile, brand and settings are found once per conversation and reused.
+- Writes send only the changed fields (`merge` with `ifVersion`), grouped in one call, instead of rewriting whole briefs.
+- Setup skips the full inventory when it ran in the last 7 days, and checks the workspace only when a render or video step is next.
+- New speed rules for every skill (`studio-hub/references/speed.md`): read once, parallel calls, one script call per job, text first and files after, background research, search budgets. Quality checks, consent and review before posting are unchanged.
+
 ## 0.36.1
 
 - Setup: ad manager connections tested live for Meta, TikTok and Google Ads; Snapchat and LinkedIn Ads need the user's own developer app (LinkedIn also reviews Advertising API access). Google Ads needs a non-cancelled account's Customer ID.

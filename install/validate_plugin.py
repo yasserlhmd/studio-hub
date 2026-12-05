@@ -69,6 +69,9 @@ def check(root=ROOT, base=None):
     if version and f"## {version}" not in cl:
         errors.append(f"CHANGELOG.md has no '## {version}' section")
     hub = (root / "skills/studio-hub/SKILL.md").read_text(encoding="utf-8")
+    first = (root / "skills/studio-hub/assets/hub.html").read_text(encoding="utf-8").split("\n", 1)[0]
+    if not re.match(r"^<!DOCTYPE html><!-- hub-version: \d+ -->$", first):
+        errors.append("hub.html must start with '<!DOCTYPE html><!-- hub-version: N -->' (raise N whenever hub.html changes)")
     pv = set(re.findall(r'"plugin_version": "([0-9.]+)"', hub)) | set(re.findall(r"`plugin_version` `([0-9.]+)`", hub))
     if pv and pv != {version}:
         errors.append(f"studio-hub SKILL.md plugin_version {sorted(pv)} does not match {version}")

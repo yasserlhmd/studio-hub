@@ -9,6 +9,8 @@ Output: one brief saved in the Studio Hub, confirmed by the user, with `status: 
 
 Promise to the user: one sentence in, at most 2 quick questions, one card to approve. Never interview. Never mention fields, JSON, schema or ids.
 
+Speed: follow `../studio-hub/references/speed.md` in every step of every skill (read once, hub once, write only what changed, no big files as text, parallel calls, show text early).
+
 References in this skill's folder:
 - `references/brief.schema.json`: the brief structure. Follow it exactly.
 - `references/motives.md`: motive signals, success metric, default CTA, motive extras.
