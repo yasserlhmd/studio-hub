@@ -172,7 +172,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | Captions from speech, free voice | Free | Models download from huggingface.co, which you may need to allow in Claude's settings; the free Arabic voices are not Gulf dialect. A free Groq key gives large-model Arabic captions |
 | Voice clone, voice change, talking character | Free | Hugging Face gives 2 GPU minutes a day without an account, 5 with a free one (PRO not needed). A free Kaggle account gives about 30 GPU hours a week. See [Free limits](docs/limits.md) |
 | Ads | Drafts only | You launch and pay the platform yourself |
-| Paid boosts | Optional | One paid option per process (ElevenLabs, HeyGen, fal, Epidemic Sound, Buffer and more), suggested only when it pays off, price shown first, monthly cap. See [Paid boosts](docs/paid-options.md) |
+| Paid boosts | Optional | One paid option per process (ElevenLabs, HeyGen, fal, Epidemic Sound, Buffer and more), suggested only when it pays off, price shown first, monthly cap. On a phone with no computer they add abilities the free routes need a computer for, and some reach more platforms (X, public TikTok posts, Pinterest, an English version). See [Paid boosts](docs/paid-options.md) |
 
 ## Profiles, autopilot and setup
 

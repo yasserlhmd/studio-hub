@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.29.0
+
+- Paid boosts now say what they add on your device and where they reach, not only the price. On a phone with no computer, paid connectors make possible what the free routes need a computer for (your cloned voice, lip sync, consistent product images). On platforms, they add X posting, public TikTok posts through an approved app, Pinterest, LinkedIn pages, an English version of a video, and claim-free YouTube music.
+- Ask "what would paid add on my phone?" for a table of benefits and costs; every option stays optional.
+
 ## 0.28.1
 
 - Paid boosts guide: replaced recommended picks with a neutral "choose by your need" table. Nothing paid is added by default; the choice stays with each user.

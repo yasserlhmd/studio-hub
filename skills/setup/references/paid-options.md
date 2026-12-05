@@ -6,10 +6,14 @@ Every process works on free tools. Paid tools are optional boosts. The catalog i
 
 Only when a trigger in the catalog happens, never as a routine upsell. Examples: a free daily limit is used up, the user makes more than three talking clips a week, a video is client work, YouTube put a Content ID claim on a video, the user needs X posting.
 
-1. Run `advisor.py suggest <process> --signal <trigger>` (add `--declined` for anything the user already said no to).
+1. Run `advisor.py suggest <process> --signal <trigger> --device phone|computer|cloud_chat` (the device from setup; add `--declined` for anything the user already said no to). Mention what it adds on that device and where it reaches, not only the speed.
 2. If it returns a suggestion, ask once with its `ask` text: what it fixes, the price, and the free route that stays available. Use the AskUserQuestion tool with two choices: "Add it" and "Keep free". Add "Just this once" when the cost is per use.
 3. "Keep free": record the decline in `settings/studio.paid.declined` and do not suggest it again for 30 days unless the user asks.
 4. "Add it": guide the setup in hands-on steps (create the account, where the key is, set it as an environment variable on the computer or connect the connector in Claude). Never ask for the key in chat. Record it in `settings/studio.paid.added`.
+
+## When the user asks what paid would add
+
+Run `advisor.py matrix --device <device>` and show, per process: what it adds on their device, the extra platforms or audience, and the cost. On a phone with no computer, say clearly which abilities are only possible there with a paid connector. End with: each option is optional, the user decides.
 
 ## Before spending
 

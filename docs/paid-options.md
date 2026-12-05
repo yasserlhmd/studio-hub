@@ -20,6 +20,52 @@ Prices were checked on 2026-12-05; they change, so Claude shows the current pric
 | GPU time for open models | Hugging Face free account (5 GPU minutes a day), Kaggle (about 30 GPU hours a week) | Hugging Face PRO, or Modal pay per second: PRO $9 a month (40 GPU minutes a day); Modal T4 about $0.59 an hour | No queue and no weekly cap for the same open models. | [price page](https://huggingface.co/docs/hub/spaces-zerogpu.md) |
 | Translated version with lip sync | Translate the script, then your cloned voice on Kaggle and LatentSync | HeyGen video translation: about $0.81 a minute (Speed) or $1.50 (Precision) | One step from an Arabic video to an English one in your own voice with matching lips. | [price page](https://magichour.ai/blog/heygen-pricing) |
 
+## Do paid options add new abilities? Yes, and it depends on your device
+
+Paid options do more than speed things up. On some devices they make possible what the free routes can't do there, and on some platforms they reach places the free routes can't post to.
+
+- **Phone only:** Phone only, no computer: free heavy routes (Kaggle, local models) need a computer or allowed domains, so paid routes through Claude connectors add the most here.
+- **Computer with the tools:** Computer with the tools installed: most work is already free; paid mainly saves time and adds licences.
+- **Claude in a browser or app, without your computer:** Claude in the browser or app without your computer: the workspace blocks many download sites; API and connector routes keep working.
+
+### What each paid option adds, by device
+
+| Process | Cost | Phone only | Computer | Cloud chat |
+|---|---|---|---|---|
+| Captions from speech | $0.20 per hour of audio (API) | Large-model captions with no computer: runs through the API instead of a local model download, which a cloud chat may block | No model download or GPU needed; faster than local Whisper | Works even when huggingface.co is not on the allowed list |
+| Voiceover and cloned voice | $6 a month; Creator $22 adds a professional clone | Your cloned voice from the phone through the ElevenLabs connector; the free clone needs Kaggle set up on a computer | Seconds instead of a Kaggle run of a few minutes | No GPU or Kaggle access needed |
+| Talking character and lip sync | about $0.84 a minute (Speed) or $1.74 (Precision) | Lip-synced presenter videos from the phone through the HeyGen connector; free lip sync needs Kaggle on a computer | No queue; minutes per video | No GPU needed |
+| AI images and character pictures | about $0.04 an image; Pro about $0.15 | Consistent product and character images without Kaggle | No GPU needed | Runs through one API key or connector |
+| AI video clips | about $0.07 to $0.14 a second on fal; Veo 3.1 Lite about $0.05 a second at 720p | Real AI motion from the phone | No GPU needed; free routes can only animate stills | Runs through one API |
+| Long video to shorts | $15 a month for 150 source minutes; Pro $29 | Long video to shorts entirely on the phone in the OpusClip app | Not needed; the free clipper already runs here | Long uploads that are too big for a chat |
+| Posting and scheduling | $6 a channel a month; Metricool prices per brand | One app to schedule every platform, with reminders | Same | Same, through the connector |
+| Results and analytics | free plan for 1 brand; paid per brand (Advanced about $53 a month for 15 brands) | Results arrive by themselves; no insight screenshots | Same | Same, through the connector |
+| Music and sound | $9.99 a month yearly or $17.99 monthly; Pro $16.99 yearly | Licensed tracks in the Epidemic app | Plugins for editors | Tracks downloaded into the project |
+| Stock footage, templates, fonts | about $16.50 a month yearly | One library for footage, music, templates and fonts | Same | Same |
+| Design editing by a team | $15 a month yearly ($18 monthly) | Edit designs yourself in the Canva app | Same | Designs made through the Canva connector |
+| GPU time for open models | PRO $9 a month (40 GPU minutes a day); Modal T4 about $0.59 an hour | Not used directly; makes the free open-model routes faster when they run | No queue and no weekly cap | No weekly cap on Hugging Face Spaces |
+| Translated version with lip sync | about $0.81 a minute (Speed) or $1.50 (Precision) | Arabic to English version from the phone through the HeyGen connector | One step instead of several free ones | No GPU needed |
+
+### What each paid option adds, by platform and audience
+
+| Process | Extra reach | Cost |
+|---|---|---|
+| Captions from speech | All platforms: cleaner burned captions and SRT files for YouTube, LinkedIn and Facebook | $0.20 per hour of audio (API) |
+| Voiceover and cloned voice | Podcasts and YouTube narration at studio quality; Commercial licence for client and ad content | $6 a month; Creator $22 adds a professional clone |
+| Talking character and lip sync | Reels, Shorts and TikTok with a talking presenter; Client-facing and ad videos | about $0.84 a minute (Speed) or $1.74 (Precision) |
+| AI images and character pictures | Ads and carousels with an exact product; Images with readable text | about $0.04 an image; Pro about $0.15 |
+| AI video clips | Hero shots for Reels, Shorts and ads when there is no footage | about $0.07 to $0.14 a second on fal; Veo 3.1 Lite about $0.05 a second at 720p |
+| Long video to shorts | Shorts, Reels and TikTok from podcasts, with auto-posting from OpusClip | $15 a month for 150 source minutes; Pro $29 |
+| Posting and scheduling | X posting without the per-post API fee; TikTok posted publicly by an approved partner app instead of inbox drafts; Pinterest pins and LinkedIn company pages; Team approvals on one calendar | $6 a channel a month; Metricool prices per brand |
+| Results and analytics | Instagram, TikTok, YouTube, LinkedIn, X and Pinterest results in one place; Competitor tracking and client reports | free plan for 1 brand; paid per brand (Advanced about $53 a month for 15 brands) |
+| Music and sound | YouTube monetization without music claims; Client ads with music (Pro plan) | $9.99 a month yearly or $17.99 monthly; Pro $16.99 yearly |
+| Stock footage, templates, fonts | Higher-end footage for ads and YouTube; Client use included | about $16.50 a month yearly |
+| Design editing by a team | Team and client edits without Claude; Many brand kits for agencies | $15 a month yearly ($18 monthly) |
+| GPU time for open models | Same outputs, made faster | PRO $9 a month (40 GPU minutes a day); Modal T4 about $0.59 an hour |
+| Translated version with lip sync | An English (or other language) audience for the same video; LinkedIn and YouTube reach beyond Arabic speakers | about $0.81 a minute (Speed) or $1.50 (Precision) |
+
+To see this for your own setup, ask Claude "what would paid add on my phone?" (it runs `advisor.py matrix --device phone`). Every option stays optional: weigh the benefit against the cost and decide.
+
 ## How spending works
 
 - Mode: off (never suggest), ask (default: suggest, then ask before each paid run), or on (run without asking while under your monthly cap). Change it on the Studio Hub or in chat.

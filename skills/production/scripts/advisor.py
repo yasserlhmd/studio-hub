@@ -7,6 +7,7 @@ option for that process with its price and why, so Claude can ask the user. Noth
 money; paid routes in the other scripts need the user's setting or a yes and stay under the cap.
 
   python advisor.py list                                 all processes, free route and paid option
+  python advisor.py matrix --device phone                what paid adds on this device and where it reaches, with cost
   python advisor.py suggest captions --signal no_script_and_dialect_errors
   python advisor.py spend --add 0.40 --what "Scribe 2 hours" --profile bakery
   python advisor.py allowed 0.40                         is this under the monthly cap?
@@ -89,7 +90,22 @@ def has_keys(p):
     return all(os.environ.get(k) for k in p["paid"].get("env", []))
 
 
-def suggest(pid, signals=(), declined=()):
+DEVICES = ("phone", "computer", "cloud_chat")
+
+
+def matrix(device=None):
+    """What each paid option adds on a device (phone, computer, cloud_chat) and on which platforms, with its cost."""
+    cat = catalog()
+    rows = []
+    for p in cat["processes"]:
+        rows.append({"process": p["name"], "paid": p["paid"]["name"], "cost": p["paid"]["price"],
+                     "adds_on_device": p["devices"].get(device) if device else p["devices"],
+                     "reach": p["reach"], "free_now": p["free"]})
+    return {"device": device, "note": cat["device_notes"].get(device) if device else cat["device_notes"],
+            "rows": rows, "decide": "Each option is optional. Add one only if the benefit is worth its cost to you."}
+
+
+def suggest(pid, signals=(), declined=(), device=None):
     """The paid option for a process when a trigger fired, else None. `declined`: options the user said no to."""
     if mode() == "off" or pid in declined:
         return None
@@ -101,7 +117,8 @@ def suggest(pid, signals=(), declined=()):
     return {"process": p["name"], "bpmn": p["bpmn"], "because": fired, "free_now": p["free"],
             "suggest": paid["name"], "price": paid["price"], "why": p["why"],
             "ready": has_keys(p), "setup": paid.get("env") or ["connect it in Claude"],
-            "source": paid["source"],
+            "source": paid["source"], "adds_on_device": p["devices"].get(device) if device else None,
+            "reach": p["reach"],
             "ask": f"{p['name']}: {p['why']} It costs {paid['price']}. Want to add it, or keep the free route?"}
 
 
@@ -110,7 +127,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
     s = sub.add_parser("suggest"); s.add_argument("process"); s.add_argument("--signal", action="append", default=[])
-    s.add_argument("--declined", action="append", default=[])
+    s.add_argument("--declined", action="append", default=[]); s.add_argument("--device", choices=DEVICES)
+    m = sub.add_parser("matrix"); m.add_argument("--device", choices=DEVICES)
     sp = sub.add_parser("spend"); sp.add_argument("--add", type=float, required=True); sp.add_argument("--what", required=True)
     sp.add_argument("--profile")
     a = sub.add_parser("allowed"); a.add_argument("usd", type=float)
@@ -119,7 +137,9 @@ def main():
         out = [{"id": p["id"], "process": p["name"], "free": p["free"], "paid": p["paid"]["name"],
                 "price": p["paid"]["price"], "ready": has_keys(p)} for p in catalog()["processes"]]
     elif x.cmd == "suggest":
-        out = suggest(x.process, x.signal, x.declined) or {"suggest": None, "keep": "free route"}
+        out = suggest(x.process, x.signal, x.declined, x.device) or {"suggest": None, "keep": "free route"}
+    elif x.cmd == "matrix":
+        out = matrix(x.device)
     elif x.cmd == "spend":
         out = {"spent_this_month": add_spend(x.add, x.what, x.profile), "cap": cap()}
     else:

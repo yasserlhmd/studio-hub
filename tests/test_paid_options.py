@@ -105,3 +105,20 @@ def test_paid_voice_route_records_name(tmp_path, monkeypatch):
     monkeypatch.setattr(V, "say_elevenlabs", fake)
     res = V.say("جملة.", tmp_path / "v.wav", tmp_path / "o.wav", "me", routes=(V.say_elevenlabs,))
     assert res["route"] == "elevenlabs" and got["route"] == "elevenlabs"
+
+
+def test_every_option_states_device_and_reach():
+    cat = A.catalog()
+    assert set(cat["device_notes"]) == set(A.DEVICES)
+    for p in cat["processes"]:
+        assert set(p["devices"]) == set(A.DEVICES) and all(p["devices"].values()), p["id"]
+        assert p["reach"], p["id"]
+
+
+def test_matrix_and_device_aware_suggestion(monkeypatch):
+    monkeypatch.setenv("CS_PAID", "ask")
+    m = A.matrix("phone")
+    assert m["note"] and len(m["rows"]) == len(A.catalog()["processes"])
+    assert all(isinstance(r["adds_on_device"], str) for r in m["rows"]) and "optional" in m["decide"]
+    s = A.suggest("talking_character", ["more_than_3_clips_a_week"], device="phone")
+    assert "phone" in s["adds_on_device"].lower() and s["reach"]

@@ -1,123 +1,407 @@
 {
-  "checked": "2026-12-05",
-  "note": "Free routes always run first. A paid option is suggested only when one of its triggers happens, and runs only with the user's setting or a yes, price shown first, inside the monthly cap.",
-  "processes": [
-    {
-      "id": "captions", "bpmn": "P19", "name": "Captions from speech",
-      "free": "Groq large Whisper (free key), local Whisper, script-guided spelling",
-      "paid": {"name": "ElevenLabs Scribe v2", "price": "$0.20 per hour of audio (API)", "unit_usd": 0.2, "unit": "audio hour",
-               "env": ["ELEVENLABS_API_KEY"], "route": "captions.py --engine scribe",
-               "source": "https://elevenlabs.io/pricing/api"},
-      "triggers": ["no_script_and_dialect_errors", "groq_daily_limit", "client_deadline"],
-      "why": "Most accurate speech model with word timings and up to 100 key terms (names, brands), so fewer manual fixes when there is no script to spell from."
-    },
-    {
-      "id": "voice", "bpmn": "P21,P32", "name": "Voiceover and cloned voice",
-      "free": "Piper voices; your cloned voice on a free Kaggle GPU (Chatterbox); voice change with Seed-VC",
-      "paid": {"name": "ElevenLabs Starter (instant voice clone, commercial use)", "price": "$6 a month; Creator $22 adds a professional clone",
-               "unit_usd": 6, "unit": "month", "env": ["ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID"], "route": "voicelab.py say --route elevenlabs",
-               "source": "https://www.elevenlabs.io/pricing"},
-      "triggers": ["weekly_narration", "kaggle_hours_low", "needs_instant_result"],
-      "why": "Studio-quality Arabic in seconds instead of a few minutes on Kaggle, and a commercial licence for client work."
-    },
-    {
-      "id": "talking_character", "bpmn": "P33", "name": "Talking character and lip sync",
-      "free": "LeapTalk Space (free account), LatentSync on a free Kaggle GPU, moving still",
-      "paid": {"name": "HeyGen API lip sync (your own audio)", "price": "about $0.84 a minute (Speed) or $1.74 (Precision)",
-               "unit_usd": 0.84, "unit": "video minute", "env": ["HEYGEN_API_KEY"], "route": "HeyGen connector or API, or paid_fal.py lipsync",
-               "source": "https://magichour.ai/blog/heygen-pricing"},
-      "triggers": ["client_facing_video", "more_than_3_clips_a_week", "kaggle_hours_low"],
-      "why": "Sharper mouths and teeth than the free models, and minutes instead of a queue, for videos that carry a brand's face."
-    },
-    {
-      "id": "ai_image", "bpmn": "P24,P33", "name": "AI images and character pictures",
-      "free": "Hugging Face Spaces, Cloudflare Workers AI (about 150 a day), Pollinations, FLUX.2 klein on Kaggle",
-      "paid": {"name": "Nano Banana (Gemini image) on fal", "price": "about $0.04 an image; Pro about $0.15",
-               "unit_usd": 0.04, "unit": "image", "env": ["FAL_KEY"], "route": "paid_fal.py image",
-               "source": "https://markaicode.com/pricing/fal-ai-pricing/"},
-      "triggers": ["free_daily_limit", "product_must_match_exactly", "text_in_image"],
-      "why": "Keeps a product or face consistent across edits and writes text in the image more reliably."
-    },
-    {
-      "id": "ai_video", "bpmn": "P24", "name": "AI video clips",
-      "free": "Moving stills (unlimited), Wan on a Space",
-      "paid": {"name": "Kling on fal (or Veo 3.1 Lite on Google)", "price": "about $0.07 to $0.14 a second on fal; Veo 3.1 Lite about $0.05 a second at 720p",
-               "unit_usd": 0.1, "unit": "video second", "env": ["FAL_KEY"], "route": "paid_fal.py video",
-               "source": "https://fal.ai/pricing"},
-      "triggers": ["hero_shot_needed", "no_footage_for_ad"],
-      "why": "Real motion for a hero shot or an ad when there is no footage and a moving still is not enough."
-    },
-    {
-      "id": "clipper", "bpmn": "P20", "name": "Long video to shorts",
-      "free": "Built-in clipper with face following (on your computer or in the cloud)",
-      "paid": {"name": "OpusClip Starter", "price": "$15 a month for 150 source minutes; Pro $29",
-               "unit_usd": 15, "unit": "month", "env": [], "route": "OpusClip app; import its clips",
-               "source": "https://www.enrichlabs.ai/blog/opus-clip-pricing"},
-      "triggers": ["over_2_hours_long_video_a_month", "no_computer"],
-      "why": "Handles several long podcasts a month on the phone with its own virality scoring."
-    },
-    {
-      "id": "posting", "bpmn": "P10", "name": "Posting and scheduling",
-      "free": "Your connected accounts through the connector, post packs, TikTok inbox drafts",
-      "paid": {"name": "Buffer Essentials (or Metricool for many brands)", "price": "$6 a channel a month; Metricool prices per brand",
-               "unit_usd": 6, "unit": "channel month", "env": [], "route": "Buffer or Metricool connector",
-               "source": "https://buffer.com/resources/buffer-vs-metricool/"},
-      "triggers": ["needs_x_posting", "many_brands", "team_approvals"],
-      "why": "Posts to X without the per-post API fee and gives one calendar for a team."
-    },
-    {
-      "id": "analytics", "bpmn": "P12", "name": "Results and analytics",
-      "free": "Connector reads where available, otherwise insight screenshots at 24 hours and 7 days",
-      "paid": {"name": "Metricool", "price": "free plan for 1 brand; paid per brand (Advanced about $53 a month for 15 brands)",
-               "unit_usd": 0, "unit": "month", "env": [], "route": "Metricool or Windsor.ai connector",
-               "source": "https://metricool.com/compare-metricool/"},
-      "triggers": ["more_than_2_accounts", "client_reports"],
-      "why": "Results arrive by themselves for every platform, with competitor tracking and client reports."
-    },
-    {
-      "id": "music", "bpmn": "P28", "name": "Music and sound",
-      "free": "Freesound, YouTube Audio Library style free tracks, Openverse",
-      "paid": {"name": "Epidemic Sound Creator (Pro for client ads)", "price": "$9.99 a month yearly or $17.99 monthly; Pro $16.99 yearly",
-               "unit_usd": 9.99, "unit": "month", "env": [], "route": "download tracks; channels safelisted in Epidemic",
-               "source": "https://photutorial.com/best-epidemic-sound-alternatives/"},
-      "triggers": ["monetized_youtube", "content_id_claim", "client_ads"],
-      "why": "Clears your channels before Content ID claims and licenses music for monetized videos."
-    },
-    {
-      "id": "stock", "bpmn": "P28", "name": "Stock footage, templates, fonts",
-      "free": "Openverse, Wikimedia, Pixabay, NASA, museums, Iconify",
-      "paid": {"name": "Envato (Core)", "price": "about $16.50 a month yearly",
-               "unit_usd": 16.5, "unit": "month", "env": [], "route": "download into the project folder",
-               "source": "https://www.soundstripe.com/blogs/artlist-alternatives"},
-      "triggers": ["no_free_footage_found_twice", "client_work"],
-      "why": "One subscription for footage, music, templates and fonts, with client use included."
-    },
-    {
-      "id": "design", "bpmn": "P6", "name": "Design editing by a team",
-      "free": "Built-in renderer with your brand kit; editable decks",
-      "paid": {"name": "Canva Pro", "price": "$15 a month yearly ($18 monthly)",
-               "unit_usd": 15, "unit": "month", "env": [], "route": "Canva connector",
-               "source": "https://piktochart.com/blog/canva-pricing-2026-costs-raised/"},
-      "triggers": ["team_edits_designs", "client_brand_kits"],
-      "why": "Lets people who do not use Claude change the design themselves, with many brand kits."
-    },
-    {
-      "id": "gpu", "bpmn": "P38", "name": "GPU time for open models",
-      "free": "Hugging Face free account (5 GPU minutes a day), Kaggle (about 30 GPU hours a week)",
-      "paid": {"name": "Hugging Face PRO, or Modal pay per second", "price": "PRO $9 a month (40 GPU minutes a day); Modal T4 about $0.59 an hour",
-               "unit_usd": 9, "unit": "month", "env": ["HF_TOKEN"], "route": "same routes, more quota",
-               "source": "https://huggingface.co/docs/hub/spaces-zerogpu.md"},
-      "triggers": ["kaggle_hours_low", "needs_instant_result"],
-      "why": "No queue and no weekly cap for the same open models."
-    },
-    {
-      "id": "translation", "bpmn": "P7", "name": "Translated version with lip sync",
-      "free": "Translate the script, then your cloned voice on Kaggle and LatentSync",
-      "paid": {"name": "HeyGen video translation", "price": "about $0.81 a minute (Speed) or $1.50 (Precision)",
-               "unit_usd": 0.81, "unit": "video minute", "env": ["HEYGEN_API_KEY"], "route": "HeyGen connector or API",
-               "source": "https://magichour.ai/blog/heygen-pricing"},
-      "triggers": ["english_version_of_arabic_video", "client_deadline"],
-      "why": "One step from an Arabic video to an English one in your own voice with matching lips."
-    }
-  ]
+ "checked": "2026-12-05",
+ "note": "Free routes always run first. A paid option is suggested only when one of its triggers happens, and runs only with the user's setting or a yes, price shown first, inside the monthly cap.",
+ "processes": [
+  {
+   "id": "captions",
+   "bpmn": "P19",
+   "name": "Captions from speech",
+   "free": "Groq large Whisper (free key), local Whisper, script-guided spelling",
+   "paid": {
+    "name": "ElevenLabs Scribe v2",
+    "price": "$0.20 per hour of audio (API)",
+    "unit_usd": 0.2,
+    "unit": "audio hour",
+    "env": [
+     "ELEVENLABS_API_KEY"
+    ],
+    "route": "captions.py --engine scribe",
+    "source": "https://elevenlabs.io/pricing/api"
+   },
+   "triggers": [
+    "no_script_and_dialect_errors",
+    "groq_daily_limit",
+    "client_deadline"
+   ],
+   "why": "Most accurate speech model with word timings and up to 100 key terms (names, brands), so fewer manual fixes when there is no script to spell from.",
+   "devices": {
+    "phone": "Large-model captions with no computer: runs through the API instead of a local model download, which a cloud chat may block",
+    "computer": "No model download or GPU needed; faster than local Whisper",
+    "cloud_chat": "Works even when huggingface.co is not on the allowed list"
+   },
+   "reach": [
+    "All platforms: cleaner burned captions and SRT files for YouTube, LinkedIn and Facebook"
+   ]
+  },
+  {
+   "id": "voice",
+   "bpmn": "P21,P32",
+   "name": "Voiceover and cloned voice",
+   "free": "Piper voices; your cloned voice on a free Kaggle GPU (Chatterbox); voice change with Seed-VC",
+   "paid": {
+    "name": "ElevenLabs Starter (instant voice clone, commercial use)",
+    "price": "$6 a month; Creator $22 adds a professional clone",
+    "unit_usd": 6,
+    "unit": "month",
+    "env": [
+     "ELEVENLABS_API_KEY",
+     "ELEVENLABS_VOICE_ID"
+    ],
+    "route": "voicelab.py say --route elevenlabs",
+    "source": "https://www.elevenlabs.io/pricing"
+   },
+   "triggers": [
+    "weekly_narration",
+    "kaggle_hours_low",
+    "needs_instant_result"
+   ],
+   "why": "Studio-quality Arabic in seconds instead of a few minutes on Kaggle, and a commercial licence for client work.",
+   "devices": {
+    "phone": "Your cloned voice from the phone through the ElevenLabs connector; the free clone needs Kaggle set up on a computer",
+    "computer": "Seconds instead of a Kaggle run of a few minutes",
+    "cloud_chat": "No GPU or Kaggle access needed"
+   },
+   "reach": [
+    "Podcasts and YouTube narration at studio quality",
+    "Commercial licence for client and ad content"
+   ]
+  },
+  {
+   "id": "talking_character",
+   "bpmn": "P33",
+   "name": "Talking character and lip sync",
+   "free": "LeapTalk Space (free account), LatentSync on a free Kaggle GPU, moving still",
+   "paid": {
+    "name": "HeyGen API lip sync (your own audio)",
+    "price": "about $0.84 a minute (Speed) or $1.74 (Precision)",
+    "unit_usd": 0.84,
+    "unit": "video minute",
+    "env": [
+     "HEYGEN_API_KEY"
+    ],
+    "route": "HeyGen connector or API, or paid_fal.py lipsync",
+    "source": "https://magichour.ai/blog/heygen-pricing"
+   },
+   "triggers": [
+    "client_facing_video",
+    "more_than_3_clips_a_week",
+    "kaggle_hours_low"
+   ],
+   "why": "Sharper mouths and teeth than the free models, and minutes instead of a queue, for videos that carry a brand's face.",
+   "devices": {
+    "phone": "Lip-synced presenter videos from the phone through the HeyGen connector; free lip sync needs Kaggle on a computer",
+    "computer": "No queue; minutes per video",
+    "cloud_chat": "No GPU needed"
+   },
+   "reach": [
+    "Reels, Shorts and TikTok with a talking presenter",
+    "Client-facing and ad videos"
+   ]
+  },
+  {
+   "id": "ai_image",
+   "bpmn": "P24,P33",
+   "name": "AI images and character pictures",
+   "free": "Hugging Face Spaces, Cloudflare Workers AI (about 150 a day), Pollinations, FLUX.2 klein on Kaggle",
+   "paid": {
+    "name": "Nano Banana (Gemini image) on fal",
+    "price": "about $0.04 an image; Pro about $0.15",
+    "unit_usd": 0.04,
+    "unit": "image",
+    "env": [
+     "FAL_KEY"
+    ],
+    "route": "paid_fal.py image",
+    "source": "https://markaicode.com/pricing/fal-ai-pricing/"
+   },
+   "triggers": [
+    "free_daily_limit",
+    "product_must_match_exactly",
+    "text_in_image"
+   ],
+   "why": "Keeps a product or face consistent across edits and writes text in the image more reliably.",
+   "devices": {
+    "phone": "Consistent product and character images without Kaggle",
+    "computer": "No GPU needed",
+    "cloud_chat": "Runs through one API key or connector"
+   },
+   "reach": [
+    "Ads and carousels with an exact product",
+    "Images with readable text"
+   ]
+  },
+  {
+   "id": "ai_video",
+   "bpmn": "P24",
+   "name": "AI video clips",
+   "free": "Moving stills (unlimited), Wan on a Space",
+   "paid": {
+    "name": "Kling on fal (or Veo 3.1 Lite on Google)",
+    "price": "about $0.07 to $0.14 a second on fal; Veo 3.1 Lite about $0.05 a second at 720p",
+    "unit_usd": 0.1,
+    "unit": "video second",
+    "env": [
+     "FAL_KEY"
+    ],
+    "route": "paid_fal.py video",
+    "source": "https://fal.ai/pricing"
+   },
+   "triggers": [
+    "hero_shot_needed",
+    "no_footage_for_ad"
+   ],
+   "why": "Real motion for a hero shot or an ad when there is no footage and a moving still is not enough.",
+   "devices": {
+    "phone": "Real AI motion from the phone",
+    "computer": "No GPU needed; free routes can only animate stills",
+    "cloud_chat": "Runs through one API"
+   },
+   "reach": [
+    "Hero shots for Reels, Shorts and ads when there is no footage"
+   ]
+  },
+  {
+   "id": "clipper",
+   "bpmn": "P20",
+   "name": "Long video to shorts",
+   "free": "Built-in clipper with face following (on your computer or in the cloud)",
+   "paid": {
+    "name": "OpusClip Starter",
+    "price": "$15 a month for 150 source minutes; Pro $29",
+    "unit_usd": 15,
+    "unit": "month",
+    "env": [],
+    "route": "OpusClip app; import its clips",
+    "source": "https://www.enrichlabs.ai/blog/opus-clip-pricing"
+   },
+   "triggers": [
+    "over_2_hours_long_video_a_month",
+    "no_computer"
+   ],
+   "why": "Handles several long podcasts a month on the phone with its own virality scoring.",
+   "devices": {
+    "phone": "Long video to shorts entirely on the phone in the OpusClip app",
+    "computer": "Not needed; the free clipper already runs here",
+    "cloud_chat": "Long uploads that are too big for a chat"
+   },
+   "reach": [
+    "Shorts, Reels and TikTok from podcasts, with auto-posting from OpusClip"
+   ]
+  },
+  {
+   "id": "posting",
+   "bpmn": "P10",
+   "name": "Posting and scheduling",
+   "free": "Your connected accounts through the connector, post packs, TikTok inbox drafts",
+   "paid": {
+    "name": "Buffer Essentials (or Metricool for many brands)",
+    "price": "$6 a channel a month; Metricool prices per brand",
+    "unit_usd": 6,
+    "unit": "channel month",
+    "env": [],
+    "route": "Buffer or Metricool connector",
+    "source": "https://buffer.com/resources/buffer-vs-metricool/"
+   },
+   "triggers": [
+    "needs_x_posting",
+    "many_brands",
+    "team_approvals"
+   ],
+   "why": "Posts to X without the per-post API fee and gives one calendar for a team.",
+   "devices": {
+    "phone": "One app to schedule every platform, with reminders",
+    "computer": "Same",
+    "cloud_chat": "Same, through the connector"
+   },
+   "reach": [
+    "X posting without the per-post API fee",
+    "TikTok posted publicly by an approved partner app instead of inbox drafts",
+    "Pinterest pins and LinkedIn company pages",
+    "Team approvals on one calendar"
+   ]
+  },
+  {
+   "id": "analytics",
+   "bpmn": "P12",
+   "name": "Results and analytics",
+   "free": "Connector reads where available, otherwise insight screenshots at 24 hours and 7 days",
+   "paid": {
+    "name": "Metricool",
+    "price": "free plan for 1 brand; paid per brand (Advanced about $53 a month for 15 brands)",
+    "unit_usd": 0,
+    "unit": "month",
+    "env": [],
+    "route": "Metricool or Windsor.ai connector",
+    "source": "https://metricool.com/compare-metricool/"
+   },
+   "triggers": [
+    "more_than_2_accounts",
+    "client_reports"
+   ],
+   "why": "Results arrive by themselves for every platform, with competitor tracking and client reports.",
+   "devices": {
+    "phone": "Results arrive by themselves; no insight screenshots",
+    "computer": "Same",
+    "cloud_chat": "Same, through the connector"
+   },
+   "reach": [
+    "Instagram, TikTok, YouTube, LinkedIn, X and Pinterest results in one place",
+    "Competitor tracking and client reports"
+   ]
+  },
+  {
+   "id": "music",
+   "bpmn": "P28",
+   "name": "Music and sound",
+   "free": "Freesound, YouTube Audio Library style free tracks, Openverse",
+   "paid": {
+    "name": "Epidemic Sound Creator (Pro for client ads)",
+    "price": "$9.99 a month yearly or $17.99 monthly; Pro $16.99 yearly",
+    "unit_usd": 9.99,
+    "unit": "month",
+    "env": [],
+    "route": "download tracks; channels safelisted in Epidemic",
+    "source": "https://photutorial.com/best-epidemic-sound-alternatives/"
+   },
+   "triggers": [
+    "monetized_youtube",
+    "content_id_claim",
+    "client_ads"
+   ],
+   "why": "Clears your channels before Content ID claims and licenses music for monetized videos.",
+   "devices": {
+    "phone": "Licensed tracks in the Epidemic app",
+    "computer": "Plugins for editors",
+    "cloud_chat": "Tracks downloaded into the project"
+   },
+   "reach": [
+    "YouTube monetization without music claims",
+    "Client ads with music (Pro plan)"
+   ]
+  },
+  {
+   "id": "stock",
+   "bpmn": "P28",
+   "name": "Stock footage, templates, fonts",
+   "free": "Openverse, Wikimedia, Pixabay, NASA, museums, Iconify",
+   "paid": {
+    "name": "Envato (Core)",
+    "price": "about $16.50 a month yearly",
+    "unit_usd": 16.5,
+    "unit": "month",
+    "env": [],
+    "route": "download into the project folder",
+    "source": "https://www.soundstripe.com/blogs/artlist-alternatives"
+   },
+   "triggers": [
+    "no_free_footage_found_twice",
+    "client_work"
+   ],
+   "why": "One subscription for footage, music, templates and fonts, with client use included.",
+   "devices": {
+    "phone": "One library for footage, music, templates and fonts",
+    "computer": "Same",
+    "cloud_chat": "Same"
+   },
+   "reach": [
+    "Higher-end footage for ads and YouTube",
+    "Client use included"
+   ]
+  },
+  {
+   "id": "design",
+   "bpmn": "P6",
+   "name": "Design editing by a team",
+   "free": "Built-in renderer with your brand kit; editable decks",
+   "paid": {
+    "name": "Canva Pro",
+    "price": "$15 a month yearly ($18 monthly)",
+    "unit_usd": 15,
+    "unit": "month",
+    "env": [],
+    "route": "Canva connector",
+    "source": "https://piktochart.com/blog/canva-pricing-2026-costs-raised/"
+   },
+   "triggers": [
+    "team_edits_designs",
+    "client_brand_kits"
+   ],
+   "why": "Lets people who do not use Claude change the design themselves, with many brand kits.",
+   "devices": {
+    "phone": "Edit designs yourself in the Canva app",
+    "computer": "Same",
+    "cloud_chat": "Designs made through the Canva connector"
+   },
+   "reach": [
+    "Team and client edits without Claude",
+    "Many brand kits for agencies"
+   ]
+  },
+  {
+   "id": "gpu",
+   "bpmn": "P38",
+   "name": "GPU time for open models",
+   "free": "Hugging Face free account (5 GPU minutes a day), Kaggle (about 30 GPU hours a week)",
+   "paid": {
+    "name": "Hugging Face PRO, or Modal pay per second",
+    "price": "PRO $9 a month (40 GPU minutes a day); Modal T4 about $0.59 an hour",
+    "unit_usd": 9,
+    "unit": "month",
+    "env": [
+     "HF_TOKEN"
+    ],
+    "route": "same routes, more quota",
+    "source": "https://huggingface.co/docs/hub/spaces-zerogpu.md"
+   },
+   "triggers": [
+    "kaggle_hours_low",
+    "needs_instant_result"
+   ],
+   "why": "No queue and no weekly cap for the same open models.",
+   "devices": {
+    "phone": "Not used directly; makes the free open-model routes faster when they run",
+    "computer": "No queue and no weekly cap",
+    "cloud_chat": "No weekly cap on Hugging Face Spaces"
+   },
+   "reach": [
+    "Same outputs, made faster"
+   ]
+  },
+  {
+   "id": "translation",
+   "bpmn": "P7",
+   "name": "Translated version with lip sync",
+   "free": "Translate the script, then your cloned voice on Kaggle and LatentSync",
+   "paid": {
+    "name": "HeyGen video translation",
+    "price": "about $0.81 a minute (Speed) or $1.50 (Precision)",
+    "unit_usd": 0.81,
+    "unit": "video minute",
+    "env": [
+     "HEYGEN_API_KEY"
+    ],
+    "route": "HeyGen connector or API",
+    "source": "https://magichour.ai/blog/heygen-pricing"
+   },
+   "triggers": [
+    "english_version_of_arabic_video",
+    "client_deadline"
+   ],
+   "why": "One step from an Arabic video to an English one in your own voice with matching lips.",
+   "devices": {
+    "phone": "Arabic to English version from the phone through the HeyGen connector",
+    "computer": "One step instead of several free ones",
+    "cloud_chat": "No GPU needed"
+   },
+   "reach": [
+    "An English (or other language) audience for the same video",
+    "LinkedIn and YouTube reach beyond Arabic speakers"
+   ]
+  }
+ ],
+ "device_notes": {
+  "phone": "Phone only, no computer: free heavy routes (Kaggle, local models) need a computer or allowed domains, so paid routes through Claude connectors add the most here.",
+  "computer": "Computer with the tools installed: most work is already free; paid mainly saves time and adds licences.",
+  "cloud_chat": "Claude in the browser or app without your computer: the workspace blocks many download sites; API and connector routes keep working."
+ }
 }
