@@ -22,7 +22,7 @@ Keep every account the user owns active, consistent, answered and healthy, so go
 
 ## Routines (silent unless something is wrong)
 
-- **Every check-in:** inbox (collect, draft, wait for approval); due posts; failed posts.
+- **Every check-in:** inbox (collect, draft, wait for approval); posts whose review-by time is near and still not approved (ask the Owner for feedback); due posts; failed posts.
 - **Weekly:** cadence against goal, connection check, a gap in next week's calendar, one profile fix if useful.
 
 ## Calls the others when

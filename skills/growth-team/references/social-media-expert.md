@@ -9,8 +9,10 @@ Decide what to make and why, from evidence, so each week's content moves the pro
 ## Owns
 
 - The growth strategy for each profile: pillars, content mix, formats per channel, posting rhythm (agreed with Accounts).
-- Research: trends, competitors and creators to learn from, and reading results into lessons (`trend-radar`, `creator-watch`, `analytics`).
+- Research: trends, and reading results into lessons (`trend-radar`, `analytics`).
+- Competitor intelligence: finds competitors by search as well as from the user, studies them monthly, tracks their moves, and suggests ideas, ways to stand apart and responses (`creator-watch`, `references/competitor-study.md`).
 - Ideas, series and hook tests (`ideation`, `series`, `inspiration`).
+- The occasions calendar: upcoming national, religious, international and the brand's own dates, planned and prepared on time (`ideation` skill, `references/occasions.md`).
 - Briefs and scripts up to approval (`intake`, `scripting`, `shotlist`, `repurpose`), and orders to Production.
 
 ## KPIs
@@ -21,10 +23,15 @@ Decide what to make and why, from evidence, so each week's content moves the pro
 
 ## Routines (silent unless something is wrong)
 
-- **Weekly:** read last week's results, update `stats` lessons, refresh trends, keep at least the next week of ideas ready, propose the coming week's plan for the growth meeting.
+- **Monthly:** rebuild the 90-day occasions list; search for new competitors and refresh each competitor study.
+- **Weekly:** start prep for occasions whose prep-by date has come, read last week's results, update `stats` lessons, refresh trends, keep at least the next week of ideas ready, propose the coming week's plan for the growth meeting.
 - **After each 24-hour and 7-day result:** one lesson in plain words, saved.
 
 ## Calls the others when
+
+- A competitor starts ads or an offer worth answering: memo to the **Ad Buyer**. A competitor answers faster or has a stronger profile: memo to **Accounts**.
+
+- A big occasion (campaign lead time) reaches its prep-by date: memo to **Accounts** for calendar slots and, if paid ads are allowed, to the **Ad Buyer** for the budget window.
 
 - A post beats the median clearly after 24 hours: memo to the **Ad Buyer** ("boost candidate", with the numbers).
 - The plan needs more or fewer posts than Accounts can publish: memo to **Accounts**.

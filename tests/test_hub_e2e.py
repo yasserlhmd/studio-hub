@@ -427,3 +427,32 @@ def test_team_ads_table(page):
     assert "Meta" in txt and "TikTok" in txt and "Keep" in txt and "Stop" in txt
     assert "<img src=x" not in page.inner_html("#teamView .adt")
     assert "12.5" in page.inner_text("#teamView") and "30" in page.inner_text("#teamView")
+
+
+def test_calendar_occasions_plan_and_skip(page):
+    page.click("#tCal")
+    page.wait_for_selector("#occList .occ")
+    txt = page.inner_text("#occList")
+    assert "World Arabic Language Day" in txt and "in 13 days" in txt and "prep now" in txt
+    assert "Old day" not in txt
+    html = page.inner_html("#occList")
+    assert "<script>" not in html and "<img src=x" not in html and 'href="javascript' not in html
+    page.click("button[data-a=occ-plan][data-k='0']")
+    page.wait_for_timeout(100)
+    w = [x for x in writes(page) if x["path"] == "occasions/creator"][-1]["d"]["items"]
+    assert w[0]["status"] == "planned" and w[1]["status"] == "planned"
+    assert "Occasion" in page.inner_text("#agenda")
+
+
+def test_competitors_on_trends_tab(page):
+    page.click("#tTr")
+    page.wait_for_selector("#watch .wf")
+    txt = page.inner_text("#watch")
+    assert "Direct competitor" in txt and "found by Claude" in txt and "+15%" in txt and "Recent moves" in txt
+    html = page.inner_html("#watch")
+    assert "<script>" not in html and "<img src=x" not in html and 'href="javascript' not in html
+    assert page.locator("button[data-a=sg-use]").count() == 1
+    page.click("button[data-a=sg-use]")
+    page.wait_for_timeout(100)
+    sg = [x for x in writes(page) if x["path"] == "watch/creator"][-1]["d"]["suggestions"]
+    assert sg[0]["status"] == "used" and sg[1]["status"] == "used"

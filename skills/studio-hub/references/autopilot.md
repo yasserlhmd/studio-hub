@@ -4,7 +4,7 @@ Content Studio asks the user for as little as possible. Every step has an ideal 
 
 | Setting | Default | What happens |
 |---|---|---|
-| `post` | `ask` until the user says yes once, then `auto` | `auto`: at the approved time Claude publishes through the user's connected account and records the link. `ask`: post pack and reminder; the user taps post. |
+| `post` | `ask` until the user says yes once, then `auto` | `auto`: at the approved time Claude publishes through the user's connected account and records the link. Every post still needs the user's review and approval of its final version ahead of time (`review.lead_hours`, default 24) and gets a one-hour heads-up; `auto` only removes the manual tap. `ask`: post pack and reminder; the user taps post. |
 | `results` | `auto` | Connected account: Claude reads insights and comments itself at 24 hours and 7 days (scheduled tasks). Not connected: one message asking for screenshots. |
 | `replies` | `draft` | Reply drafts appear in the Inbox tab; Claude sends only the ones the user approves. `send`: Claude posts replies to simple, positive comments (thanks, emoji, "where to buy" answered from the answer bank); anything sensitive is always left for the user. |
 | `extras` | `with_parent` | Extra formats made from already approved content (Reel from a carousel, square, story) are approved with it, at their suggested slots. `ask`: each needs a tap. |

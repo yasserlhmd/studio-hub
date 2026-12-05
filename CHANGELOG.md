@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.36.0
+
+- New: occasions planner (`ideation` skill, `references/occasions.md`). A 90-day list of national, religious, international, commercial, industry and the brand's own dates, judged for fit and respect, with angles, lead times and a prep-by date; planned occasions start their brief on time. Hijri dates are checked and marked expected until announced. The moments calendar gains a table of international days.
+- Studio Hub Calendar: Upcoming occasions with countdowns, prep status, ideas, Plan it and Skip; occasions and prep dates in the agenda.
+- Competitor tracking (`creator-watch`, `references/competitor-study.md`): finds direct, indirect, aspirational and rising competitors by search in addition to the user's list, studies each one monthly (positioning, pillars, offer, rhythm, formats, public ads, audience signal, strengths and weak spots), saves snapshots, logs moves, and suggests ideas, ways to stand apart and responses. Watch list up to 10.
+- Studio Hub Trends: competitor cards with type, growth since last check, ads, weak spots, recent moves, and suggestions with Use this and Dismiss.
+- Review ahead of time: every post goes to the user for feedback and approval of its final version at least `review.lead_hours` before the slot (default 24); unapproved posts never go out and move to a later slot; automatic posts get a one-hour heads-up with "hold". Calendar shows "Review by".
+- Tutorials 20 and 21 (English and Arabic).
+
 ## 0.35.0
 
 - Ads across five ad managers: Meta (Facebook, Instagram), TikTok, Google, Snapchat and LinkedIn, through the user's connector (`ads` skill, `references/ad-platforms.md`).

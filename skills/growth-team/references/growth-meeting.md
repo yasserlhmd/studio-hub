@@ -6,7 +6,7 @@ Run weekly (as a scheduled task, if the Owner agreed) or when asked: "team meeti
 
 1. Each head writes a `report` memo for the week, three lines each, numbers first:
    - **Accounts:** posted against goal, inbox answered and time to answer, account issues.
-   - **Expert:** what worked and why (one lesson), the goal metric against plan, next week's plan in one line.
+   - **Expert:** what worked and why (one lesson), the goal metric against plan, next week's plan in one line, occasions in the next 30 days with their prep-by dates, and the biggest competitor move of the week, if any.
    - **Ad Buyer:** spend against cap, cost per result against target, stop, keep or scale; boost candidates. Skip if paid is off.
    Run them as the three agents when available, otherwise in turn in the main chat.
 2. The Director collects open memos to the Owner and settles anything the team can decide.

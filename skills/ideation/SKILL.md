@@ -1,6 +1,6 @@
 ---
 name: ideation
-description: Content Studio ranked content ideas turned into briefs. Vague briefs, "give me ideas", "what should I post", "plan my week", "عطني أفكار", "خطط لي الأسبوع".
+description: Content Studio ranked ideas and upcoming occasions turned into briefs. Vague briefs, "give me ideas", "upcoming occasions", "plan my week", "عطني أفكار", "المناسبات".
 ---
 
 # Ideation: vague intention to picked ideas
@@ -9,6 +9,7 @@ Output: the user picks one or more ideas; each picked idea becomes a defined bri
 
 References in this skill's folder:
 - `references/moments.md`: calendar moments for the Gulf and for common niches.
+- `references/occasions.md`: the occasions planner: upcoming national, religious, international and the brand's own dates for the next 90 days, fit, angles, lead times, and prep that starts on time. Use it for "upcoming occasions" requests, monthly, and in the growth meeting.
 - `references/scoring.md`: how to score and rank ideas.
 Brief structure: `../intake/references/brief.schema.json`. Presets: `../intake/references/formats.md`. Motives: `../intake/references/motives.md`.
 
@@ -32,7 +33,7 @@ If no brief exists yet (user just asked for ideas), run the `intake` skill steps
 
 ## Step 2: Gather signals (run these together)
 
-1. **Moments:** list moments in the next 21 days (or the plan period) from `references/moments.md` that match the brand's niche or the Gulf calendar. Verify every Hijri-based date with one web search; never state a Hijri date as fixed.
+1. **Moments:** use `occasions/<brand-id>` when it is under 30 days old (planned and suggested items in the period); otherwise list moments in the next 21 days (or the plan period) from `references/moments.md` that match the brand's niche or the Gulf calendar. Verify every Hijri-based date with one web search; never state a Hijri date as fixed.
 2. **News and trends:** use the brand's latest radar from the `trend-radar` skill (`trends/<brand-id>-<date>` in the hub) when it is under 7 days old, taking its ride and adapt items and respecting its avoid list. If there is none, run the `trend-radar` skill first (or, for a quick request, 2 to 4 web searches about the niche for the last 7 to 14 days, in the brand's language and English).
 3. **Pillar gaps:** find which brand pillars had no brief in the last 30 days.
 4. **Lessons:** what worked before (from metrics or lessons, if any).

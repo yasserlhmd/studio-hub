@@ -31,7 +31,7 @@ Quality sits outside the divisions on purpose: the team that makes a post never 
 | Accounts | Account Health | `setup`, `onboarding` | Connections, profile and bio, link in bio, cadence, crisis mode |
 | Accounts | Recycling | `recycle` | Evergreen reposts |
 | Strategy & Content | Research & Insights | `trend-radar`, `creator-watch`, `analytics` | Trends, competitors, reading results into lessons |
-| Strategy & Content | Content Strategy | `ideation`, `series`, `inspiration` | Pillars, ideas, series, hook tests, the content mix |
+| Strategy & Content | Content Strategy | `ideation`, `series`, `inspiration` | Pillars, ideas, series, hook tests, the content mix, the occasions calendar |
 | Strategy & Content | Creative Desk | `intake`, `source-analysis`, `scripting`, `shotlist`, `repurpose` | Briefs, scripts, shot lists, formats |
 | Strategy & Content | Production Studio (shared) | `production`, `captions`, `clipper`, `voiceover`, `ai-media`, `voice-lab`, `character-lab` | Makes the files for anyone who orders them |
 | Paid Growth | Campaign Planning | `ads` | Objective, audience, budget cap, stop-loss; paused drafts in Meta, TikTok, Google, Snapchat and LinkedIn ad managers; launch on approval |
@@ -46,7 +46,7 @@ A head reads anything; it writes only what it owns. Anything else is a memo to t
 
 | Data in the hub | Owner |
 |---|---|
-| `briefs` up to approval, `ideas`, `series`, `trends`, `watch`, `boards` | Social Media Expert |
+| `briefs` up to approval, `ideas`, `series`, `trends`, `watch`, `boards`, `occasions` | Social Media Expert |
 | `briefs.blocks.publish`, `inbox`, `faq`, `settings/studio.connections`, `settings/crisis` | Accounts Manager |
 | `briefs.blocks.ads`, `briefs.blocks.collab`, `ads/<brand-id>`, `settings/studio.connections.ads` | Ad Buyer |
 | `memos`, `team`, `reports` | Studio Director (every head may create memos and its own reports) |

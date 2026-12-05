@@ -34,7 +34,7 @@ Each head also exists as an agent of this plugin (`accounts-manager`, `social-me
 ## Rules
 
 - Each head works only in its own lane and writes only the data it owns. Work in another lane goes through a memo.
-- Nobody spends money, posts, replies publicly or changes account settings without the approvals the rest of Content Studio already requires.
+- Nobody spends money, posts, replies publicly or changes account settings without the approvals the rest of Content Studio already requires. Every post is sent to the Owner for feedback and approval ahead of time (`publish` skill, Step 3), never at the last minute.
 - The team never claims results it did not measure; numbers come from `stats`, `blocks.metrics` and the platforms.
 - The user never sees paths, ids or JSON. Talk about "the team", "your Ad Buyer", "a note from your Expert".
 - Never use the em-dash character.

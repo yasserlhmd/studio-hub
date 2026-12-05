@@ -1,17 +1,19 @@
 ---
 name: creator-watch
-description: Content Studio watch list of up to 5 creators or competitors: what works for them and own-angle ideas, no copying. "watch this account", "competitor analysis", "راقب هالحساب".
+description: Content Studio competitor watch: finds competitors itself, studies and tracks them, suggests ideas and moves, no copying. "find my competitors", "competitors", "راقب المنافسين".
 ---
 
 # Creator watch: learn from others, never copy
 
 Output: a watch report at `watch/<brand-id>` in the Studio Hub (the list, plus the latest findings per account), up to 3 own-angle ideas in the backlog, and a short message. Free: public pages and the user's screenshots only. No scraping services, no logins, no paid tools.
 
-Reference in this skill's folder: `references/watch-rubric.md` (what to record per post, outlier rule, pattern types, ethics).
+References in this skill's folder: `references/watch-rubric.md` (what to record per post, outlier rule, pattern types, ethics) and `references/competitor-study.md` (finding competitors by search, the study, tracking over time, moves, and suggestions).
+
+This is the Social Media Expert's Research & Insights desk (`growth-team`). Triggers: "competitor analysis", "find my competitors", "what are my competitors doing", "watch this account", "راقب المنافسين", "مين منافسيني". Runs monthly for a full study and in the weekly growth meeting for a light check.
 
 ## Step 1: The list
 
-Follow the `studio-hub` skill and read `watch/<brand-id>`. If the user names an account, add it (max 5 per brand; if full, ask which one to drop). For each account keep `{ "handle", "platform", "why" (one line: same niche, same city, style to learn from, direct competitor), "added" }`. If the list is empty and the user asked for a watch, suggest 3 to 5 accounts from the brand's niche and region, found by search, and ask which to keep (tap choices where possible).
+Follow the `studio-hub` skill and read `watch/<brand-id>`. If the user names an account, add it (max 10 per brand, about 5 competitors and 5 creators; if full, ask which one to replace). For each account keep `{ "handle", "platform", "why" (one line: same niche, same city, style to learn from, direct competitor), "added" }`. Always search for competitors too, not only the user's list: follow section 1 of `references/competitor-study.md` (direct, indirect, aspirational and rising accounts), propose the best 3 to 6 new ones with a one-line reason each, and let the user keep or drop them (tap choices). Do this at setup, when asked, and monthly.
 
 ## Step 2: Gather recent posts
 
@@ -29,14 +31,20 @@ With `references/watch-rubric.md`:
 3. Across accounts, keep patterns seen in 2 or more outliers. These are the findings.
 4. Note gaps: topics the audience clearly wants (repeated questions in visible comments) that nobody covers well.
 
-## Step 4: Turn it into the brand's own ideas
+## Step 3b: Study and track competitors
+
+For accounts of type `direct`, `indirect` or `rising`: write or refresh the study (section 2 of `references/competitor-study.md`) monthly, save a snapshot every run, and log moves against the last snapshot (section 3).
+
+## Step 4: Turn it into the brand's own ideas and suggestions
 
 For the strongest 3 findings, write one idea each in the brand's voice: the pattern, the brand's own angle and hook, the format preset, and why it should work for this audience. Write them to the idea backlog (shape in the `ideation` skill) with `why_now` "watch: <pattern>" and `inspired_by` set to the post links. Never reuse another creator's script, footage, music outside the platform library, or exact title.
+
+Then add the differentiate and respond suggestions (section 4 of `references/competitor-study.md`); send ad-related moves to the Ad Buyer and profile or response gaps to the Accounts Manager as memos.
 
 ## Step 5: Save and tell
 
 Save `watch/<brand-id>` = `{ "brand", "accounts": [ ... ], "ran_at", "posts": { "<handle>": [ ... ] }, "findings": [ { "pattern", "evidence": [links], "accounts": [handles], "why_it_works" } ], "gaps": [ ... ], "not_enough_data": [handles] }`.
-Tell the user in at most 6 lines: the top 3 patterns with one example link each, the 3 ideas, and which accounts need screenshots next time.
+Save the competitor fields from section 5 of `references/competitor-study.md` too. Tell the user in at most 8 lines: new competitors found (to keep or drop), the biggest moves since last time, the top 3 patterns with one example link each, the suggestions, and which accounts need screenshots next time.
 
 ## Rules
 

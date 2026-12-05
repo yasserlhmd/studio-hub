@@ -64,4 +64,34 @@ Region tables are examples. For a brand outside these regions, search the next 2
 | World Teachers' Day | Oct 5 |
 | Exam seasons | verify per country |
 
-Add the user's own recurring moments (store anniversaries, product launches, campaign dates) to the brand profile's `notes` when the user mentions them, and treat them as moments too.
+## International days (fixed, confirm the current year's theme)
+
+| Moment | Date | Good for |
+|---|---|---|
+| World Braille Day | Jan 4 | Accessibility, education |
+| International Day of Women and Girls in Science | Feb 11 | Tech, education |
+| International Women's Day | Mar 8 | All |
+| International Day of Happiness | Mar 20 | Lifestyle, wellbeing |
+| World Water Day | Mar 22 | Environment, health |
+| World Autism Awareness Day | Apr 2 | Health, education, inclusion |
+| World Book and Copyright Day | Apr 23 | Education, culture |
+| International Workers' Day | May 1 | Work, HSE |
+| International Day of Families | May 15 | Family brands, food |
+| World No Tobacco Day | May 31 | Health, HSE |
+| International Day of Yoga | Jun 21 | Wellbeing, fitness |
+| World Emoji Day | Jul 17 | Playful brands, tech |
+| International Day of Friendship | Jul 30 | Lifestyle |
+| International Youth Day | Aug 12 | Education, youth brands |
+| World Humanitarian Day | Aug 19 | Charity, organizations (respectful) |
+| International Day of Peace | Sep 21 | Organizations (respectful) |
+| World Tourism Day | Sep 27 | Travel, hospitality, food |
+| World Vegetarian Day, International Coffee Day | Oct 1 | Food, cafes, plant-based |
+| World Kindness Day | Nov 13 | All |
+| International Day of Persons with Disabilities | Dec 3 | Inclusion, organizations |
+| International Volunteer Day | Dec 5 | Organizations, community |
+| World Arabic Language Day | Dec 18 | Arabic-language brands, education, culture |
+| New Year's Eve, year in review | Dec 31 | All |
+
+Occasions planning (fit, lead times, prep, the `occasions/<brand-id>` shape): `occasions.md`.
+
+Add the user's own recurring moments (store anniversaries, product launches, campaign dates) to the brand profile's `occasions_own` when the user mentions them, and treat them as moments too.

@@ -27,6 +27,12 @@ Save `blocks.publish = { "suggested_slot", "slot": null, "channels": [ ... ], "r
 
 ## Step 3: Ask for approval
 
+**Review ahead of time, always.** Nothing is posted without the user seeing the final version and being asked for feedback first, and never at the last minute:
+- Review lead: the profile's `review.lead_hours` (else `settings/studio.review.lead_hours`, default 24; the user can set 2 to 72). Plan production backwards so the final files and caption reach the user at least that long before the slot, and set `blocks.publish.review_by` = slot minus the lead.
+- Ask for feedback, not just a yes: "Anything to change before it goes out?" with Approve / Changes needed. Apply every change, run QA again, and ask again; repeat until the user approves this exact version.
+- Not approved by one hour before the slot: never post. Move the slot to the next best time at least the lead after now, tell the user in one line, and ask again. The same applies to scheduled tasks and autopilot: a post with no approval of its current version never goes out.
+- Final heads-up (`review.final_check`, default on): one hour before an automatic post, send one line with the preview and "Reply hold to stop it". On "hold", cancel the scheduled task and set `status: awaiting_approval`.
+
 Show in 4 lines: the preview sheet (send it as a file if not already sent in this conversation), the QA verdict, the suggested time with one short reason, and the options (tap where possible): Approve for that time / Approve and pick another time / Changes needed.
 
 External approver (`guardrails.approval_required` with `who.approver`): before the user's final approval, ask whether the approver already said yes. If not, write a short approval request message for the user to send them (preview sheet + caption + time), and set `blocks.approval.external = "requested"`. Record the approver's answer when the user relays it. Never mark external approval yourself. Optional: an approver page they tap yes on, holding only that brand's waiting posts; see `references/approver-page.md`.
@@ -40,7 +46,7 @@ External approver (`guardrails.approval_required` with `who.approver`): before t
 If posting fails because a connection is missing or expired, run the `setup` skill for that channel (reconnect card or guide), keep the post pack ready, and never retry in a loop.
 
 Read the brief's profile: its `autopilot.post` (else `settings/studio.autopilot.post`) and its own `accounts` (rules in `../studio-hub/references/autopilot.md` and `../studio-hub/references/profiles.md`). Post only from the account linked to this profile for that channel, never from another profile's account; name the profile and the account in every scheduled-task prompt and message.
-- `auto` and the channel has an account linked to this profile: publish at the slot. If the slot is within the next few minutes or already passed by less than 24 hours, publish now; otherwise create a one-time scheduled task at the slot whose prompt publishes this brief (files rebuilt or stored in the connector's storage, caption, alt text per image, crisis check first), records `posted_at`, the link and the platform id, and sets the check-ins. Stories that need stickers stay in the post pack for the user.
+- `auto` and the channel has an account linked to this profile, and `blocks.approval.approved` is true for the current version: publish at the slot. If the slot is within the next few minutes or already passed by less than 24 hours, publish now; otherwise create a one-time scheduled task at the slot whose prompt publishes this brief (files rebuilt or stored in the connector's storage, caption, alt text per image, crisis check and approval check first, final heads-up one hour before), records `posted_at`, the link and the platform id, and sets the check-ins. Stories that need stickers stay in the post pack for the user.
 - `ask`, or no account linked to this profile for the channel: the reminder flow below (client projects: the post pack is ready to send to the client). If the user has never been asked and an account is connected, ask the one consent question from the `onboarding` skill once, then continue.
 After publishing, tell the user in one line with the link; no other action is needed from them.
 
@@ -79,4 +85,5 @@ When the user says they posted, or taps "Mark as posted" on the studio page:
 
 - Never post on the user's behalf in this tier. Never ask for passwords.
 - Never change approved content after approval; any change means a new approval.
+- Never post anything the user has not reviewed and approved in its final form, ahead of time (Step 3). This holds for autopilot, scheduled tasks, occasions, series and every team member.
 - Never use the em-dash character.
