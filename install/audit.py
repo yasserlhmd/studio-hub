@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SHIPPED = ("skills", "install", ".claude-plugin")
+SHIPPED = ("skills", "agents", "install", ".claude-plugin")
 CODE = {".py", ".js", ".sh", ".html"}
 SELF = Path(__file__).resolve()
 

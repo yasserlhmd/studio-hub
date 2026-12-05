@@ -71,7 +71,7 @@ nav a[aria-current=page]{background:#fff;color:var(--band);font-weight:500}
     <div class="stat"><b id="sDone">0</b><span data-i18n>done</span></div>
     <div class="stat"><b id="sBrands">0</b><span data-i18n>profiles</span></div>
   </div>
-  <nav><a href="#briefs" id="tBriefs" data-i18n>Briefs</a><a href="#calendar" id="tCal" data-i18n>Calendar</a><a href="#trends" id="tTr" data-i18n>Trends</a><a href="#ideas" id="tIdeas" data-i18n>Ideas</a><a href="#inbox" id="tInbox"><span data-i18n>Inbox</span><span id="inboxN" class="nb" hidden></span></a><a href="#brands" id="tBrands" data-i18n>Profiles</a><button type="button" id="langBtn" class="lang" lang="ar">عربي</button></nav>
+  <nav><a href="#briefs" id="tBriefs" data-i18n>Briefs</a><a href="#calendar" id="tCal" data-i18n>Calendar</a><a href="#trends" id="tTr" data-i18n>Trends</a><a href="#ideas" id="tIdeas" data-i18n>Ideas</a><a href="#team" id="tTeam"><span data-i18n>Team</span><span id="teamN" class="nb" hidden></span></a><a href="#inbox" id="tInbox"><span data-i18n>Inbox</span><span id="inboxN" class="nb" hidden></span></a><a href="#brands" id="tBrands" data-i18n>Profiles</a><button type="button" id="langBtn" class="lang" lang="ar">عربي</button></nav>
   <div id="crisis" class="crisis" hidden></div>
   <div id="whatsnew" class="crisis wn" hidden></div>
   <div id="note" role="status">Loading your studio…</div>
@@ -139,6 +139,12 @@ html[dir=rtl] .ev{border-radius:10px 0 0 10px}
 .ib textarea{width:100%;min-height:64px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .ib .alts{display:flex;gap:6px;flex-wrap:wrap}.ib .alts button{font-size:13px;min-height:34px;text-align:start}
 .ib.done{opacity:.75}.ibbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.org{display:grid;gap:10px;justify-items:center;margin:6px 0 18px}.org .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.org .n{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c,#999);border-radius:12px;padding:10px 12px;min-width:150px;max-width:230px;flex:1 1 150px;font-size:13px;text-align:center}
+.org .n b{display:block;font-size:15px}.org .n i{display:block;font-style:normal;color:var(--mute);margin-top:4px}.org .n .cnt{display:inline-block;margin-top:6px;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.org .ln{width:2px;height:12px;background:var(--line)}
+.memo{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--c,#999);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px;display:grid;gap:6px}
+.memo .opts{display:flex;gap:8px;flex-wrap:wrap}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
 </style>
@@ -190,6 +196,10 @@ form.ed input[type=text],form.ed textarea{width:100%;padding:10px 12px;border-ra
   <div class="bar"><span class="muted" data-i18n>Ideas Claude saved for later. Tap “Use this”, then tell Claude “continue”.</span><select id="fIdeaBrand" aria-label="Brand"><option value="">All brands</option></select></div>
   <div id="boardList"></div><div id="seriesList"></div><div class="rail" id="ideaRail"></div>
 </section>
+<section id="vTeam" hidden>
+  <div class="bar"><span class="muted" data-i18n>Your growth team. They work on their own and come to you only when a decision is yours.</span></div>
+  <div id="teamView"></div>
+</section>
 <section id="vInbox" hidden>
   <div class="bar"><span class="muted" data-i18n>Comments, messages and mentions from your channels in one place. Edit or pick a reply, approve or ignore, then tell Claude “send replies”.</span></div>
   <div id="inboxList"></div>
@@ -226,7 +236,7 @@ const safeColor=v=>/^#[0-9a-fA-F]{3,8}$/.test(v||'')?v:'#999999';
 const NEED=['draft','awaiting_approval'],DONE=['published','measured','delivered','cancelled'];
 const LABEL={draft:'Confirm brief',confirmed:'Confirmed',ideating:'Ideating',scripting:'Scripting',producing:'Producing',in_qa:'In QA',awaiting_approval:'Approve to post',scheduled:'Scheduled',published:'Published',measured:'Measured',delivered:'Delivered',cancelled:'Cancelled'};
 const MOT={teach:'Teach · تعليم',sell:'Sell · بيع',inform:'Inform · إعلان',inspire:'Inspire · إلهام',engage:'Engage · تفاعل',advocate:'Advocate · توعية',present:'Present · عرض'};
-const AR={"Reply now":"رد الحين","Today":"اليوم","Approve reply":"اعتمد الرد","Inbox":"الوارد","Comments, messages and mentions from your channels in one place. Edit or pick a reply, approve or ignore, then tell Claude “send replies”.":"التعليقات والرسائل والإشارات من كل حساباتك بمكان واحد. عدل الرد أو اختر نسخة، اعتمد أو تجاهل، وبعدين قول لـ Claude «أرسل الردود».","Inbox is empty":"الوارد فاضي","Ask Claude: “check my comments and messages”.":"قول لـ Claude: «شيك على التعليقات والرسائل».","Not read automatically: ":"ما تنقرا تلقائياً: ","Send screenshots in chat to add them.":"أرسل صورها بالمحادثة عشان تنضاف.","Comment":"تعليق","Message":"رسالة","Mention":"إشارة","Review":"تقييم","On: ":"على: ","Your reply: ":"ردك: ","Could not send: ":"ما انرسل: ","Try again":"جرب مرة ثانية","Ignore":"تجاهل","Handle this one yourself: ":"هذا رد عليه بنفسك: ","Mark as handled":"تم التعامل معه","Select":"اختيار","Claude needs from you: ":"Claude يحتاج منك: ","Reply":"الرد","Other versions:":"نسخ ثانية:","Mark as replied":"تم الرد","This channel cannot send from here: copy the reply and post it in the app.":"هالحساب ما يرسل من هني: انسخ الرد وحطه بالتطبيق.","Select all":"اختر الكل","Approve selected":"اعتمد المختار","Ignore selected":"تجاهل المختار","All caught up":"ما في شي جديد","Approved, waiting to send":"معتمدة، بانتظار الإرسال","Tell Claude “send replies” to post them.":"قول لـ Claude «أرسل الردود» عشان تنرسل.","Not sent":"ما انرسلت","Approved. Tell Claude “send replies” to post.":"تم الاعتماد. قول لـ Claude «أرسل الردود» عشان تنرسل.","Write a reply first":"اكتب رد أول","Ignored":"تم التجاهل","Marked as handled":"تم التسجيل","Marked as replied":"تم تسجيل الرد",'Approver said yes':'المعتمد وافق','Approver asked for changes':'المعتمد طلب تعديلات','Waiting for approver':'بانتظار المعتمد',
+const AR={"Team":"الفريق","Your growth team. They work on their own and come to you only when a decision is yours.":"فريق النمو حقك. يشتغلون بروحهم وما يرجعون لك إلا إذا القرار قرارك.","Studio Director":"مدير الاستوديو","Accounts Manager":"مدير الحسابات","Social Media Expert":"خبير السوشال ميديا","Ad Buyer":"مسؤول الإعلانات","Quality":"الجودة","You":"أنت","Posting, inbox, account health":"النشر، الوارد، صحة الحسابات","Strategy, trends, ideas, briefs":"الاستراتيجية، الترندات، الأفكار، الطلبات","Ads, budget, partnerships":"الإعلانات، الميزانية، الشراكات","Checks everything before it ships":"يفحص كل شي قبل النشر","Routes work, runs the weekly meeting":"يوزع الشغل ويدير الاجتماع الأسبوعي","open":"مفتوح","Owner: goals, money, approvals":"المالك: الأهداف، الفلوس، الاعتماد","Goal: ":"الهدف: ","by ":"قبل ","Ads cap: ":"سقف الإعلانات: ","Ads: plan only":"الإعلانات: تخطيط بس","Not set up yet. Tell Claude “set up my growth team”.":"ما تجهز للحين. قول لـ Claude «جهز فريق النمو».","Now":"الحين","This week":"هالأسبوع","Later":"بعدين","Waiting":"بالانتظار","Latest growth brief":"آخر ملخص نمو","behind":"متأخر","on track":"على المسار","Wins: ":"الإنجازات: ","Nothing needs you":"ما في شي يحتاجك","The team will ask here when a decision is yours.":"الفريق بيسألك هني لما يكون القرار قرارك.","Team at work":"الفريق يشتغل","Answered. Tell Claude “continue” and the team takes it from here.":"انرد. قول لـ Claude «كمل» والفريق يكمل.","Moved to the weekly meeting":"انتقل للاجتماع الأسبوعي","Reply now":"رد الحين","Today":"اليوم","Approve reply":"اعتمد الرد","Inbox":"الوارد","Comments, messages and mentions from your channels in one place. Edit or pick a reply, approve or ignore, then tell Claude “send replies”.":"التعليقات والرسائل والإشارات من كل حساباتك بمكان واحد. عدل الرد أو اختر نسخة، اعتمد أو تجاهل، وبعدين قول لـ Claude «أرسل الردود».","Inbox is empty":"الوارد فاضي","Ask Claude: “check my comments and messages”.":"قول لـ Claude: «شيك على التعليقات والرسائل».","Not read automatically: ":"ما تنقرا تلقائياً: ","Send screenshots in chat to add them.":"أرسل صورها بالمحادثة عشان تنضاف.","Comment":"تعليق","Message":"رسالة","Mention":"إشارة","Review":"تقييم","On: ":"على: ","Your reply: ":"ردك: ","Could not send: ":"ما انرسل: ","Try again":"جرب مرة ثانية","Ignore":"تجاهل","Handle this one yourself: ":"هذا رد عليه بنفسك: ","Mark as handled":"تم التعامل معه","Select":"اختيار","Claude needs from you: ":"Claude يحتاج منك: ","Reply":"الرد","Other versions:":"نسخ ثانية:","Mark as replied":"تم الرد","This channel cannot send from here: copy the reply and post it in the app.":"هالحساب ما يرسل من هني: انسخ الرد وحطه بالتطبيق.","Select all":"اختر الكل","Approve selected":"اعتمد المختار","Ignore selected":"تجاهل المختار","All caught up":"ما في شي جديد","Approved, waiting to send":"معتمدة، بانتظار الإرسال","Tell Claude “send replies” to post them.":"قول لـ Claude «أرسل الردود» عشان تنرسل.","Not sent":"ما انرسلت","Approved. Tell Claude “send replies” to post.":"تم الاعتماد. قول لـ Claude «أرسل الردود» عشان تنرسل.","Write a reply first":"اكتب رد أول","Ignored":"تم التجاهل","Marked as handled":"تم التسجيل","Marked as replied":"تم تسجيل الرد",'Approver said yes':'المعتمد وافق','Approver asked for changes':'المعتمد طلب تعديلات','Waiting for approver':'بانتظار المعتمد',
 'Voice':'الصوت','Characters':'الشخصيات','Your reading, cleaned':'قراءتك منظفة','Another voice, your pronunciation':'صوت ثاني بنطقك','Your cloned voice':'صوتك المستنسخ','Your reading':'قراءتك',' pronunciation notes':' ملاحظات نطق','self':'صاحب الحساب','with written consent':'بموافقة مكتوبة','original character':'شخصية أصلية','synthetic':'صوت اصطناعي',
 'Studio Hub':'استوديو المحتوى','Your brand profiles and content briefs. Claude reads and updates this page as you work; you can also edit here.':'هوية حساباتك وطلبات المحتوى. Claude يقرأ هالصفحة ويحدثها وانت تشتغل، وتقدر تعدل فيها بنفسك.',
 'need you':'تحتاجك','in progress':'قيد العمل','done':'خلصت','brands':'حسابات',
@@ -264,7 +274,7 @@ Object.assign(AR,{'Tap a picture to open it full size and save it.':'اضغط ع
 const L=s=>lang==='ar'&&AR[s]!=null?AR[s]:s;
 const LOC=()=>lang==='ar'?'ar-KW-u-nu-latn':undefined;
 let crisis=null,seriesDocs=[],watchDocs=[],settings={};
-let boardDocs=[],inboxDocs=[];const ibSel=new Set(),ibDraft={};let prof='',profSrv=null;try{prof=localStorage.getItem('cs_profile')||''}catch(e){}
+let boardDocs=[],inboxDocs=[],memoDocs=[],teamDocs=[],reportDocs=[];const ibSel=new Set(),ibDraft={};let prof='',profSrv=null;try{prof=localStorage.getItem('cs_profile')||''}catch(e){}
 let db=null,trendsDocs=[],trBrandF='',brandStats={},brands=[],briefs=[],ideas=[],filter='need',brandF='',ideaBrandF='',editing='',loaded={b:false,r:false};
 
 function toast(t){const e=$('#toast');e.textContent=L(t);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -806,7 +816,7 @@ function renderInbox(){
   fresh.sort((a,b)=>(!!b.x.flag-!!a.x.flag)||((IBP[a.x.priority]??3)-(IBP[b.x.priority]??3))||String(b.x.at||'').localeCompare(String(a.x.at||'')));
   const selN=fresh.filter(e=>ibSel.has(e.k)&&!e.x.flag).length,okN=fresh.filter(e=>!e.x.flag).length;
   const card=e=>{const x=e.x,br=brandOf(e.d.brand)||{},link=/^https:\/\//.test(x.url||'')?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${L('Open')}</a>`:'',id=esc(e.d.id),k=e.i;
-    const tags=`<span class="tag">${esc(CHN[x.channel]||x.channel||'')}</span><span class="tag">${L(IBK[x.kind]||x.kind||'Comment')}</span>${x.priority?`<span class="pill ${x.priority==='now'?'need':''}">${L(x.priority==='now'?'Reply now':x.priority==='today'?'Today':'Optional')}</span>`:''}`;
+    const tags=`<span class="tag">${esc(CHN[x.channel]||x.channel||'')}</span><span class="tag">${esc(L(IBK[x.kind]||x.kind||'Comment'))}</span>${x.priority?`<span class="pill ${x.priority==='now'?'need':''}">${L(x.priority==='now'?'Reply now':x.priority==='today'?'Today':'Optional')}</span>`:''}`;
     const who=`<span class="meta" dir="auto">${esc(x.from||'')}${x.at?' · '+esc(fmtSlot(x.at)):''}${link}</span>`;
     const ctx=x.context?`<p class="meta" dir="auto">${L('On: ')}${esc(x.context)}</p>`:'';
     if(e.st!=='new'){const final=x.reply_final||x.reply||'';
@@ -833,13 +843,36 @@ function ibUpdate(changes,ok){
 }
 function ibApprovePatch(k){const e=ibAll().find(z=>z.k===k);if(!e)return null;const v=String(ibVal(e)).trim();if(!v)return null;
   return{status:'approved',reply_final:v,edited:v!==String(e.x.reply||'').trim(),approved_at:new Date().toISOString()}}
-function render(){renderProfBar();renderWhatsNew();renderBoards();fillIntentBrands();renderCrisis();renderTrends();renderWatch();renderSeries();stats();renderToday();renderBriefs();renderIdeas();renderInbox();renderAgenda();if(!editing)renderBrands()}
+const ROLE={director:['Studio Director','#123A2C'],accounts:['Accounts Manager','#3E7A5C'],expert:['Social Media Expert','#D4651F'],ads:['Ad Buyer','#B4501A'],quality:['Quality','#6B6B6B'],owner:['You','#EDB44A']};
+const RDESC={accounts:'Posting, inbox, account health',expert:'Strategy, trends, ideas, briefs',ads:'Ads, budget, partnerships',quality:'Checks everything before it ships',director:'Routes work, runs the weekly meeting'};
+function rl(r){return esc(L((ROLE[r]||[r||''])[0]))}
+function memosIn(){return memoDocs.filter(m=>inProf(m.brand))}
+function renderTeam(){
+  const box=$('#teamView');if(!box)return;
+  const ms=memosIn(),need=ms.filter(m=>m.to==='owner'&&(m.status||'open')==='open'),PR={now:0,today:1,week:2};
+  need.sort((a,b)=>(PR[a.priority]??3)-(PR[b.priority]??3)||String(a.created||'').localeCompare(String(b.created||'')));
+  const nb=$('#teamN');nb.textContent=need.length;nb.hidden=!need.length;
+  const open=r=>ms.filter(m=>m.to===r&&['open','accepted'].includes(m.status||'open')).length;
+  const node=r=>`<div class="n" style="--c:${(ROLE[r]||[])[1]||'#999'}"><b>${rl(r)}</b><i>${L(RDESC[r]||'')}</i>${r!=='director'&&r!=='owner'?`<span class="cnt">${open(r)} ${L('open')}</span>`:''}</div>`;
+  const tm=teamDocs.find(x=>x.brand===prof||x.id===prof)||(!prof&&teamDocs[0])||null,g=tm?.goal;
+  const org=`<div class="org"><div class="row"><div class="n" style="--c:#EDB44A"><b>${L('You')}</b><i>${L('Owner: goals, money, approvals')}</i></div></div><div class="ln"></div><div class="row">${node('director')}</div><div class="ln"></div><div class="row">${node('accounts')}${node('expert')}${node('ads')}${node('quality')}</div></div>`;
+  const goal=g?`<p class="meta">${L('Goal: ')}${esc(g.metric||'')} ${esc(g.target??'')}${g.by?' · '+L('by ')+esc(g.by):''}${tm.paid?.allowed?' · '+L('Ads cap: ')+esc(tm.paid.monthly_cap??'')+' '+esc(tm.paid.currency||''):' · '+L('Ads: plan only')}</p>`:`<p class="meta">${L('Not set up yet. Tell Claude “set up my growth team”.')}</p>`;
+  const card=(m,ask)=>`<div class="memo" style="--c:${(ROLE[m.from]||[])[1]||'#999'}"><div class="top"><span class="tag">${rl(m.from)} → ${rl(m.to)}</span>${m.priority?`<span class="pill ${m.priority==='now'?'need':''}">${L(m.priority==='now'?'Now':m.priority==='today'?'Today':'This week')}</span>`:''}</div>
+    <b dir="auto">${esc(m.subject||'')}</b>${m.body?`<span dir="auto">${esc(m.body)}</span>`:''}${/^https:\/\//.test(m.links?.post_url||'')?`<a href="${esc(m.links.post_url)}" target="_blank" rel="noopener">${L('Open')}</a>`:''}
+    ${ask?`<div class="opts">${arr(m.options).map((o,j)=>`<button class="${j?'':'pri'}" dir="auto" data-a="memo-answer" data-id="${esc(m.id)}" data-k="${j}">${esc(o)}</button>`).join('')}<button data-a="memo-later" data-id="${esc(m.id)}">${L('Later')}</button></div>`:`<span class="meta">${L(m.status==='accepted'?'In progress':'Waiting')}</span>`}</div>`;
+  const rep=reportDocs.filter(r=>inProf(r.brand)).sort((a,b)=>String(b.week_of||b.created||'').localeCompare(String(a.week_of||a.created||'')))[0];
+  const repH=rep?`<div class="todayp"><h3>${L('Latest growth brief')}${rep.week_of?' · '+esc(rep.week_of):''}</h3>${rep.goal?`<p dir="auto"><b>${L('Goal: ')}</b>${esc(rep.goal.metric||'')} ${esc(rep.goal.now??'')} / ${esc(rep.goal.target??'')} (${L(rep.goal.status==='behind'?'behind':'on track')})</p>`:''}${rep.wins?`<p dir="auto"><b>${L('Wins: ')}</b>${esc(rep.wins)}</p>`:''}${['accounts','expert','ads'].filter(k=>rep.lines?.[k]).map(k=>`<p dir="auto"><b>${rl(k)}:</b> ${esc(rep.lines[k])}</p>`).join('')}</div>`:'';
+  const between=ms.filter(m=>m.to!=='owner'&&m.kind!=='report'&&['open','accepted'].includes(m.status||'open')).slice(-12).reverse();
+  box.innerHTML=org+goal+`<h3>${L('Needs you')}</h3>`+(need.length?need.map(m=>card(m,true)).join(''):`<div class="empty"><b>${L('Nothing needs you')}</b>${L('The team will ask here when a decision is yours.')}</div>`)+repH
+    +(between.length?`<details><summary>${L('Team at work')} (${between.length})</summary>${between.map(m=>card(m,false)).join('')}</details>`:'');
+}
+function render(){renderProfBar();renderWhatsNew();renderBoards();fillIntentBrands();renderCrisis();renderTrends();renderWatch();renderSeries();stats();renderToday();renderBriefs();renderIdeas();renderInbox();renderTeam();renderAgenda();if(!editing)renderBrands()}
 
 function route(){
-  const h=['#brands','#ideas','#calendar','#trends','#inbox'].includes(location.hash)?location.hash.slice(1):'briefs';
+  const h=['#brands','#ideas','#calendar','#trends','#inbox','#team'].includes(location.hash)?location.hash.slice(1):'briefs';
   $('#vTr').hidden=h!=='trends';$('#tTr').setAttribute('aria-current',h==='trends'?'page':'false');
   $('#vCal').hidden=h!=='calendar';$('#tCal').setAttribute('aria-current',h==='calendar'?'page':'false');
-  $('#vBriefs').hidden=h!=='briefs';$('#vInbox').hidden=h!=='inbox';$('#tInbox').setAttribute('aria-current',h==='inbox'?'page':'false');$('#vBrands').hidden=h!=='brands';$('#vIdeas').hidden=h!=='ideas';
+  $('#vBriefs').hidden=h!=='briefs';$('#vInbox').hidden=h!=='inbox';$('#vTeam').hidden=h!=='team';$('#tTeam').setAttribute('aria-current',h==='team'?'page':'false');$('#tInbox').setAttribute('aria-current',h==='inbox'?'page':'false');$('#vBrands').hidden=h!=='brands';$('#vIdeas').hidden=h!=='ideas';
   $('#tBriefs').setAttribute('aria-current',h==='briefs'?'page':'false');
   $('#tIdeas').setAttribute('aria-current',h==='ideas'?'page':'false');
   $('#tBrands').setAttribute('aria-current',h==='brands'?'page':'false');
@@ -864,6 +897,8 @@ document.addEventListener('focusout',e=>{if(e.target?.dataset?.ibrep!=null)setTi
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const id=b.dataset.id,a=b.dataset.a,now=new Date().toISOString();
+  if(a==='memo-answer'){const m=memoDocs.find(x=>x.id===id),o=arr(m?.options)[+b.dataset.k];if(o==null)return;write(()=>db.doc('memos/'+id).update({status:'answered',answer:o,answered_at:now}),'Answered. Tell Claude “continue” and the team takes it from here.');return}
+  if(a==='memo-later'){write(()=>db.doc('memos/'+id).update({priority:'week',updated:now}),'Moved to the weekly meeting');return}
   if(a.startsWith('ib-')){const k=id+'|'+b.dataset.k;
     if(a==='ib-selall'){const f=ibAll().filter(e=>e.st==='new'&&!e.x.flag),all=f.length&&f.every(e=>ibSel.has(e.k));f.forEach(e=>all?ibSel.delete(e.k):ibSel.add(e.k));renderInbox();return}
     if(a==='ib-alt'){const e=ibAll().find(z=>z.k===k),v=arr(e?.x.alts)[+b.dataset.j];if(v!=null){ibDraft[k]=v;const ta=document.querySelector(`textarea[data-ibrep="${CSS.escape(k)}"]`);if(ta)ta.value=v}return}
@@ -974,6 +1009,9 @@ function fail(){clearTimeout(timer);note('This view cannot load your studio data
     let stored=null;try{stored=localStorage.getItem('cs_lang')}catch(e){}if(!stored&&settings.studio?.lang&&settings.studio.lang!==lang){lang=settings.studio.lang;applyLang()}render()},()=>{});
   db.collection('boards').onSnapshot(s=>{boardDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('series').onSnapshot(s=>{seriesDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  db.collection('memos').onSnapshot(s=>{memoDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  db.collection('team').onSnapshot(s=>{teamDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  db.collection('reports').onSnapshot(s=>{reportDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('inbox').onSnapshot(s=>{inboxDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('watch').onSnapshot(s=>{watchDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('briefs').onSnapshot(s=>{briefs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ready('r');render()},fail);

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.34.0
+
+- New: growth team. The `growth-team` skill runs Content Studio like a small company: the user as Owner, Claude as Studio Director, and three division heads with job descriptions, KPIs, routines and clear lanes: Accounts Manager (publishing, community, account health, recycling), Social Media Expert (research, content strategy, creative desk, production orders) and Ad Buyer (campaign planning, creative testing, budget and performance, partnerships). Quality stays independent.
+- The three heads ship as plugin agents (`accounts-manager`, `social-media-expert`, `ad-buyer`) so they can work on their own.
+- Memos: team members call each other and the Owner through `memos/<id>`, with attention rules so the Owner is asked only about money, going public, risk, real choices, facts only they have, or a goal off track.
+- Weekly growth meeting and one-page growth brief (`reports/<brand-id>-<date>`).
+- Studio Hub: new Team tab with the org chart, open work per head, Needs you decisions with tap options, Later, and the latest growth brief. English and Arabic.
+- Intake hands team, growth, ads, inbox and calendar requests to the growth team.
+- Tutorial 19 and `docs/team.md`.
+
 ## 0.33.0
 
 - New: one inbox. The community skill collects comments, DMs and mentions from every connected channel into `inbox/<brand-id>`, drafts a reply plus up to two other versions in the user's own style, and posts only replies the user approved.

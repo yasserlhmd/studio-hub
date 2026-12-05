@@ -14,6 +14,8 @@ References in this skill's folder:
 - `references/motives.md`: motive signals, success metric, default CTA, motive extras.
 - `references/formats.md`: families, subtypes, presets, effort.
 
+Not a content piece? If the user addresses a team member ("Ad buyer:", "@accounts", "ask the expert"), asks about growth, ads, the inbox, the calendar or account health, or asks the team for a plan, hand over to the `growth-team` skill instead of making a brief.
+
 ## Step 1: Capture
 
 Take the input exactly as given: typed or dictated text in any language or mix, a link, a forwarded post, a file, an image, or a voice transcript. Store the user's words verbatim in `what.original_request`. Store any link or file in `inputs.source_material`.

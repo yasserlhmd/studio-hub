@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SHIPPED = ("skills/", ".claude-plugin/", "install/", "README.md", "LICENSE")
+SHIPPED = ("skills/", "agents/", ".claude-plugin/", "install/", "README.md", "LICENSE")
 TEXT = {".md", ".json", ".py", ".html", ".txt", ".yml", ".yaml", ".js", ".css"}
 EMDASH = chr(0x2014)
 # Token budget (characters; about 4 characters per token). Descriptions are loaded on every

@@ -384,3 +384,37 @@ def test_inbox_arabic_labels(page):
     _open_inbox(page)
     assert "الوارد" in page.inner_text("#tInbox")
     assert "اعتمد" in page.inner_text("#inboxList")
+
+
+def test_team_tab_org_and_owner_memos(page):
+    page.click("#tTeam")
+    page.wait_for_selector("#teamView .org")
+    txt = page.inner_text("#teamView")
+    for r in ["Studio Director", "Accounts Manager", "Social Media Expert", "Ad Buyer", "Quality"]:
+        assert r in txt
+    html = page.inner_html("#teamView")
+    assert "<script>" not in html and "<img src=x" not in html and 'href="javascript' not in html
+    assert "<b>Delivery</b>" not in html
+    # bakery memo hidden while working on creator? only if a profile is set; count owner memos for all
+    assert page.locator("button[data-a=memo-answer]").count() >= 4
+    assert "Latest growth brief" in txt
+    assert page.errors == []
+
+
+def test_team_answer_writes_memo(page):
+    page.click("#tTeam")
+    page.wait_for_selector("button[data-a=memo-answer][data-id=m1]")
+    page.click("button[data-a=memo-answer][data-id=m1][data-k='1']")
+    page.wait_for_timeout(100)
+    w = [x for x in writes(page) if x["path"] == "memos/m1"][-1]["d"]
+    assert w["status"] == "answered" and w["answer"] == "Make it 10 KWD"
+    page.click("button[data-a=memo-later][data-id=m3]")
+    page.wait_for_timeout(100)
+    assert [x for x in writes(page) if x["path"] == "memos/m3"][-1]["d"]["priority"] == "week"
+
+
+def test_team_arabic(page):
+    page.click("#langBtn")
+    page.click("#tTeam")
+    page.wait_for_selector("#teamView .org")
+    assert "مسؤول الإعلانات" in page.inner_text("#teamView") and "الفريق" in page.inner_text("#tTeam")
