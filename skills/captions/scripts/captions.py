@@ -274,6 +274,26 @@ def is_rtl(words):
     return ar > lat
 
 
+_TRAIL = ".,!?؟،؛:…\"»)]"
+_LEAD = "«([\""
+
+
+def rtl_punct(word):
+    """Each Arabic word is drawn left to right inside the line, so its punctuation would land on the
+    wrong side ("الهيل." shows the full stop on the right). Move it to where an Arabic reader expects it."""
+    core = word.strip()
+    tail = ""
+    while core and core[-1] in _TRAIL:
+        tail = core[-1] + tail
+        core = core[:-1]
+    head = ""
+    while core and core[0] in _LEAD:
+        head += core[0]
+        core = core[1:]
+    mirror = str.maketrans("()[]«»", ")(][»«")
+    return tail[::-1].translate(mirror) + core + head[::-1].translate(mirror)
+
+
 def visual_units(tokens, words_text):
     """libass reorders Arabic badly when colour tags split a line. For RTL lines we lay out the
     words ourselves: group runs of non-Arabic words (kept in reading order), reverse the units,
@@ -326,8 +346,8 @@ def to_ass(data, width=1080, height=1920, style="karaoke", font="Readex Pro", te
     ev = []
     for ln in chunk(all_words(data), max_words=mw, max_chars=22 if vertical else 36):
         raw = [w["word"] for w in ln]
-        words = [ass_escape(r.upper() if uppercase and not AR.search(r) else r) for r in raw]
         rtl = is_rtl(raw)
+        words = [ass_escape(rtl_punct(r) if rtl and AR.search(r) else (r.upper() if uppercase and not AR.search(r) else r)) for r in raw]
         join = (lambda toks: visual_units(toks, raw)) if rtl else (lambda toks: " ".join(toks))
         if style == "karaoke":
             for i, w in enumerate(ln):
