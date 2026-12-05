@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.31.0
+
+Hugging Face Spaces audit (two Spaces stopped working as MCP tools):
+- Voice change now uses X-VC (MIT) and MeanVC2 (Apache-2.0), both MCP-ready; Seed-VC stays as a script backup.
+- Character pictures use FLUX.2 klein edit, and new angles use Qwen-Image-Edit-2511; the old Qwen-Image-Edit Space is gone.
+- New: lip sync on the free LatentSync Space, before the Kaggle route.
+- New: Arabic dialect voice (Lahgtna, MIT) with a Gulf setting, tried first for Arabic scripts.
+- New `install/check_spaces.py` checks that every Space is running and MCP-ready, and prints the list to add in Hugging Face settings.
+
 ## 0.30.0
 
 Phone-first live routes, found while preparing the live tests:

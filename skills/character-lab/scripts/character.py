@@ -39,8 +39,12 @@ sys.path.insert(0, str(SK / "clipper" / "scripts"))
 STORE = Path(os.environ.get("CS_CHARACTERS", Path.home() / ".content-studio" / "characters"))
 RELATIONS = ("self", "consented", "original")
 ROUTES = {
-    "qwen-edit": {"space": "Qwen/Qwen-Image-Edit", "model": "Qwen-Image-Edit", "licence": "Apache-2.0; Hugging Face Spaces terms"},
-    "leaptalk": {"space": "hugging-apps/leaptalk-talking-head", "model": "LeapTalk", "licence": "see the model card; Hugging Face Spaces terms"},
+    "klein-edit": {"space": "prithivMLmods/Flux.2-Klein-Edit-Ultra-Fast", "model": "FLUX.2 klein 4B edit",
+                   "licence": "Apache-2.0; Hugging Face Spaces terms", "mcp": True},
+    "qwen-edit": {"space": "akhaliq/Qwen-Image-Edit-2511-LoRAs-Fast", "model": "Qwen-Image-Edit-2511 (new angle)",
+                  "licence": "Apache-2.0; Hugging Face Spaces terms", "mcp": True},
+    "latentsync-space": {"space": "fffiloni/LatentSync", "model": "LatentSync", "licence": "LatentSync code Apache-2.0, weights OpenRAIL++; Hugging Face Spaces terms", "mcp": True},
+    "leaptalk": {"space": "hugging-apps/leaptalk-talking-head", "model": "LeapTalk", "licence": "Apache-2.0; Hugging Face Spaces terms", "mcp": True},
     "still-motion": {"model": "FFmpeg zoompan on the reference still", "licence": "the user's own image"},
     "wan": {"model": "Wan 2.2 I2V", "licence": "Apache-2.0; Hugging Face Spaces terms"},
     "flux-klein-kaggle": {"model": "FLUX.2 klein 4B on your free Kaggle GPU", "licence": "Apache-2.0"},
@@ -228,9 +232,9 @@ def image(cid, prompt, out_dir, ref=1, _client=None, seed=None, routes=None):
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     out = Path(out_dir) / f"{cid}-{time.strftime('%H%M%S')}.png"
     errors = []
-    for fn in routes or (image_space, image_kaggle):
+    for fn in routes or (image_space, image_qwen_angle, image_kaggle):
         try:
-            route = fn(src, full, out) if fn is not image_space else fn(src, full, out, _client, seed)
+            route = fn(src, full, out, _client, seed) if fn in (image_space, image_qwen_angle) else fn(src, full, out)
             break
         except Unavailable as e:
             errors.append(str(e))
@@ -240,17 +244,68 @@ def image(cid, prompt, out_dir, ref=1, _client=None, seed=None, routes=None):
     return str(out)
 
 
-def image_space(src, full, out, _client=None, seed=None):
+def _b64_image(res):
+    """These Spaces return {"image": <base64 PNG or data URL>}; also accept a file path."""
+    import base64
+    if isinstance(res, (list, tuple)) and res:
+        res = res[0]
+    val = (res.get("image") or res.get("path")) if isinstance(res, dict) else res
+    if isinstance(val, dict):
+        val = val.get("path") or val.get("url")
+    if isinstance(val, (list, tuple)) and val:
+        val = val[0]
+    if isinstance(val, str) and len(val) < 1024 and not val.startswith("data:") and Path(val).is_file():
+        return Path(val).read_bytes()
+    if isinstance(val, str) and len(val) > 100:
+        return base64.b64decode(val.split(",", 1)[1] if val.startswith("data:") else val)
+    raise Unavailable("the Space returned no image")
+
+
+def _ref_b64(src):
+    import base64
+    tmp = Path(tempfile.mkdtemp()) / "ref.png"
+    ff("-i", src, "-vf", "scale='min(1024,iw)':-2", tmp)
+    return json.dumps([base64.b64encode(tmp.read_bytes()).decode()])
+
+
+def _edit_space(key, args):
+    def run(src, full, out, _client=None, seed=None):
+        try:
+            cl = _client or space_client(ROUTES[key]["space"])
+            res = cl.predict(_ref_b64(src), full, *args(seed), api_name="/infer" if key == "klein-edit" else "/edit_image")
+        except ImportError:
+            raise Unavailable("gradio_client not installed (pip install gradio_client)")
+        except Exception as e:
+            raise Unavailable(f"{ROUTES[key]['model']} Space: {str(e)[:160]}")
+        tmp = Path(tempfile.mkdtemp()) / "edit.png"
+        tmp.write_bytes(_b64_image(res))
+        ff("-i", tmp, out)
+        return key
+    run.__name__ = f"image_{key.replace('-', '_')}"
+    return run
+
+
+image_space = _edit_space("klein-edit", lambda seed: (seed or 0, seed is None, 768, 1344, 4, 1.0))
+image_qwen_angle = _edit_space("qwen-edit", lambda seed: ("Multiple-Angles", seed or 0, seed is None, 1.0, 4))
+
+
+def talk_latentsync_space(portrait, audio, out, _client=None):
+    """Free lip sync on the LatentSync Space: a gently moving video of the still, then the mouth follows the audio."""
     try:
-        handle = (lambda p: p) if _client else __import__("gradio_client").handle_file
-        cl = _client or space_client(ROUTES["qwen-edit"]["space"])
-        res = cl.predict(handle(src), full, seed or 0, seed is None, 4.0, 30, True, api_name="/infer")
+        gc = __import__("gradio_client")
     except ImportError:
         raise Unavailable("gradio_client not installed (pip install gradio_client)")
+    tmp = Path(tempfile.mkdtemp())
+    face = tmp / "face.mp4"
+    talk_still(portrait, audio, face, "720x1280")
+    try:
+        cl = _client or space_client(ROUTES["latentsync-space"]["space"])
+        res = cl.predict(gc.handle_file(str(face)), gc.handle_file(str(audio)), api_name="/generate_lip_sync_video")
     except Exception as e:
-        raise Unavailable(f"Qwen-Image-Edit Space: {str(e)[:160]}")
-    ff("-i", _file_from(res, (".png", ".jpg", ".jpeg", ".webp")), out)
-    return "qwen-edit"
+        raise Unavailable(f"LatentSync Space: {str(e)[:160]}")
+    ff("-i", _file_from(res, (".mp4", ".webm", ".mov")), "-i", audio, "-map", "0:v", "-map", "1:a", "-shortest",
+       "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", out)
+    return "latentsync-space"
 
 
 # ---------------------------------------------------------------- talk
@@ -326,7 +381,7 @@ def talk(cid, audio, out, ref=1, size="1080x1920", routes=None):
     portrait = ref_path(cid, ref)
     tmp = Path(tempfile.mkdtemp()) / "raw.mp4"
     errors = []
-    for fn in routes or (talk_leaptalk, talk_kaggle, talk_still):
+    for fn in routes or (talk_leaptalk, talk_latentsync_space, talk_kaggle, talk_still):
         try:
             route = fn(portrait, audio, tmp) if fn is not talk_still else fn(portrait, audio, tmp, size)
             break

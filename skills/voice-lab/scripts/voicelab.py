@@ -42,10 +42,13 @@ import captions  # noqa: E402
 STORE = Path(os.environ.get("CS_VOICES", Path.home() / ".content-studio" / "voices"))
 ROUTES = {
     "clean": {"model": "FFmpeg filters", "licence": "your own recording"},
-    "seed-vc": {"space": "Plachta/Seed-VC", "model": "Seed-VC", "licence": "Seed-VC code GPL-3.0; Hugging Face Spaces terms"},
+    "x-vc": {"space": "hugging-apps/x-vc-voice-conversion", "model": "X-VC", "licence": "MIT; Hugging Face Spaces terms", "mcp": True},
+    "meanvc2": {"space": "hugging-apps/meanvc2-voice-conversion", "model": "MeanVC2", "licence": "Apache-2.0; Hugging Face Spaces terms", "mcp": True},
+    "seed-vc": {"space": "Plachta/Seed-VC", "model": "Seed-VC", "licence": "Seed-VC code GPL-3.0; Hugging Face Spaces terms", "mcp": False},
+    "lahgtna-space": {"space": "oddadmix/lahgtna-chatterbox-demo", "model": "Lahgtna Arabic dialect Chatterbox", "licence": "MIT; Hugging Face Spaces terms", "mcp": True},
     "chatterbox-vc": {"model": "Chatterbox VC (Resemble AI)", "licence": "MIT, output watermarked"},
     "chatterbox-space": {"space": "ResembleAI/Chatterbox-Multilingual-TTS", "model": "Chatterbox Multilingual",
-                         "licence": "MIT, output watermarked; Hugging Face Spaces terms"},
+                         "licence": "MIT, output watermarked; Hugging Face Spaces terms", "mcp": True},
     "chatterbox-local": {"model": "Chatterbox Multilingual (Resemble AI)", "licence": "MIT, output watermarked"},
     "seed-vc-kaggle": {"model": "Seed-VC on your free Kaggle GPU", "licence": "Seed-VC code GPL-3.0"},
     "chatterbox-kaggle": {"model": "Chatterbox Multilingual on your free Kaggle GPU", "licence": "MIT, output watermarked"},
@@ -247,6 +250,30 @@ def convert_seed_vc(src, target, out, _client=None):
     return "seed-vc"
 
 
+def _convert_space(key, endpoint, extra):
+    def run(src, target, out, _client=None):
+        try:
+            gc = __import__("gradio_client")
+        except ImportError:
+            raise Unavailable("gradio_client not installed (pip install gradio_client)")
+        try:
+            cl = _client or space_client(ROUTES[key]["space"])
+            res = cl.predict(gc.handle_file(str(src)), gc.handle_file(str(target)), *extra, api_name=endpoint)
+        except Exception as e:
+            raise Unavailable(f"{ROUTES[key]['model']} Space: {str(e)[:160]}")
+        try:
+            ff("-i", _pick_audio(res), "-ar", "48000", "-ac", "1", out)
+        except RuntimeError as e:
+            raise Unavailable(f"{ROUTES[key]['model']} returned unreadable audio: {e}")
+        return key
+    run.__name__ = f"convert_{key.replace('-', '_')}"
+    return run
+
+
+convert_x_vc = _convert_space("x-vc", "/convert", ("Offline (highest quality)", 2400, 120, 100, 20))
+convert_meanvc2 = _convert_space("meanvc2", "/convert", ("120 ms chunk + 40 ms lookahead (best quality)", 3, 0))
+
+
 def convert_chatterbox_local(src, target, out):
     if not enough_memory():
         raise Unavailable(f"this computer has under {MIN_RAM_GB} GB of memory, so a local voice model would take hours")
@@ -333,7 +360,7 @@ def convert(src, target, out, consent_profile=None, routes=None):
     ff("-i", src, "-vn", "-ar", "22050", "-ac", "1", s)
     ff("-i", target, "-vn", "-t", "25", "-ar", "22050", "-ac", "1", t)
     errors = []
-    for fn in routes or (convert_seed_vc, convert_kaggle, convert_chatterbox_local):
+    for fn in routes or (convert_x_vc, convert_meanvc2, convert_seed_vc, convert_kaggle, convert_chatterbox_local):
         try:
             route = fn(s, t, out)
             record(out, route=route, source=str(src), target_voice=str(target), consent=consent_profile,
@@ -394,6 +421,32 @@ def say_space(text, voice, lang, out, _client=None, exaggeration=0.5, cfg=0.5, s
     except RuntimeError as e:
         raise Unavailable(f"Chatterbox returned unreadable audio: {e}")
     return "chatterbox-space"
+
+
+DIALECTS = {"gulf": "sa", "saudi": "sa", "kuwaiti": "sa", "egyptian": "eg", "levantine": "lb", "syrian": "sy",
+            "iraqi": "iq", "moroccan": "mo", "tunisian": "tn", "libyan": "ly", "sudanese": "sd", "palestinian": "ps", "msa": "ar"}
+
+
+def say_dialect(text, voice, lang, out, _client=None, dialect=None):
+    """Lahgtna (MIT): Chatterbox fine-tuned on Arabic dialects, with the user's voice sample as the prompt.
+    Closest free option to a Gulf accent: the 'sa' (Saudi/Gulf) setting."""
+    if not str(lang).startswith("ar"):
+        raise Unavailable("the dialect model is for Arabic only")
+    d = DIALECTS.get((dialect or os.environ.get("CS_DIALECT", "gulf")).lower(), "auto")
+    try:
+        gc = __import__("gradio_client")
+    except ImportError:
+        raise Unavailable("gradio_client not installed (pip install gradio_client)")
+    try:
+        cl = _client or space_client(ROUTES["lahgtna-space"]["space"])
+        res = cl.predict(text, d, gc.handle_file(str(voice)), 0.5, 0.8, 42, 0.5, 1.75, api_name="/generate_tts_audio")
+    except Exception as e:
+        raise Unavailable(f"Lahgtna dialect Space: {str(e)[:160]}")
+    try:
+        ff("-i", _pick_audio(res), "-ar", "48000", "-ac", "1", out)
+    except RuntimeError as e:
+        raise Unavailable(f"Lahgtna returned unreadable audio: {e}")
+    return "lahgtna-space"
 
 
 _LOCAL = {}
@@ -463,7 +516,7 @@ def _say_lines(lines, voice, out, lang, routes, pause, tmp, parts, errors, text,
     used = None
     for i, line in enumerate(lines):
         p = tmp / f"p{i:03d}.wav"
-        for fn in ([used] if used else []) + [f for f in (routes or (say_space, say_local)) if f is not used]:
+        for fn in ([used] if used else []) + [f for f in (routes or (say_dialect, say_space, say_local)) if f is not used]:
             try:
                 fn(line, voice, lang, p)
                 used = fn
@@ -478,7 +531,8 @@ def _say_lines(lines, voice, out, lang, routes, pause, tmp, parts, errors, text,
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{x}'\nfile '{gap}'\n" for x in parts))
     ff("-f", "concat", "-safe", "0", "-i", lst, "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", out)
-    route = {say_space: "chatterbox-space", say_local: "chatterbox-local", say_elevenlabs: "elevenlabs"}.get(used, getattr(used, "__name__", "custom"))
+    route = {say_space: "chatterbox-space", say_local: "chatterbox-local", say_elevenlabs: "elevenlabs",
+             say_dialect: "lahgtna-space"}.get(used, getattr(used, "__name__", "custom"))
     record(out, route=route, voice_sample=str(voice), consent={k: consent[k] for k in ("name", "relation", "date")},
            script=text, spoken_text=spoken, respelled=spoken != text, lines=len(parts), **ROUTES.get(route, {}))
     return {"out": str(out), "route": route, "lines": len(parts), "respelled_words": sum(1 for a, b in zip(text.split(), spoken.split()) if a != b)}

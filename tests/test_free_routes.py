@@ -263,3 +263,22 @@ def test_import_connector_transcript_nested(tmp_path):
     assert d["engine"] == "groq" and [w["word"] for w in C.all_words(d)] == ["هلا", "والله"]
     sc = C.import_response({"data": {"language_code": "ara", "words": [{"text": "قهوة", "start": 0, "end": 0.4, "type": "word"}]}})
     assert sc["engine"] == "scribe"
+
+
+def test_space_list_matches_code_and_check_logic():
+    sys.path.insert(0, str(ROOT / "install"))
+    import check_spaces as S
+    sys.path.insert(0, str(ROOT / "skills" / "voice-lab" / "scripts"))
+    sys.path.insert(0, str(ROOT / "skills" / "character-lab" / "scripts"))
+    import voicelab as V
+    import character as CH
+    listed = {s for s, _, _ in S.SPACES}
+    used = {r["space"] for r in list(V.ROUTES.values()) + list(CH.ROUTES.values()) if r.get("space")}
+    assert used <= listed, used - listed
+    for routes in (V.ROUTES, CH.ROUTES):
+        for r in routes.values():
+            if r.get("mcp"):
+                assert dict((s, m) for s, _, m in S.SPACES)[r["space"]], r["space"]
+    data = {"a": {"runtime": {"stage": "RUNNING"}, "tags": ["mcp-server"]}, "b": {"runtime": {"stage": "RUNNING"}, "tags": []}}
+    assert S.info("x/a", lambda u: data["a"])["mcp"] and not S.info("x/b", lambda u: data["b"])["mcp"]
+    assert "Qwen/Qwen-Image-Edit" not in listed

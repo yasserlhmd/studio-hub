@@ -22,6 +22,24 @@ Content Studio only uses free tools. Some free tools have small daily limits. Th
 | Pexels | New API keys paused | Openverse, Wikimedia, Pixabay, NASA and museums cover it | Covered |
 | Results from Instagram and TikTok | No free read API for every account | Connector where one exists, otherwise your insight screenshots | Covered |
 
+## Hugging Face Spaces for the connector
+
+Some Spaces stop offering MCP and the Hugging Face connector disables them. As of 5 December 2026 these are running and MCP-ready; add them on huggingface.co/settings/mcp under Spaces tools:
+
+| Job | Space |
+|---|---|
+| Cloned voice reading new scripts (Arabic) | ResembleAI/Chatterbox-Multilingual-TTS |
+| Arabic dialect voice (Gulf setting) | oddadmix/lahgtna-chatterbox-demo |
+| Voice change, same words | hugging-apps/x-vc-voice-conversion, hugging-apps/meanvc2-voice-conversion |
+| Talking photo with lip sync | hugging-apps/leaptalk-talking-head |
+| Lip sync on a video | fffiloni/LatentSync |
+| Character in new pictures | prithivMLmods/Flux.2-Klein-Edit-Ultra-Fast |
+| Character from new angles | akhaliq/Qwen-Image-Edit-2511-LoRAs-Fast |
+| Short video from a picture | zerogpu-aoti/wan2-2-fp8da-aoti-faster |
+| Quick AI images | evalstate/flux1_schnell |
+
+Remove Plachta/Seed-VC and Qwen/Qwen-Image-Edit from that page: they no longer work as MCP (the plugin's scripts still use Seed-VC directly as a backup). Re-check any time with `python3 install/check_spaces.py`.
+
 ## Is Hugging Face PRO needed?
 
 No. Hugging Face Spaces work on a free account. The GPU allowance is per account and per day:

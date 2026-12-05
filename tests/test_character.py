@@ -88,9 +88,11 @@ def test_image_with_fake_space(tmp_path, monkeypatch):
     class Fake:
         def predict(self, img, prompt, *a, **k):
             assert "same person" in prompt and "cafe" in prompt
-            return ({"path": str(made)}, 7)
+            json.loads(img)  # a JSON list of base64 images, as the MCP-ready Spaces expect
+            import base64
+            return {"image": "data:image/png;base64," + base64.b64encode(made.read_bytes()).decode(), "seed": 7}
     out = ch.image("noor", "in a cafe", tmp_path / "out", _client=Fake())
-    assert Path(out).exists() and json.loads(Path(out + ".ai.json").read_text())["route"] == "qwen-edit"
+    assert Path(out).exists() and json.loads(Path(out + ".ai.json").read_text())["route"] == "klein-edit"
 
 
 @needs_ffmpeg
