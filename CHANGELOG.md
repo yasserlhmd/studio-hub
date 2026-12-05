@@ -1,12 +1,20 @@
 # Changelog
 
+## 0.24.0
+
+- **Approver page.** Brands with a client, manager or committee approver can get their own small page: the approver sees each waiting post (slides, caption, time, channels) in English or Arabic and taps Approve or Request changes. It holds only that brand's waiting posts, never the Studio Hub. The answer reaches Claude on "continue", and the Studio Hub shows "Waiting for approver", "Approver said yes" or "Approver asked for changes" on the brief. Tutorial 15.
+- **Postiz team calendar (optional).** Approved posts can also go on a self-hosted Postiz calendar through its public API (`skills/publish/scripts/postiz.py`, standard library only). The API key is never saved; a dry run comes first; disabled or missing channels are named and skipped; rate limits are explained, not retried.
+- Mixed Arabic and English captions on the approver page keep each line's own direction.
+- Tests: approver page end to end (approve, changes need a note, view-only viewers, signed out, Arabic, injection strings, unsafe image links), hub approver step, Postiz against a local fake server.
+- Tutorial 17 (approvals and a team calendar) in English and Arabic.
+- The repository no longer carries developer token-kit settings.
+
 ## 0.23.0
 
 - **Lighter on your Claude usage.** Content Studio's skill descriptions load into every chat, even when you are not making content. They are now 58% shorter (about 1,650 fewer tokens per message), with the same English and Arabic trigger phrases, so your plan limits last longer. The plugin description is shorter too.
 - **Token budget guard.** Release checks fail if a skill description grows past 240 characters or all of them past 5,400, so they stay short.
 - **Security audit.** A new `install/audit.py` checks every shipped file for secrets, risky code, piped installers and plain-http downloads, and that every tool's licence is documented. It runs in CI and before every release, with a weekly dependency vulnerability scan (pip-audit).
 - **Studio Hub injection test.** Every text field is filled with attack strings and every tab is opened in a real browser; nothing may run. Verified by breaking the escaping on purpose (the test fails).
-- **Developer sessions on the phone.** The repository carries the claude-token-kit settings (Sonnet by default, Haiku subagents, compact command output) for cloud sessions; they are left out of the plugin file.
 - Fixed: the licence list now names the `opencv-python-headless` package.
 - The new voice-lab and character-lab skills follow the same short-description budget.
 

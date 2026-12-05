@@ -29,7 +29,7 @@ Save `blocks.publish = { "suggested_slot", "slot": null, "channels": [ ... ], "r
 
 Show in 4 lines: the preview sheet (send it as a file if not already sent in this conversation), the QA verdict, the suggested time with one short reason, and the options (tap where possible): Approve for that time / Approve and pick another time / Changes needed.
 
-External approver (`guardrails.approval_required` with `who.approver`): before the user's final approval, ask whether the approver already said yes. If not, write a short approval request message for the user to send them (preview sheet + caption + time), and set `blocks.approval.external = "requested"`. Record the approver's answer when the user relays it. Never mark external approval yourself.
+External approver (`guardrails.approval_required` with `who.approver`): before the user's final approval, ask whether the approver already said yes. If not, write a short approval request message for the user to send them (preview sheet + caption + time), and set `blocks.approval.external = "requested"`. Record the approver's answer when the user relays it. Never mark external approval yourself. Optional: an approver page they tap yes on, holding only that brand's waiting posts; see `references/approver-page.md`.
 
 - Approve: set `blocks.approval = { "approved": true, "at": "<iso>", "external": "<status or null>" }`, `where_when.slot` and `blocks.publish.slot` to the chosen time, `status: scheduled`. Then step 4.
 - Changes needed: record `blocks.approval.changes_requested` in the user's words. Words or facts go back to `scripting`, look and layout to `production`, then QA again. Status stays `awaiting_approval` until the new version is approved.
@@ -43,6 +43,8 @@ Read the brief's profile: its `autopilot.post` (else `settings/studio.autopilot.
 - `auto` and the channel has an account linked to this profile: publish at the slot. If the slot is within the next few minutes or already passed by less than 24 hours, publish now; otherwise create a one-time scheduled task at the slot whose prompt publishes this brief (files rebuilt or stored in the connector's storage, caption, alt text per image, crisis check first), records `posted_at`, the link and the platform id, and sets the check-ins. Stories that need stickers stay in the post pack for the user.
 - `ask`, or no account linked to this profile for the channel: the reminder flow below (client projects: the post pack is ready to send to the client). If the user has never been asked and an account is connected, ask the one consent question from the `onboarding` skill once, then continue.
 After publishing, tell the user in one line with the link; no other action is needed from them.
+
+Teams that keep a Postiz calendar (optional, free when self-hosted): after approval, also schedule the post there with `scripts/postiz.py`; see `references/postiz.md`.
 
 ## Step 4a: Reminder at the posting time (when Claude does not post)
 

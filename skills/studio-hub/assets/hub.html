@@ -215,7 +215,7 @@ const safeColor=v=>/^#[0-9a-fA-F]{3,8}$/.test(v||'')?v:'#999999';
 const NEED=['draft','awaiting_approval'],DONE=['published','measured','delivered','cancelled'];
 const LABEL={draft:'Confirm brief',confirmed:'Confirmed',ideating:'Ideating',scripting:'Scripting',producing:'Producing',in_qa:'In QA',awaiting_approval:'Approve to post',scheduled:'Scheduled',published:'Published',measured:'Measured',delivered:'Delivered',cancelled:'Cancelled'};
 const MOT={teach:'Teach · تعليم',sell:'Sell · بيع',inform:'Inform · إعلان',inspire:'Inspire · إلهام',engage:'Engage · تفاعل',advocate:'Advocate · توعية',present:'Present · عرض'};
-const AR={
+const AR={'Approver said yes':'المعتمد وافق','Approver asked for changes':'المعتمد طلب تعديلات','Waiting for approver':'بانتظار المعتمد',
 'Voice':'الصوت','Characters':'الشخصيات','Your reading, cleaned':'قراءتك منظفة','Another voice, your pronunciation':'صوت ثاني بنطقك','Your cloned voice':'صوتك المستنسخ','Your reading':'قراءتك',' pronunciation notes':' ملاحظات نطق','self':'صاحب الحساب','with written consent':'بموافقة مكتوبة','original character':'شخصية أصلية','synthetic':'صوت اصطناعي',
 'Studio Hub':'استوديو المحتوى','Your brand profiles and content briefs. Claude reads and updates this page as you work; you can also edit here.':'هوية حساباتك وطلبات المحتوى. Claude يقرأ هالصفحة ويحدثها وانت تشتغل، وتقدر تعدل فيها بنفسك.',
 'need you':'تحتاجك','in progress':'قيد العمل','done':'خلصت','brands':'حسابات',
@@ -424,6 +424,7 @@ function stepsOf(b){
   S.push({id:'make',label:'Design',done:!!k.assets?.ready});
   if(reps.length) S.push({id:'rep',label:'Extra formats',done:reps.every(r=>r.approved),you:reps.some(r=>!r.approved),optional:true});
   S.push({id:'qa',label:'Quality check',done:['pass','pass_with_warnings'].includes(k.qa?.result),you:k.qa?.result==='fail'});
+  const ext=k.approval?.external;if(ext)S.push({id:'ext',label:ext==='approved'?'Approver said yes':ext==='changes_requested'?'Approver asked for changes':'Waiting for approver',done:ext==='approved'});
   S.push({id:'approve',label:'Approve',done:!!k.approval?.approved||['scheduled','published','measured','delivered'].includes(b.status),you:b.status==='awaiting_approval'});
   if(present){S.push({id:'deliver',label:'Delivered',done:b.status==='delivered'});return S}
   S.push({id:'post',label:'Post',done:posted,you:b.status==='scheduled'&&!posted&&!autoPost(b)});

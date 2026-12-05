@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approvals</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFBF3,#0D1A15);--ink:light-dark(#14231D,#EAF1EC);--mute:light-dark(#5A675F,#9DB0A5);--card:light-dark(#F6EFE1,#15281F);--line:light-dark(#E4D9C3,#25392F);--ok:#3E7A5C;--warn:#B4501A;--band:#123A2C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",system-ui,sans-serif}
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px)}
+header h1{margin:0;font-size:clamp(24px,5vw,32px)}header p{margin:4px 0 0;color:#CFE2D6}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{font:inherit;border-radius:999px;border:1px solid var(--line);padding:9px 16px;cursor:pointer;background:var(--card);color:var(--ink)}
+button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}button.chg{background:transparent;border-color:var(--warn);color:var(--warn)}
+.lang{background:transparent;color:#fff;border-color:#ffffff66}
+main{max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 48px;display:grid;gap:16px}
+.req{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.req h2{margin:0;font-size:20px}.meta{color:var(--mute);font-size:14px}
+.pics{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.pics img{height:220px;border-radius:10px;scroll-snap-align:start;background:#0001}
+.cap{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}textarea{width:100%;font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--bg);color:var(--ink)}
+.done{border-inline-start:4px solid var(--ok);padding-inline-start:10px}.done.changes{border-color:var(--warn)}
+.empty,.note{color:var(--mute);text-align:center;padding:30px 10px}
+.err{color:var(--warn);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1 id="title">Approvals</h1><p id="sub">Posts waiting for your yes. Nothing is posted until you approve.</p></div><button class="lang" id="lang" type="button">العربية</button></div></header>
+<main id="list"><p class="note" id="loading">Loading…</p></main>
+<script>
+{
+const T={ar:{'Approvals':'الاعتمادات','Posts waiting for your yes. Nothing is posted until you approve.':'منشورات تنتظر موافقتك. ما ينزل شي قبل موافقتك.','Approve':'موافق','Request changes':'أبي تعديلات','What should change?':'شنو يتعدل؟','Send':'أرسل','Cancel':'إلغاء','Planned for':'موعد النشر','Channels':'المنصات','Approved by':'وافق','Changes requested by':'طلب تعديلات','Nothing is waiting for approval.':'ما في شي ينتظر الاعتماد.','Open this link while signed in to Claude to approve.':'افتح الرابط وأنت مسجل دخول في Claude عشان توافق.','You can view but not approve. Ask the owner to share it with you as a Contributor.':'تقدر تشوف بس ما تقدر توافق. اطلب من صاحب الصفحة يشاركها معك كمساهم.','Please write what should change.':'اكتب شنو يتعدل لو سمحت.','Could not save. Try again.':'ما انحفظ. جرب مرة ثانية.','Someone':'شخص','Earlier decisions':'قرارات سابقة'}};
+let lang=(navigator.language||'').startsWith('ar')?'ar':'en';
+try{lang=localStorage.getItem('cs-approval-lang')||lang}catch(e){}
+const L=s=>(lang==='ar'&&T.ar[s])||s;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>{u=String(u||'');return /^https:\/\//i.test(u)||u.startsWith('/_blob/')?u:''};
+const $=s=>document.querySelector(s);
+let db=null,user=null,me=null,canWrite=null,reqs={},decs={},names={},open=null,errs={};
+const when=v=>{const t=Date.parse(v||'');return isNaN(t)?'':new Date(t).toLocaleString(lang==='ar'?'ar-KW':'en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+function chrome(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#title').textContent=L('Approvals');$('#sub').textContent=L('Posts waiting for your yes. Nothing is posted until you approve.');$('#lang').textContent=lang==='ar'?'English':'العربية'}
+async function render(){
+  chrome();
+  const el=$('#list');
+  if(!db){el.innerHTML=`<p class="note">${esc(L('Open this link while signed in to Claude to approve.'))}</p>`;return}
+  const all=Object.entries(reqs).filter(([,r])=>r&&!r.withdrawn).sort((a,b)=>String(a[1].slot||'').localeCompare(String(b[1].slot||'')));
+  const ids=[...new Set(Object.values(decs).map(d=>d&&d.by).filter(Boolean))];
+  if(user&&ids.length){try{const ps=await user.profiles(ids);ids.forEach(i=>names[i]=(ps&&ps[i]&&ps[i].name)||L('Someone'))}catch(e){}}
+  const pending=all.filter(([id])=>!decs[id]),done=all.filter(([id])=>decs[id]);
+  if(!all.length){el.innerHTML=`<p class="empty">${esc(L('Nothing is waiting for approval.'))}</p>`;return}
+  const card=([id,r])=>{const d=decs[id];
+    const pics=(Array.isArray(r.images)?r.images:[]).map(safeUrl).filter(Boolean).slice(0,12).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('');
+    let act='';
+    if(d){act=`<p class="done ${d.decision==='changes'?'changes':''}">${esc(L(d.decision==='changes'?'Changes requested by':'Approved by'))} <b>${esc(names[d.by]||L('Someone'))}</b> · ${esc(when(d.at))}${d.note?`<br><span dir="auto">${esc(d.note)}</span>`:''}</p>`}
+    else if(canWrite===false){act=`<p class="meta">${esc(L('You can view but not approve. Ask the owner to share it with you as a Contributor.'))}</p>`}
+    else if(open===id){act=`<form data-id="${esc(id)}" class="chgf"><textarea name="n" rows="3" dir="auto" placeholder="${esc(L('What should change?'))}"></textarea><div class="row"><button class="chg" type="submit">${esc(L('Send'))}</button><button type="button" data-a="cancel">${esc(L('Cancel'))}</button></div>${errs[id]?`<p class="err">${esc(L(errs[id]))}</p>`:''}</form>`}
+    else{act=`<div class="row"><button class="ok" data-a="approve" data-id="${esc(id)}">${esc(L('Approve'))}</button><button class="chg" data-a="changes" data-id="${esc(id)}">${esc(L('Request changes'))}</button></div>${errs[id]?`<p class="err">${esc(L(errs[id]))}</p>`:''}`}
+    return `<article class="req" data-rid="${esc(id)}"><h2 dir="auto">${esc(r.title||'')}</h2><p class="meta">${esc(r.brand||'')}${r.slot?` · ${esc(L('Planned for'))}: ${esc(when(r.slot))}`:''}${Array.isArray(r.channels)&&r.channels.length?` · ${esc(L('Channels'))}: ${esc(r.channels.join(', '))}`:''}</p>${pics?`<div class="pics">${pics}</div>`:''}${r.caption?`<div class="cap">${String(r.caption).split('\n').map(l=>`<div dir="auto">${esc(l)||'&nbsp;'}</div>`).join('')}</div>`:''}${act}</article>`};
+  el.innerHTML=pending.map(card).join('')+(done.length?`<h3 class="meta">${esc(L('Earlier decisions'))}</h3>`+done.map(card).join(''):'');
+}
+async function decide(id,decision,note){
+  errs[id]='';
+  try{await db.doc('decisions/'+id).set({decision,note:note||'',by:me,at:new Date().toISOString()});open=null}
+  catch(e){errs[id]='Could not save. Try again.'}
+  render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='lang'){lang=lang==='ar'?'en':'ar';try{localStorage.setItem('cs-approval-lang',lang)}catch(_){}render();return}
+  const id=b.dataset.id;
+  if(b.dataset.a==='approve')decide(id,'approved','');
+  else if(b.dataset.a==='changes'){open=id;render();setTimeout(()=>{const t=document.querySelector('.chgf textarea');t&&t.focus()},0)}
+  else if(b.dataset.a==='cancel'){open=null;render()}});
+document.addEventListener('submit',e=>{const f=e.target.closest('.chgf');if(!f)return;e.preventDefault();const n=f.n.value.trim(),id=f.dataset.id;
+  if(!n){errs[id]='Please write what should change.';render();return}decide(id,'changes',n)});
+chrome();
+const timer=setTimeout(()=>{if(!db)render()},10000);
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  try{user=await window.claude?.use?.('user')}catch(e){user=null}
+  clearTimeout(timer);
+  if(!db){render();return}
+  try{me=user?await user.id():null}catch(e){me=null}
+  try{canWrite=user?await user.can('data.write'):null}catch(e){canWrite=null}
+  const snap=(col,into)=>db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());if(into==='r')reqs=o;else decs=o;render()},()=>render());
+  snap('requests','r');snap('decisions','d');
+})();
+}
+</script>
+</body>
+</html>
