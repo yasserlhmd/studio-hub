@@ -196,3 +196,60 @@ def test_voicelab_falls_back_to_kaggle_for_whole_script(tmp_path, monkeypatch):
     monkeypatch.setattr(V, "record", lambda *a, **k: None)
     res = V.say("سطر أول. سطر ثاني.", tmp_path / "v.wav", tmp_path / "o.wav", "me")
     assert res["route"] == "chatterbox-kaggle" and got["lines"]
+
+
+# ---------------------------------------------------------------- post fetcher, character Kaggle routes
+def _fetch_mod():
+    sys.path.insert(0, str(ROOT / "skills" / "source-analysis" / "scripts"))
+    import fetch_post
+    return fetch_post
+
+
+def test_fetch_post_summary_and_video(tmp_path, monkeypatch):
+    F = _fetch_mod()
+    monkeypatch.setattr(F, "ytdlp_cmd", lambda: ["yt-dlp"])
+    info = {"id": "1", "description": "قهوة", "uploader": "someone", "upload_date": "20261201",
+            "like_count": 120, "extractor_key": "InstagramIE", "secret": "x"}
+
+    def runner(cmd, capture_output, text):
+        if "--dump-single-json" in cmd:
+            return SimpleNamespace(returncode=0, stdout=json.dumps(info), stderr="")
+        (tmp_path / "video.mp4").write_bytes(b"v")
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+    r = F.fetch("https://instagram.com/p/x", tmp_path, runner=runner)
+    assert r["ok"] and r["platform"] == "instagram" and r["upload_date"] == "2026-12-01"
+    assert r["like_count"] == 120 and "secret" not in r and r["video"].endswith("video.mp4")
+
+
+def test_fetch_post_login_wall_asks_for_screenshots(tmp_path, monkeypatch):
+    F = _fetch_mod()
+    monkeypatch.setattr(F, "ytdlp_cmd", lambda: ["yt-dlp"])
+    r = F.fetch("u", tmp_path, runner=lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr="ERROR: login required, use cookies"))
+    assert not r["ok"] and "login" in r["reason"] and "screenshots" in r["ask"]
+
+
+def test_character_routes_include_kaggle():
+    sys.path.insert(0, str(ROOT / "skills" / "character-lab" / "scripts"))
+    import character as CH
+    import inspect
+    assert "talk_kaggle" in inspect.getsource(CH.talk)
+    assert "image_kaggle" in inspect.getsource(CH.image)
+    assert {"flux-klein-kaggle", "latentsync-kaggle"} <= set(CH.ROUTES)
+
+
+def test_character_image_falls_back_to_kaggle(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "skills" / "character-lab" / "scripts"))
+    import character as CH
+    monkeypatch.setattr(CH, "get_consent", lambda c: {"name": "Mira", "relation": "original"})
+    monkeypatch.setattr(CH, "ref_path", lambda c, r: str(tmp_path / "ref.png"))
+    monkeypatch.setattr(CH, "load", lambda c: {})
+    monkeypatch.setattr(CH, "record", lambda *a, **k: None)
+
+    def space(*a):
+        raise CH.Unavailable("quota")
+
+    def kag(src, full, out):
+        Path(out).write_bytes(b"png")
+        return "flux-klein-kaggle"
+    out = CH.image("mira", "at a cafe", tmp_path / "o", routes=(space, kag))
+    assert Path(out).exists()

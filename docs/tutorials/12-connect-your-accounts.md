@@ -35,7 +35,7 @@ Claude can post to a Facebook **Page** you manage, not to a personal profile. On
 
 ## 5. TikTok and X: honest limits
 
-- **TikTok:** posts made through apps that TikTok hasn't audited come out private. Claude checks the first one. If it's private, TikTok stays on the post pack, and you can make that post public in the app.
+- **TikTok:** apps that TikTok hasn't audited can't post publicly, so Claude sends the video to your TikTok inbox as a draft. TikTok notifies you; open it, paste the caption from the post pack and post.
 - **X:** posting through X's API costs money per post. Content Studio keeps X on the post pack unless you turn it on knowing the price.
 
 ## 6. Free AI images inside Claude

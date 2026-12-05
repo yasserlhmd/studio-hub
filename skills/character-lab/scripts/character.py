@@ -43,6 +43,8 @@ ROUTES = {
     "leaptalk": {"space": "hugging-apps/leaptalk-talking-head", "model": "LeapTalk", "licence": "see the model card; Hugging Face Spaces terms"},
     "still-motion": {"model": "FFmpeg zoompan on the reference still", "licence": "the user's own image"},
     "wan": {"model": "Wan 2.2 I2V", "licence": "Apache-2.0; Hugging Face Spaces terms"},
+    "flux-klein-kaggle": {"model": "FLUX.2 klein 4B on your free Kaggle GPU", "licence": "Apache-2.0"},
+    "latentsync-kaggle": {"model": "LatentSync 1.5 on your free Kaggle GPU", "licence": "Apache-2.0"},
 }
 
 
@@ -194,12 +196,51 @@ def _file_from(res, exts):
 
 
 # ---------------------------------------------------------------- image
-def image(cid, prompt, out_dir, ref=1, _client=None, seed=None):
+def _kaggle():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "production" / "scripts"))
+    try:
+        import gpu_kaggle
+    except ImportError:
+        raise Unavailable("Kaggle runner missing")
+    ok, why = gpu_kaggle.ready()
+    if not ok:
+        raise Unavailable(f"Kaggle GPU: {why}")
+    return gpu_kaggle
+
+
+def image_kaggle(src, full, out):
+    k = _kaggle()
+    work = Path(tempfile.mkdtemp())
+    try:
+        k.run_job("image", {"input": src}, {"prompt": full}, work)
+    except k.Unavailable as e:
+        raise Unavailable(str(e))
+    ff("-i", work / "image0.png", out)
+    return "flux-klein-kaggle"
+
+
+def image(cid, prompt, out_dir, ref=1, _client=None, seed=None, routes=None):
     consent = get_consent(cid)
     src = ref_path(cid, ref)
     desc = load(cid).get("describe", "")
     full = (f"Keep the same person exactly: same face, hair and features{', ' + desc if desc else ''}. {prompt}. "
             "Natural photo, no text, no logos.")
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    out = Path(out_dir) / f"{cid}-{time.strftime('%H%M%S')}.png"
+    errors = []
+    for fn in routes or (image_space, image_kaggle):
+        try:
+            route = fn(src, full, out) if fn is not image_space else fn(src, full, out, _client, seed)
+            break
+        except Unavailable as e:
+            errors.append(str(e))
+    else:
+        raise Unavailable("; ".join(errors))
+    record(out, route=route, prompt=prompt, reference=src, consent={k: consent[k] for k in ("name", "relation")}, **ROUTES[route])
+    return str(out)
+
+
+def image_space(src, full, out, _client=None, seed=None):
     try:
         handle = (lambda p: p) if _client else __import__("gradio_client").handle_file
         cl = _client or space_client(ROUTES["qwen-edit"]["space"])
@@ -208,12 +249,8 @@ def image(cid, prompt, out_dir, ref=1, _client=None, seed=None):
         raise Unavailable("gradio_client not installed (pip install gradio_client)")
     except Exception as e:
         raise Unavailable(f"Qwen-Image-Edit Space: {str(e)[:160]}")
-    path = _file_from(res, (".png", ".jpg", ".jpeg", ".webp"))
-    Path(out_dir).mkdir(parents=True, exist_ok=True)
-    out = Path(out_dir) / f"{cid}-{time.strftime('%H%M%S')}.png"
-    ff("-i", path, out)
-    record(out, route="qwen-edit", prompt=prompt, reference=src, consent={k: consent[k] for k in ("name", "relation")}, **ROUTES["qwen-edit"])
-    return str(out)
+    ff("-i", _file_from(res, (".png", ".jpg", ".jpeg", ".webp")), out)
+    return "qwen-edit"
 
 
 # ---------------------------------------------------------------- talk
@@ -254,6 +291,21 @@ def talk_leaptalk(portrait, audio, out, _client=None):
     return "leaptalk"
 
 
+def talk_kaggle(portrait, audio, out):
+    """Lip sync on a free Kaggle GPU: a gently moving video of the still, then LatentSync moves the mouth."""
+    k = _kaggle()
+    tmp = Path(tempfile.mkdtemp())
+    face = tmp / "face.mp4"
+    talk_still(portrait, audio, face, "720x1280")
+    work = tmp / "out"
+    try:
+        k.run_job("talk", {"input": face, "audio": audio}, {}, work)
+    except k.Unavailable as e:
+        raise Unavailable(str(e))
+    ff("-i", work / "talk.mp4", "-i", audio, "-map", "0:v", "-map", "1:a", "-shortest", "-c:v", "copy", "-c:a", "aac", out)
+    return "latentsync-kaggle"
+
+
 def talk_still(portrait, audio, out, size="1080x1920"):
     import ai_media
     tmp = Path(tempfile.mkdtemp())
@@ -274,7 +326,7 @@ def talk(cid, audio, out, ref=1, size="1080x1920", routes=None):
     portrait = ref_path(cid, ref)
     tmp = Path(tempfile.mkdtemp()) / "raw.mp4"
     errors = []
-    for fn in routes or (talk_leaptalk, talk_still):
+    for fn in routes or (talk_leaptalk, talk_kaggle, talk_still):
         try:
             route = fn(portrait, audio, tmp) if fn is not talk_still else fn(portrait, audio, tmp, size)
             break

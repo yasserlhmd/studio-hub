@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.27.0
+
+Second limits pass: the remaining tight free limits now have free routes (docs/limits.md lists every limit and its status).
+- Talking characters can be lip-synced on your free Kaggle GPU (LatentSync, open) when the Hugging Face allowance runs out, instead of a moving still.
+- New pictures of a character can be made on your free Kaggle GPU (FLUX.2 klein 4B, open).
+- Remix a public Instagram, TikTok, X, Facebook or YouTube post from its link: caption, creator, date, numbers and the video are read for you (screenshots only when the post is private).
+- TikTok: videos go to your TikTok inbox as drafts, ready to post publicly in one tap, instead of coming out private.
+- The setup check lists every free key, what it unlocks and where to get it, and which download sites your network blocks.
+
 ## 0.26.0
 
 Limits audit: every tight free limit now has a free way around it (see docs/limits.md).

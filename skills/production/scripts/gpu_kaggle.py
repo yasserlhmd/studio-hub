@@ -16,6 +16,8 @@ Jobs
   asr      AUDIO [--lang ar] [--text-model cohere]   large Whisper words (+ optional dialect text)
   say      TEXT_FILE --voice REF.wav [--lang ar]     cloned voice (Chatterbox Multilingual, MIT)
   convert  SOURCE.wav --voice REF.wav                same words, new voice (Seed-VC, GPL-3.0)
+  talk     FACE.mp4 --audio SPEECH.wav               lip sync a face video to speech (LatentSync 1.5, Apache-2.0)
+  image    REF.png --prompt "..."                    the same person in a new picture (FLUX.2 klein 4B, Apache-2.0)
 
   python gpu_kaggle.py asr talk.mp4 --lang ar --out work/asr
   python gpu_kaggle.py say script.txt --voice me.wav --lang ar --out work/say
@@ -130,10 +132,39 @@ wav = sorted(glob.glob(os.path.join(OUT, "*.wav")), key=os.path.getmtime)[-1]
 os.replace(wav, os.path.join(OUT, "convert.wav"))
 done(status="ok")
 ''',
+    "talk": r'''
+subprocess.run(["git", "clone", "-q", "--depth", "1", "https://github.com/bytedance/LatentSync", "/kaggle/ls"], check=True)
+pip("-r", "/kaggle/ls/requirements.txt")
+pip("huggingface_hub")
+from huggingface_hub import hf_hub_download
+for f in ("latentsync_unet.pt", "whisper/tiny.pt"):
+    hf_hub_download("ByteDance/LatentSync-1.5", f, local_dir="/kaggle/ls/checkpoints")
+cfg = next(c for c in ("configs/unet/stage2.yaml", "configs/unet/second_stage.yaml") if os.path.exists("/kaggle/ls/" + c))
+subprocess.run([sys.executable, "-m", "scripts.inference", "--unet_config_path", cfg,
+                "--inference_ckpt_path", "checkpoints/latentsync_unet.pt", "--inference_steps", "20", "--guidance_scale", "1.5",
+                "--video_path", os.path.join(IN, JOB["input"]), "--audio_path", os.path.join(IN, JOB["audio"]),
+                "--video_out_path", os.path.join(OUT, "talk.mp4")], cwd="/kaggle/ls", check=True)
+done(status="ok")
+''',
+    "image": r'''
+pip("git+https://github.com/huggingface/diffusers.git", "transformers", "accelerate", "sentencepiece")
+import torch
+from diffusers import Flux2KleinPipeline
+from diffusers.utils import load_image
+pipe = Flux2KleinPipeline.from_pretrained("black-forest-labs/FLUX.2-klein-4B", torch_dtype=torch.bfloat16)
+pipe.enable_model_cpu_offload()
+ref = load_image(os.path.join(IN, JOB["input"]))
+for i in range(int(JOB.get("count", 1))):
+    img = pipe(image=[ref], prompt=JOB["prompt"], height=int(JOB.get("height", 1344)), width=int(JOB.get("width", 768)),
+               generator=torch.Generator("cpu").manual_seed(int(JOB.get("seed", 0)) + i)).images[0]
+    img.save(os.path.join(OUT, f"image{i}.png"))
+done(status="ok")
+''',
 }
 
 LICENCE = {"asr": "faster-whisper MIT, Whisper MIT, Cohere Transcribe Arabic Apache-2.0",
-           "say": "Chatterbox Multilingual MIT", "convert": "Seed-VC GPL-3.0"}
+           "say": "Chatterbox Multilingual MIT", "convert": "Seed-VC GPL-3.0",
+           "talk": "LatentSync Apache-2.0", "image": "FLUX.2 klein 4B Apache-2.0"}
 
 
 def build(job, files, params, user, workdir):
@@ -237,6 +268,9 @@ def main():
     s.add_argument("--lang", default="ar"); s.add_argument("--out", required=True)
     c = sub.add_parser("convert"); c.add_argument("source"); c.add_argument("--voice", required=True)
     c.add_argument("--out", required=True)
+    t = sub.add_parser("talk"); t.add_argument("face"); t.add_argument("--audio", required=True); t.add_argument("--out", required=True)
+    i = sub.add_parser("image"); i.add_argument("ref"); i.add_argument("--prompt", required=True)
+    i.add_argument("--count", type=int, default=1); i.add_argument("--out", required=True)
     sub.add_parser("status")
     x = ap.parse_args()
     try:
@@ -248,6 +282,10 @@ def main():
             info = run_job("asr", {"input": x.media}, {"lang": x.lang, "text_model": x.text_model, "prompt": x.prompt}, x.out)
         elif x.cmd == "say":
             info = run_job("say", {"voice": x.voice}, {"lang": x.lang, "lines": split_lines(Path(x.text).read_text())}, x.out)
+        elif x.cmd == "talk":
+            info = run_job("talk", {"input": x.face, "audio": x.audio}, {}, x.out)
+        elif x.cmd == "image":
+            info = run_job("image", {"input": x.ref}, {"prompt": x.prompt, "count": x.count}, x.out)
         else:
             info = run_job("convert", {"input": x.source, "voice": x.voice}, {}, x.out)
         print(json.dumps(info, ensure_ascii=False))

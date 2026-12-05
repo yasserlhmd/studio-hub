@@ -4,14 +4,23 @@ Content Studio only uses free tools. Some free tools have small daily limits. Th
 
 ## Summary
 
-| Job | Limit you may hit | Cause | Free fix | Setup |
-|---|---|---|---|---|
-| AI voice clone, voice change, talking character, image edit | "GPU quota exceeded" from a Hugging Face Space | Spaces share a free GPU pool. Calls with no account share 2 GPU minutes a day | 1. Use your own free account: 5 GPU minutes a day. 2. For real work, run the job on your free Kaggle GPU (about 30 hours a week) | `HF_TOKEN`, then `KAGGLE_USERNAME` and `KAGGLE_KEY` |
-| Arabic captions | Dialect words misspelled | The local model is the small Whisper, sized for normal computers | Large Whisper on Groq (free, no card), or on your Kaggle GPU. Read from a script for exact spelling | `GROQ_API_KEY` |
-| Dialect spelling | Even large models write some Gulf words in formal spelling | Few open dialect recordings exist | Teleprompter mode: the script gives the spelling, the speech gives the timing. Optional Cohere Transcribe Arabic on Kaggle (Apache-2.0, best open Arabic model) gives the text, Whisper gives the timing | none, or Kaggle |
-| Cloned voice on a laptop | Hours per sentence | The voice model needs a GPU or 6 GB of free memory | Kaggle GPU runs the whole script in one go | Kaggle |
-| Built-in narrator voices | No Kuwaiti or Gulf voice | Free offline voices (Piper) exist for a few Arabic accents only | Clone your own voice (with your consent record) on Kaggle, or record yourself and use voice change | Kaggle |
-| Arabic burned captions | Full stops and colons on the wrong side | Each word was laid out left to right and kept its mark on the right | Fixed in 0.26.0: marks move to the reading side | none |
+| Area | Limit | Free fix | Status |
+|---|---|---|---|
+| Voice clone, voice change | Hugging Face gives 2 GPU minutes a day without an account | Your free account (5 minutes), then your free Kaggle GPU (about 30 hours a week), then your computer | Built 0.26 |
+| Talking character (lip sync) | Same Hugging Face limit; fallback was a moving still with no lip sync | LatentSync 1.5 (Apache-2.0) on your Kaggle GPU, after the Space | Built 0.27 |
+| Character in new pictures | Same Hugging Face limit | FLUX.2 klein 4B (Apache-2.0) on your Kaggle GPU, after the Space | Built 0.27 |
+| Arabic captions | Small local model misspells dialect | Large Whisper on Groq (free key), Kaggle, or the script you read | Built 0.26 |
+| Dialect spelling | Few open dialect recordings | Teleprompter script spelling; Cohere Transcribe Arabic on Kaggle | Built 0.26 |
+| Gulf narrator voice | Free offline voices have no Gulf accent | Clone your own voice (with consent) on Kaggle, or record and change the voice | Built 0.26 |
+| Remixing a social post | Instagram, TikTok, X and others block simple fetching | yt-dlp (free) reads public posts: caption, creator, date, numbers, video. Screenshots only when it can't | Built 0.27 |
+| TikTok posting | Unaudited apps post privately | Send to your TikTok inbox as a draft; you post it publicly in one tap | Built 0.27 |
+| Model downloads in a cloud chat | huggingface.co may not be on Claude's allowed list | Groq captions need no download; the setup check names the blocked hosts and the free key that avoids each | Built 0.27 |
+| Which free keys you have | Hard to know what is set | `python3 install/check.py` lists each free key, what it unlocks and where to get it | Built 0.27 |
+| Burned Arabic captions | Punctuation on the wrong side | Fixed | Built 0.26 |
+| X posting | X charges per post through its API | Post pack: Claude writes it, you post | No free fix |
+| Pinterest boards | No free API | Screenshots or Are.na | No free fix |
+| Pexels | New API keys paused | Openverse, Wikimedia, Pixabay, NASA and museums cover it | Covered |
+| Results from Instagram and TikTok | No free read API for every account | Connector where one exists, otherwise your insight screenshots | Covered |
 
 ## Is Hugging Face PRO needed?
 
@@ -40,9 +49,11 @@ python3 skills/production/scripts/gpu_kaggle.py asr talk.mp4 --lang ar --text-mo
 python3 skills/captions/scripts/captions.py all talk.mp4 --words work/asr/words.json --script work/asr/text.txt --out talk-captioned.mp4
 python3 skills/production/scripts/gpu_kaggle.py say script.txt --voice me.wav --lang ar --out work/say
 python3 skills/production/scripts/gpu_kaggle.py convert reading.wav --voice me.wav --out work/convert
+python3 skills/production/scripts/gpu_kaggle.py talk face.mp4 --audio speech.wav --out work/talk
+python3 skills/production/scripts/gpu_kaggle.py image me.png --prompt "the same person at a cafe" --out work/image
 ```
 
-The voice lab tries the Hugging Face Space first (fast), then Kaggle (a few minutes to start), then your own computer. Your inputs go to a private Kaggle dataset and the notebook is private.
+The voice and character labs try the Hugging Face Space first (fast), then Kaggle (a few minutes to start), then your own computer. Your inputs go to a private Kaggle dataset and the notebook is private.
 
 ## Groq for captions
 
@@ -53,6 +64,6 @@ The captions tool then uses Groq automatically. Free plan: 2,000 requests and 8 
 
 ## Still limited
 
-- Lip sync (talking character) and image edit still use Hugging Face Spaces. With a free account that is about one short clip a day. A Kaggle route for these is planned.
-- Kaggle's weekly hours float with demand, and a run takes a few minutes to start.
-- Groq and Kaggle routes are built and unit tested; they run the first time a user adds their own key.
+- Kaggle's weekly hours float with demand, and a run takes a few minutes to start, so it suits batches, not instant previews.
+- X has no free posting route, and Pinterest has no free API.
+- The Groq and Kaggle routes are built and unit tested; each runs for real the first time a user adds their own free key.

@@ -168,7 +168,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | Designs, videos, captions, grading, motion | Free | Long videos are faster on a computer |
 | Free stock library | Free | Pexels has paused new API keys; Pixabay and Freesound keys are free |
 | AI images and video | Free routes first | Daily free allowances; paid tools only with your setting or your yes, price shown first, monthly cap (default $5) |
-| Automatic posting and results | Free plugin side | Uses a connector (for example Composio, free to start); TikTok posts from unaudited apps come out private; X charges per post through its API, so X stays on the post pack by default |
+| Automatic posting and results | Free plugin side | Uses a connector (for example Composio, free to start); TikTok gets the video as a draft in your TikTok inbox, ready to post publicly in one tap; X charges per post through its API, so X stays on the post pack by default |
 | Captions from speech, free voice | Free | Models download from huggingface.co, which you may need to allow in Claude's settings; the free Arabic voices are not Gulf dialect. A free Groq key gives large-model Arabic captions |
 | Voice clone, voice change, talking character | Free | Hugging Face gives 2 GPU minutes a day without an account, 5 with a free one (PRO not needed). A free Kaggle account gives about 30 GPU hours a week. See [Free limits](docs/limits.md) |
 | Ads | Drafts only | You launch and pay the platform yourself |

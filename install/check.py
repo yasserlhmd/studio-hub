@@ -29,7 +29,15 @@ PKGS = [  # (import name, pip name, what for, required)
     ("cv2", "opencv-python-headless", "face-following crops", False),
     ("piper", "piper-tts", "offline voiceover", False),
     ("gradio_client", "gradio_client", "free AI images and video", False),
+    ("yt_dlp", "yt-dlp", "read public social posts to remix", False),
+    ("kaggle", "kaggle", "free Kaggle GPU for voice clone, lip sync, images", False),
 ]
+FREE_KEYS = {  # environment variable: (what it unlocks, where to get it free)
+    "HF_TOKEN": ("your own Hugging Face GPU minutes (5 a day instead of 2 shared)", "huggingface.co > Settings > Access Tokens"),
+    "GROQ_API_KEY": ("large Whisper for Arabic captions, 8 hours of audio a day", "console.groq.com > API Keys"),
+    "KAGGLE_USERNAME": ("free GPU about 30 hours a week (also needs KAGGLE_KEY)", "kaggle.com > Settings > API"),
+    "CF_API_TOKEN": ("about 150 AI images a day (also needs CF_ACCOUNT_ID)", "dash.cloudflare.com > AI > Workers AI"),
+}
 FFMPEG_HINT = {
     "Linux": "Arch/CachyOS: sudo pacman -S ffmpeg   Debian/Ubuntu: sudo apt install ffmpeg   Fedora: sudo dnf install ffmpeg",
     "Darwin": "brew install ffmpeg   (Homebrew: https://brew.sh)",
@@ -56,6 +64,9 @@ def report():
         print(f"  {tag} {pipname:24} {why}")
         if req and not h:
             ok = False
+    import os
+    for var, (what, where) in FREE_KEYS.items():
+        print(f"  {'ok ' if os.environ.get(var) else 'optional, not set'} {var:24} {what}{'' if os.environ.get(var) else '   -> ' + where}")
     return ok
 
 
@@ -64,6 +75,9 @@ HOSTS = {  # host: what needs it
     "github.com": "cutout model, face model, fonts",
     "registry.npmjs.org": "fonts",
     "pypi.org": "Python packages",
+    "api.groq.com": "large-model captions (with a free key)",
+    "www.kaggle.com": "free GPU runs (with a free account)",
+    "commons.wikimedia.org": "free stock photos and video",
 }
 
 
@@ -137,6 +151,7 @@ def as_json(net=True):
            "python_ok": sys.version_info >= (3, 10),
            "tools": {t: bool(shutil.which(t)) for t in ("ffmpeg", "ffprobe")},
            "packages": {pip: {"installed": has(mod), "required": req, "for": why} for mod, pip, why, req in PKGS},
+           "keys": {k: bool(__import__("os").environ.get(k)) for k in FREE_KEYS},
            "hosts": {h: {"reachable": reachable(h) if net else None, "for": why} for h, why in HOSTS.items()}}
     out["install"] = install_source()
     out["ready"] = out["python_ok"] and all(out["tools"].values()) and all(v["installed"] for v in out["packages"].values() if v["required"])

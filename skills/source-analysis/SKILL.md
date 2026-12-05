@@ -15,7 +15,7 @@ Reference in this skill's folder: `references/rubric.md` (what to extract, remix
 |---|---|
 | Article, blog, official page, press release | Web fetch the URL; keep the title, publisher, date, author |
 | YouTube video | A transcript or video-watching skill if one is available; otherwise ask for the key points or a file |
-| Instagram, TikTok, X, Threads, Snapchat post | These usually cannot be fetched. Ask the user for screenshots (every slide) or the video file |
+| Instagram, TikTok, X, Threads, Facebook, YouTube post | Run `scripts/fetch_post.py URL --out <work>/source` (yt-dlp, free): caption, creator, date, visible numbers and the video. If it says the post is private or the network is blocked, ask for screenshots (every slide) or the file |
 | Video or image file | Read images directly; for video run `../shotlist/scripts/footage_check.py` for contact frames and look at them |
 | The user's own old post | Same as above; mark `owner: user` |
 

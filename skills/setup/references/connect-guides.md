@@ -46,7 +46,7 @@ If it doesn't work: the Page was not ticked on the permissions screen (reconnect
 
 ## 6. TikTok and X: what to expect
 
-- TikTok: connecting works, but posts made through apps that TikTok has not audited are private. Claude checks the first automatic post; if it is private, TikTok uses the post pack. The user can make that one post public in the TikTok app.
+- TikTok: apps that TikTok has not audited can only direct-post privately, so Content Studio sends the video to the TikTok inbox as a draft instead (upload with publish off, the AI label set when it applies). TikTok notifies the user; they open it, paste the caption from the post pack and post it publicly. One tap instead of a private post.
 - X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price.
 
 ## 7. Free AI images and video inside Claude (Hugging Face)
