@@ -205,3 +205,24 @@ def test_face_detector_works_on_this_opencv():
         pytest.skip(str(e))
     assert detect(np.zeros((360, 640, 3), dtype=np.uint8)) == []
     assert detect(np.zeros((360, 640), dtype=np.uint8)) == []
+
+
+def test_media_find_retries_429_then_keeps_going(tmp_path):
+    import io, urllib.error
+    import media_find as mf
+    calls = {"n": 0}
+
+    def opener(req, timeout=30):
+        calls["n"] += 1
+        if "busy" in req.full_url and calls["n"] < 3:
+            raise urllib.error.HTTPError(req.full_url, 429, "Too many", {"Retry-After": "0"}, None)
+        if "dead" in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 404, "gone", {}, None)
+        return io.BytesIO(b"data")
+    assert mf._get("https://x/busy.webm", opener, _sleep=lambda s: None) == b"data" and calls["n"] == 3
+    found = tmp_path / "f.json"
+    found.write_text(json.dumps({"kind": "video", "results": [
+        {"n": 1, "url": "https://x/dead.webm", "title": "a", "license": "cc0", "credit": "c1"},
+        {"n": 2, "url": "https://x/ok.webm", "title": "b", "license": "cc0", "credit": "c2"}]}))
+    saved = mf.get(found, {1, 2}, tmp_path / "out", opener)
+    assert [s["file"] for s in saved] == ["video-02.webm"] and (tmp_path / "out" / "FAILED.json").exists()

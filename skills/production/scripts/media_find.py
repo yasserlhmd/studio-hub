@@ -20,19 +20,30 @@ import html
 import json
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-UA = "ContentStudio/0.20 (free and open plugin for Claude)"
+UA = "ContentStudio/0.24 (https://github.com/yasserlhmd/studio-hub; free and open plugin for Claude)"
 OK = {"cc0", "pdm", "by", "by-sa", "pixabay", "pexels", "nasa", "mit", "apache-2.0", "isc", "ofl-1.1", "cc-by-4.0", "cc-by-3.0", "cc0-1.0", "bsd-3-clause", "unlicense"}
 NC = {"by-nc", "by-nc-sa"}
 
 
-def _get(url, opener=None):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with (opener or urllib.request.urlopen)(req, timeout=30) as r:
-        return r.read()
+def _get(url, opener=None, tries=4, _sleep=None):
+    """Download with a polite retry when the site says 'too many requests' (429) or is briefly busy (503)."""
+    import time
+    sleep = _sleep or time.sleep
+    for i in range(tries):
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        try:
+            with (opener or urllib.request.urlopen)(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or i == tries - 1:
+                raise
+            wait = e.headers.get("Retry-After") if e.headers else None
+            sleep(min(30, int(wait) if wait and str(wait).isdigit() else 3 * (i + 1) ** 2))
 
 
 def norm_license(s):
@@ -312,7 +323,7 @@ def get(found_path, picks, out_dir, opener=None):
     data = json.loads(Path(found_path).read_text())
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    credits, saved = [], []
+    credits, saved, failed = [], [], []
     for it in data["results"]:
         if it["n"] not in picks:
             continue
@@ -322,11 +333,17 @@ def get(found_path, picks, out_dir, opener=None):
             it = {**it, "url": next((f for f in files if f.endswith("~mobile.mp4")), next((f for f in files if f.endswith(".mp4")), it["url"]))}
             ext = ".mp4"
         name = f"{data['kind']}-{it['n']:02d}{ext}"
-        (out / name).write_bytes(_get(it["url"], opener))
+        try:
+            (out / name).write_bytes(_get(it["url"], opener))
+        except (urllib.error.URLError, OSError) as e:
+            failed.append({"n": it["n"], "title": it.get("title"), "error": str(e)[:120]})
+            continue
         credits.append(f"{name}: {it['credit']}")
         saved.append({"file": name, "license": it["license"], "credit": it["credit"], "page": it.get("page"),
                       "source": it.get("source"), "credit_required": it.get("credit_required", True)})
     (out / "CREDITS.txt").write_text("\n".join(credits) + "\n", encoding="utf-8")
+    if failed:
+        (out / "FAILED.json").write_text(json.dumps(failed, ensure_ascii=False, indent=1), encoding="utf-8")
     return saved
 
 
