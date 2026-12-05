@@ -2,7 +2,7 @@
 """Content Studio captions: speech to word-timed captions, styled and burned into video.
 
 Subcommands
-  transcribe VIDEO|AUDIO --lang ar|en|auto [--model small] [--engine auto|groq|local] --out words.json
+  transcribe VIDEO|AUDIO --lang ar|en|auto [--model small] [--engine auto|groq|local|scribe] --out words.json
   fix words.json --replace "wrong=right" [...]            (brand names, misheard words)
   srt words.json --out subs.srt [--max-words 6]
   ass words.json --video VIDEO --style clean|bold|karaoke --out subs.ass [brand options]
@@ -12,10 +12,12 @@ Subcommands
 Free and offline after the first run: faster-whisper (MIT) downloads its model once.
 Better for Arabic dialects, still free: set GROQ_API_KEY (console.groq.com, no card) and the large
 Whisper model runs on Groq (8 hours of audio a day on the free plan). Without the key, the local model is used.
+Paid and opt-in only: --engine scribe uses ElevenLabs Scribe v2 (ELEVENLABS_API_KEY, about $0.20 an hour).
 words.json: {"language","duration","segments":[{"start","end","text","words":[{"start","end","word","p"}]}]}
 """
 import argparse
 import json
+import math
 import os
 import re
 import time
@@ -150,8 +152,68 @@ def transcribe_groq(path, lang="auto", model="whisper-large-v3", prompt=None, _p
     return out
 
 
+SCRIBE_URL = "https://api.elevenlabs.io/v1/speech-to-text"
+SCRIBE_USD_PER_HOUR = 0.20
+
+
+def scribe_to_words(resp):
+    """ElevenLabs Scribe (word list with spacing entries) into our segment/word shape, split at sentence ends."""
+    words = [{"start": round(float(w["start"]), 3), "end": round(float(w["end"]), 3), "word": w["text"].strip(),
+              "p": round(min(1.0, math.exp(float(w["logprob"]))) if w.get("logprob") is not None else 1.0, 3)}
+             for w in resp.get("words") or [] if w.get("type", "word") == "word" and str(w.get("text", "")).strip()]
+    segs, cur = [], []
+    for w in words:
+        cur.append(w)
+        if PUNCT_END.search(w["word"]) or len(cur) >= 14:
+            segs.append(cur); cur = []
+    if cur:
+        segs.append(cur)
+    return [{"start": c[0]["start"], "end": c[-1]["end"], "text": " ".join(w["word"] for w in c), "words": c} for c in segs]
+
+
+def transcribe_scribe(path, lang="auto", keyterms=None, _post=None, _audio=None):
+    """Paid, opt-in: ElevenLabs Scribe v2 (about $0.20 an hour of audio). Needs ELEVENLABS_API_KEY."""
+    key = os.environ.get("ELEVENLABS_API_KEY")
+    if not key and _post is None:
+        raise Unavailable("ELEVENLABS_API_KEY is not set")
+    p, _ = ((_audio or _audio_chunks)(path, 10 ** 6))[0]
+    fields = [("model_id", "scribe_v2"), ("timestamps_granularity", "word"), ("tag_audio_events", "false")]
+    if lang not in (None, "", "auto"):
+        fields.append(("language_code", lang))
+    for k in (keyterms or [])[:100]:
+        fields.append(("keyterms", k))
+    body, ctype = _multipart(fields, "file", Path(p).name, Path(p).read_bytes())
+
+    def post(b, c):
+        req = urllib.request.Request(SCRIBE_URL, data=b, method="POST", headers={"xi-api-key": key, "Content-Type": c})
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            raise Unavailable(f"Scribe said {e.code}: {e.read()[:200].decode(errors='ignore')}")
+    resp = (_post or post)(body, ctype)
+    segs = scribe_to_words(resp)
+    dur = segs[-1]["end"] if segs else 0
+    return {"language": resp.get("language_code", lang), "duration": dur, "model": "elevenlabs:scribe_v2",
+            "engine": "scribe", "segments": segs, "cost_usd": round(dur / 3600 * SCRIBE_USD_PER_HOUR, 4)}
+
+
 def transcribe_any(path, lang="auto", model="small", engine="auto", prompt=None):
-    """engine: auto (Groq when GROQ_API_KEY is set, else local), groq, or local."""
+    """engine: auto (Groq when GROQ_API_KEY is set, else local), groq, local, or scribe (paid, opt-in)."""
+    if engine == "scribe":
+        try:
+            terms = [t for t in re.split(r"[\s,،]+", prompt or "") if len(t) > 2][:100]
+            d = transcribe_scribe(path, lang, terms)
+            try:
+                sys.path.insert(0, str(HERE.parents[1] / "production" / "scripts"))
+                import advisor
+                advisor.add_spend(d["cost_usd"], "ElevenLabs Scribe captions")
+            except Exception:
+                pass
+            return d
+        except Unavailable as e:
+            print(f"note: paid captions unavailable ({e}); using the free route", file=sys.stderr)
+            engine = "auto"
     if engine in ("auto", "groq") and os.environ.get("GROQ_API_KEY"):
         try:
             return transcribe_groq(path, lang, prompt=prompt)
@@ -517,12 +579,12 @@ def brand_args(p):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    t = sub.add_parser("transcribe"); t.add_argument("media"); t.add_argument("--lang", default="auto"); t.add_argument("--model", default="small"); t.add_argument("--out", required=True); t.add_argument("--engine", default="auto", choices=["auto", "groq", "local"]); t.add_argument("--prompt", help="names and spellings to expect")
+    t = sub.add_parser("transcribe"); t.add_argument("media"); t.add_argument("--lang", default="auto"); t.add_argument("--model", default="small"); t.add_argument("--out", required=True); t.add_argument("--engine", default="auto", choices=["auto", "groq", "local", "scribe"]); t.add_argument("--prompt", help="names and spellings to expect")
     f = sub.add_parser("fix"); f.add_argument("words"); f.add_argument("--replace", nargs="+", required=True)
     s = sub.add_parser("srt"); s.add_argument("words"); s.add_argument("--out", required=True); s.add_argument("--max-words", type=int, default=7)
     a = sub.add_parser("ass"); a.add_argument("words"); a.add_argument("--video"); a.add_argument("--out", required=True); brand_args(a)
     b = sub.add_parser("burn"); b.add_argument("video"); b.add_argument("ass"); b.add_argument("--out", required=True); b.add_argument("--font", default="Readex Pro")
-    al = sub.add_parser("all"); al.add_argument("video"); al.add_argument("--lang", default="auto"); al.add_argument("--model", default="small"); al.add_argument("--out", required=True); al.add_argument("--engine", default="auto", choices=["auto", "groq", "local"])
+    al = sub.add_parser("all"); al.add_argument("video"); al.add_argument("--lang", default="auto"); al.add_argument("--model", default="small"); al.add_argument("--out", required=True); al.add_argument("--engine", default="auto", choices=["auto", "groq", "local", "scribe"])
     al.add_argument("--words", help="reuse an existing words.json instead of transcribing"); al.add_argument("--replace", nargs="*", default=[]); brand_args(al)
     al.add_argument("--script", help="the script that was read (teleprompter): its spelling is used, the speech timing is kept")
     sc = sub.add_parser("script", help="respell words.json from the script that was read"); sc.add_argument("words"); sc.add_argument("script"); sc.add_argument("--out")

@@ -57,3 +57,7 @@ Then hand the audio to `voiceover` (slide timing, music ducking) or to productio
 - Use a cloned voice only for the profile it belongs to, never to put words in someone's mouth they didn't approve, and never for ads that pretend to be a real customer.
 - A teleprompter reading is for content; never use it to make the user sound like they said something else.
 - Never use the em-dash character.
+
+## Paid boost (optional)
+
+Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest voice`).

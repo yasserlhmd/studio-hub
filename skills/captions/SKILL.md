@@ -28,3 +28,7 @@ Script: `scripts/captions.py` in this skill's folder (run with `--help` for opti
 - Narrated slides that already carry text usually do not need captions; if used, keep a clear band in the design for them.
 - Text slides with no speech need no captions; their text is already the message.
 - Never use the em-dash character.
+
+## Paid boost (optional)
+
+Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest captions`).

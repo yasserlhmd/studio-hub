@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.0
+
+Paid boosts, optional and free first (docs/paid-options.md).
+- Every process now has one researched paid option (price, why, setup). Claude suggests it only when it would really help, asks once with the price, and remembers a "no".
+- Built-in paid routes: captions with ElevenLabs Scribe, narration in your own ElevenLabs voice, and AI image, video and lip sync through fal. Each shows a quote first and runs only after a yes.
+- One monthly cap for all paid tools (default 5 US dollars), spend recorded per profile for client billing, free route if a paid run fails.
+
 ## 0.27.0
 
 Second limits pass: the remaining tight free limits now have free routes (docs/limits.md lists every limit and its status).

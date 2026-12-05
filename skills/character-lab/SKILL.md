@@ -40,3 +40,7 @@ Look at every result before showing it: the face matches the references, no extr
 - A character belongs to one profile. Never reuse a client's character elsewhere.
 - Free Spaces share a small daily GPU allowance: when it's out, say so and offer later, the user's computer, or filming for real.
 - Never use the em-dash character.
+
+## Paid boost (optional)
+
+Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest talking_character`).

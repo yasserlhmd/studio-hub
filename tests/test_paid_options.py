@@ -1,0 +1,107 @@
+"""Paid boosts: optional, suggested only on triggers, never spent without a yes or the cap."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "skills" / "production" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "captions" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "voice-lab" / "scripts"))
+
+import advisor as A  # noqa: E402
+import captions as C  # noqa: E402
+import paid_fal as F  # noqa: E402
+
+
+def test_catalog_is_complete():
+    cat = A.catalog()
+    ids = {p["id"] for p in cat["processes"]}
+    assert {"captions", "voice", "talking_character", "ai_image", "ai_video", "clipper", "posting",
+            "analytics", "music", "stock", "design", "gpu", "translation"} <= ids
+    for p in cat["processes"]:
+        assert p["free"] and p["why"] and p["triggers"]
+        assert p["paid"]["source"].startswith("https://") and p["paid"]["price"]
+        assert chr(0x2014) not in json.dumps(p, ensure_ascii=False)
+
+
+def test_suggest_only_on_trigger(monkeypatch):
+    monkeypatch.setenv("CS_PAID", "ask")
+    assert A.suggest("captions", ["unrelated"]) is None
+    s = A.suggest("captions", ["no_script_and_dialect_errors"])
+    assert s["suggest"].startswith("ElevenLabs") and "$" in s["ask"] and s["free_now"]
+    assert A.suggest("captions", ["no_script_and_dialect_errors"], declined=["captions"]) is None
+    monkeypatch.setenv("CS_PAID", "off")
+    assert A.suggest("captions", ["no_script_and_dialect_errors"]) is None
+
+
+def test_cap_and_ledger(tmp_path, monkeypatch):
+    led = tmp_path / "spend.json"
+    monkeypatch.setenv("CS_MONTHLY_CAP", "1")
+    monkeypatch.setenv("CS_PAID", "on")
+    assert A.allowed(0.5, led)["run_without_asking"]
+    A.add_spend(0.8, "test", "bakery", led)
+    st = A.allowed(0.5, led)
+    assert not st["run_without_asking"] and st["ask_first"] and st["left"] == 0.2
+    monkeypatch.setenv("CS_PAID", "ask")
+    assert A.allowed(0.01, led)["ask_first"]
+
+
+def test_fal_quote_without_yes_spends_nothing(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("CS_HOME", str(tmp_path))
+    ref = tmp_path / "r.png"
+    ref.write_bytes(b"png")
+    monkeypatch.setattr(sys, "argv", ["paid_fal.py", "image", "--ref", str(ref), "--prompt", "cafe", "--out", str(tmp_path / "o")])
+    F.main()
+    out = json.loads(capsys.readouterr().out)
+    assert out["status"].startswith("quote only") and out["estimated_usd"] == 0.04
+    assert not (tmp_path / "o").exists()
+
+
+def test_fal_queue_flow():
+    calls = []
+
+    def http(url, key, body=None, method="GET"):
+        calls.append((method, url))
+        if method == "POST":
+            return {"status_url": "s", "response_url": "r"}
+        if url == "s":
+            return {"status": "COMPLETED"} if len(calls) > 2 else {"status": "IN_QUEUE"}
+        return {"images": [{"url": "https://fal.media/x.png"}]}
+    res = F.run("fal-ai/nano-banana/edit", {"prompt": "p"}, "k", http=http, sleep=lambda s: None)
+    assert F.first_url(res) == "https://fal.media/x.png"
+    assert calls[0] == ("POST", "https://queue.fal.run/fal-ai/nano-banana/edit")
+
+
+def test_scribe_words_and_cost(tmp_path):
+    a = tmp_path / "a.m4a"
+    a.write_bytes(b"a")
+    resp = {"language_code": "ara", "words": [
+        {"text": "هلا", "start": 0.1, "end": 0.4, "type": "word"}, {"text": " ", "start": 0.4, "end": 0.5, "type": "spacing"},
+        {"text": "والله.", "start": 0.5, "end": 1.0, "type": "word", "logprob": -0.1},
+        {"text": "قهوة", "start": 1.2, "end": 1.6, "type": "word"}]}
+    sent = {}
+
+    def post(body, ctype):
+        sent["body"] = body
+        return resp
+    d = C.transcribe_scribe("x", "ar", ["قهوة"], _post=post, _audio=lambda p, n: [(a, 0)])
+    assert d["engine"] == "scribe" and len(d["segments"]) == 2
+    assert [w["word"] for w in C.all_words(d)] == ["هلا", "والله.", "قهوة"]
+    assert b"scribe_v2" in sent["body"] and "قهوة".encode() in sent["body"]
+    assert d["cost_usd"] < 0.01
+
+
+def test_paid_voice_route_records_name(tmp_path, monkeypatch):
+    import voicelab as V
+    monkeypatch.setattr(V, "get_consent", lambda p: {"name": "Me", "relation": "self", "date": "2026-12-05"})
+    monkeypatch.setattr(V, "load_notes", lambda p: {})
+    got = {}
+    monkeypatch.setattr(V, "record", lambda out, **k: got.update(k))
+
+    def fake(text, voice, lang, out):
+        V.ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", "0.3", out)
+        return "elevenlabs"
+    fake.__name__ = "say_elevenlabs"
+    monkeypatch.setattr(V, "say_elevenlabs", fake)
+    res = V.say("جملة.", tmp_path / "v.wav", tmp_path / "o.wav", "me", routes=(V.say_elevenlabs,))
+    assert res["route"] == "elevenlabs" and got["route"] == "elevenlabs"

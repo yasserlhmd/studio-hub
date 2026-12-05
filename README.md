@@ -172,6 +172,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | Captions from speech, free voice | Free | Models download from huggingface.co, which you may need to allow in Claude's settings; the free Arabic voices are not Gulf dialect. A free Groq key gives large-model Arabic captions |
 | Voice clone, voice change, talking character | Free | Hugging Face gives 2 GPU minutes a day without an account, 5 with a free one (PRO not needed). A free Kaggle account gives about 30 GPU hours a week. See [Free limits](docs/limits.md) |
 | Ads | Drafts only | You launch and pay the platform yourself |
+| Paid boosts | Optional | One paid option per process (ElevenLabs, HeyGen, fal, Epidemic Sound, Buffer and more), suggested only when it pays off, price shown first, monthly cap. See [Paid boosts](docs/paid-options.md) |
 
 ## Profiles, autopilot and setup
 
@@ -242,7 +243,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 <tr><td width="33%" valign="top"><a href="docs/tutorials/17-approvals-and-team-calendar.md"><img src="docs/images/tut-17.jpg" alt="Approvals and a team calendar"></a><br><b>17. <a href="docs/tutorials/17-approvals-and-team-calendar.md">Approvals and a team calendar</a></b></td></tr>
 </table>
 
-- [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Free tools and licences](docs/tools-and-licenses.md), [Free limits and the way around them](docs/limits.md), [How updates work](docs/updates.md)
+- [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Free tools and licences](docs/tools-and-licenses.md), [Free limits and the way around them](docs/limits.md), [Paid boosts (optional)](docs/paid-options.md), [How updates work](docs/updates.md)
 - [دليل البداية بالعربي](docs/ar/README.md)
 - [Brand guide](docs/brand.md): logo, colours, type and how to use them
 - For contributors: [Architecture](docs/architecture.md), [CONTRIBUTING.md](CONTRIBUTING.md)

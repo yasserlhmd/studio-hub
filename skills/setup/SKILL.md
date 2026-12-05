@@ -67,6 +67,10 @@ Write `settings/studio.setup`:
 ```
 `label`, `note` and `how` in the user's language. The Studio Hub shows this as the "Your setup" card on the Profiles tab, with the steps for each missing item.
 
+## Paid boosts (optional)
+
+Free routes come first in every process. Read `references/paid-options.md` before suggesting any paid tool: suggest only when a real trigger happens, ask once with the price and why, never spend without the user's setting or a yes, and keep the free route available. `production/scripts/advisor.py list` shows each process's free route and its one paid option.
+
 ## When to run again
 
 - Before onboarding, silently, every time.

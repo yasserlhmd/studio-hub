@@ -118,6 +118,10 @@ Open the preview sheet(s) and at least the densest slide at full size. Check: Ar
 3. Send the user the preview sheet and the zip pack as files.
 4. Say in two lines: what is in the pack, and that the files are also on their studio page. Then, if the brief has derivatives in other formats that this run did not render (for example a reel from a carousel), run the `repurpose` skill; then go into the `qa` skill. Keep the production folder (design spec, renders, text files) for both.
 
+## Paid boosts
+
+When a free route hits a limit or the job is client work, run `scripts/advisor.py suggest <process> --signal <trigger>` and follow `../setup/references/paid-options.md` (ask with the price first; `scripts/paid_fal.py` prints a quote until the user says yes).
+
 ## Rules
 
 - Keep the brand look consistent across all sets of one brief.
