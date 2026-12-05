@@ -203,8 +203,12 @@ Set them in your shell profile (never paste them into a chat):
 export PIXABAY_KEY=...        # pixabay.com/api/docs
 export FREESOUND_KEY=...      # freesound.org/apiv2/apply
 export CF_ACCOUNT_ID=... CF_API_TOKEN=...   # Cloudflare Workers AI, about 150 free AI images a day
-export HF_TOKEN=...           # more free GPU time on Hugging Face
+export HF_TOKEN=...           # your own free Hugging Face allowance (5 GPU minutes a day instead of 2 shared)
+export GROQ_API_KEY=...      # console.groq.com, no card: large Whisper for Arabic captions, 8 hours of audio a day
+export KAGGLE_USERNAME=... KAGGLE_KEY=...   # kaggle.com > Settings > API: free GPU about 30 hours a week
 ```
+
+Which one helps with what is in [Free limits and the way around them](limits.md).
 
 ## 12. Removing Content Studio
 

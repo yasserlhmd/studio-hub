@@ -7,7 +7,7 @@ description: Content Studio word-timed captions from speech (Arabic, English, mi
 
 Output: `<name>.captioned.mp4` (captions burned in), `<name>.srt`, and `<name>.words.json` (word timings, kept in the brief's `blocks.captions` for later edits). Free and offline after the first run.
 
-Script: `scripts/captions.py` in this skill's folder (run with `--help` for options). Needs ffmpeg and `pip install faster-whisper`. The speech model downloads once (about 500 MB for `small`, 1.5 GB for `medium`); if the download is blocked, say so in one line and offer: run it on the user's computer, or the user sends an SRT from their phone editor.
+Script: `scripts/captions.py` in this skill's folder (run with `--help` for options). Needs ffmpeg and `pip install faster-whisper`. If `GROQ_API_KEY` is set, the large Whisper model runs free on Groq (much better Arabic); otherwise the local model. For big jobs, `production/scripts/gpu_kaggle.py asr` runs on a free Kaggle GPU (see docs/limits.md). The speech model downloads once (about 500 MB for `small`, 1.5 GB for `medium`); if the download is blocked, say so in one line and offer: run it on the user's computer, or the user sends an SRT from their phone editor.
 
 ## Steps
 

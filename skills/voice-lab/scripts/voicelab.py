@@ -47,6 +47,8 @@ ROUTES = {
     "chatterbox-space": {"space": "ResembleAI/Chatterbox-Multilingual-TTS", "model": "Chatterbox Multilingual",
                          "licence": "MIT, output watermarked; Hugging Face Spaces terms"},
     "chatterbox-local": {"model": "Chatterbox Multilingual (Resemble AI)", "licence": "MIT, output watermarked"},
+    "seed-vc-kaggle": {"model": "Seed-VC on your free Kaggle GPU", "licence": "Seed-VC code GPL-3.0"},
+    "chatterbox-kaggle": {"model": "Chatterbox Multilingual on your free Kaggle GPU", "licence": "MIT, output watermarked"},
 }
 RELATIONS = ("self", "consented", "synthetic")
 
@@ -257,6 +259,42 @@ def convert_chatterbox_local(src, target, out):
     return "chatterbox-vc"
 
 
+def _kaggle():
+    """The free Kaggle GPU runner (about 30 GPU hours a week) when this computer has it set up."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "production" / "scripts"))
+    try:
+        import gpu_kaggle
+    except ImportError:
+        raise Unavailable("Kaggle runner missing")
+    ok, why = gpu_kaggle.ready()
+    if not ok:
+        raise Unavailable(f"Kaggle GPU: {why}")
+    return gpu_kaggle
+
+
+def convert_kaggle(src, target, out):
+    k = _kaggle()
+    work = Path(tempfile.mkdtemp())
+    try:
+        k.run_job("convert", {"input": src, "voice": target}, {}, work)
+    except k.Unavailable as e:
+        raise Unavailable(str(e))
+    ff("-i", work / "convert.wav", "-ar", "48000", "-ac", "1", out)
+    return "seed-vc-kaggle"
+
+
+def say_kaggle(lines, voice, lang, out):
+    """The whole script in one Kaggle run (a run takes a few minutes to start, so not one per line)."""
+    k = _kaggle()
+    work = Path(tempfile.mkdtemp())
+    try:
+        k.run_job("say", {"voice": voice}, {"lang": lang, "lines": lines}, work)
+    except k.Unavailable as e:
+        raise Unavailable(str(e))
+    ff("-i", work / "say.wav", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", out)
+    return "chatterbox-kaggle"
+
+
 def convert(src, target, out, consent_profile=None, routes=None):
     if consent_profile:
         get_consent(consent_profile)
@@ -265,7 +303,7 @@ def convert(src, target, out, consent_profile=None, routes=None):
     ff("-i", src, "-vn", "-ar", "22050", "-ac", "1", s)
     ff("-i", target, "-vn", "-t", "25", "-ar", "22050", "-ac", "1", t)
     errors = []
-    for fn in routes or (convert_seed_vc, convert_chatterbox_local):
+    for fn in routes or (convert_seed_vc, convert_kaggle, convert_chatterbox_local):
         try:
             route = fn(s, t, out)
             record(out, route=route, source=str(src), target_voice=str(target), consent=consent_profile,
@@ -374,8 +412,23 @@ def say(script, voice, out, profile, lang="ar", routes=None, pause=0.25):
     text = _text_or_file(script)
     spoken = respell(text, load_notes(profile))
     tmp = Path(tempfile.mkdtemp())
-    parts, used, errors = [], None, []
-    for i, line in enumerate(split_lines(spoken)):
+    parts, errors = [], []
+    lines = split_lines(spoken)
+    try:
+        return _say_lines(lines, voice, out, lang, routes, pause, tmp, parts, errors, text, spoken, consent)
+    except Unavailable:
+        if routes is not None:
+            raise
+        route = say_kaggle(lines, voice, lang, out)  # raises Unavailable with its own reason when not set up
+        record(out, route=route, voice_sample=str(voice), consent={k: consent[k] for k in ("name", "relation", "date")},
+               script=text, spoken_text=spoken, respelled=spoken != text, lines=len(lines), **ROUTES[route])
+        return {"out": str(out), "route": route, "lines": len(lines),
+                "respelled_words": sum(1 for a, b in zip(text.split(), spoken.split()) if a != b)}
+
+
+def _say_lines(lines, voice, out, lang, routes, pause, tmp, parts, errors, text, spoken, consent):
+    used = None
+    for i, line in enumerate(lines):
         p = tmp / f"p{i:03d}.wav"
         for fn in ([used] if used else []) + [f for f in (routes or (say_space, say_local)) if f is not used]:
             try:

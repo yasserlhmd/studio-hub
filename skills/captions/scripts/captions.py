@@ -2,7 +2,7 @@
 """Content Studio captions: speech to word-timed captions, styled and burned into video.
 
 Subcommands
-  transcribe VIDEO|AUDIO --lang ar|en|auto [--model small] --out words.json
+  transcribe VIDEO|AUDIO --lang ar|en|auto [--model small] [--engine auto|groq|local] --out words.json
   fix words.json --replace "wrong=right" [...]            (brand names, misheard words)
   srt words.json --out subs.srt [--max-words 6]
   ass words.json --video VIDEO --style clean|bold|karaoke --out subs.ass [brand options]
@@ -10,11 +10,18 @@ Subcommands
   all VIDEO --lang ar --style karaoke --out out.mp4 [brand options]   (does everything)
 
 Free and offline after the first run: faster-whisper (MIT) downloads its model once.
+Better for Arabic dialects, still free: set GROQ_API_KEY (console.groq.com, no card) and the large
+Whisper model runs on Groq (8 hours of audio a day on the free plan). Without the key, the local model is used.
 words.json: {"language","duration","segments":[{"start","end","text","words":[{"start","end","word","p"}]}]}
 """
 import argparse
 import json
+import os
 import re
+import time
+import urllib.error
+import urllib.request
+import uuid
 import shutil
 import subprocess
 import sys
@@ -48,6 +55,115 @@ def load_audio(path, sr=16000):
     if r.returncode != 0 or not r.stdout:
         return str(path)
     return np.frombuffer(r.stdout, dtype=np.float32).copy()
+
+
+GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+GROQ_MAX_BYTES = 24 * 1024 * 1024
+GROQ_CHUNK_SEC = 600
+
+
+class Unavailable(RuntimeError):
+    pass
+
+
+def _multipart(fields, file_field, filename, data, mime="audio/mp4"):
+    bnd = "cs" + uuid.uuid4().hex
+    out = []
+    for k, v in fields:
+        out.append(f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    out.append(f'--{bnd}\r\nContent-Disposition: form-data; name="{file_field}"; filename="{filename}"\r\n'
+               f"Content-Type: {mime}\r\n\r\n".encode() + data + b"\r\n")
+    out.append(f"--{bnd}--\r\n".encode())
+    return b"".join(out), f"multipart/form-data; boundary={bnd}"
+
+
+def _groq_post(body, ctype, key, tries=4):
+    for i in range(tries):
+        req = urllib.request.Request(GROQ_URL, data=body, method="POST",
+                                     headers={"Authorization": f"Bearer {key}", "Content-Type": ctype,
+                                              "User-Agent": "content-studio (github.com/yasserlhmd/studio-hub)"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and i + 1 < tries:
+                time.sleep(min(60, float(e.headers.get("Retry-After") or 5 * (i + 1))))
+                continue
+            raise Unavailable(f"Groq said {e.code}: {e.read()[:300].decode(errors='ignore')}")
+        except urllib.error.URLError as e:
+            raise Unavailable(f"Groq unreachable: {e.reason}")
+
+
+def _audio_chunks(path, chunk_sec=GROQ_CHUNK_SEC):
+    """Small mono AAC parts (16 kHz, 48 kbps: about 3.6 MB per 10 minutes), each under Groq's free 25 MB limit."""
+    import tempfile
+    tmp = Path(tempfile.mkdtemp(prefix="cs-groq-"))
+    pat = tmp / "part%03d.m4a"
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(path), "-vn", "-ac", "1", "-ar", "16000",
+                    "-c:a", "aac", "-b:a", "48k", "-f", "segment", "-segment_time", str(chunk_sec),
+                    "-reset_timestamps", "1", str(pat)], check=True)
+    parts = sorted(tmp.glob("part*.m4a"))
+    return [(p, i * chunk_sec) for i, p in enumerate(parts)]
+
+
+def groq_to_words(resp, offset=0.0):
+    """Turn Groq verbose_json (segments plus a flat word list) into our segment/word shape."""
+    words = [{"start": round(w["start"] + offset, 3), "end": round(w["end"] + offset, 3),
+              "word": str(w.get("word", "")).strip(), "p": 1.0} for w in resp.get("words") or [] if str(w.get("word", "")).strip()]
+    segs = [{"start": round(s["start"] + offset, 3), "end": round(s["end"] + offset, 3),
+             "text": str(s.get("text", "")).strip(), "words": []} for s in resp.get("segments") or []]
+    if not segs:
+        segs = [{"start": words[0]["start"] if words else offset, "end": words[-1]["end"] if words else offset,
+                 "text": resp.get("text", ""), "words": []}]
+    for w in words:
+        seg = next((s for s in segs if w["start"] < s["end"]), segs[-1])
+        seg["words"].append(w)
+    return [s for s in segs if s["words"]]
+
+
+def transcribe_groq(path, lang="auto", model="whisper-large-v3", prompt=None, _post=None, _chunks=None):
+    """Free, fast, large Whisper on Groq (needs GROQ_API_KEY from console.groq.com, no card).
+    Much better than the small local model for Arabic dialects; the free plan allows 8 hours of audio a day."""
+    key = os.environ.get("GROQ_API_KEY")
+    if not key and _post is None:
+        raise Unavailable("GROQ_API_KEY is not set")
+    post = _post or (lambda body, ctype: _groq_post(body, ctype, key))
+    parts = (_chunks or _audio_chunks)(path)
+    out = {"language": lang, "duration": None, "model": f"groq:{model}", "engine": "groq", "segments": []}
+    for p, off in parts:
+        data = Path(p).read_bytes()
+        if len(data) > GROQ_MAX_BYTES:
+            raise Unavailable("audio part is over the free 25 MB limit")
+        fields = [("model", model), ("response_format", "verbose_json"), ("temperature", "0"),
+                  ("timestamp_granularities[]", "word"), ("timestamp_granularities[]", "segment")]
+        if lang not in (None, "", "auto"):
+            fields.append(("language", lang))
+        if prompt:
+            fields.append(("prompt", prompt[:800]))
+        body, ctype = _multipart(fields, "file", Path(p).name, data)
+        resp = post(body, ctype)
+        if resp.get("language") and out["language"] in (None, "", "auto"):
+            out["language"] = resp["language"]
+        out["segments"].extend(groq_to_words(resp, off))
+        if resp.get("duration"):
+            out["duration"] = round(off + float(resp["duration"]), 3)
+    return out
+
+
+def transcribe_any(path, lang="auto", model="small", engine="auto", prompt=None):
+    """engine: auto (Groq when GROQ_API_KEY is set, else local), groq, or local."""
+    if engine in ("auto", "groq") and os.environ.get("GROQ_API_KEY"):
+        try:
+            return transcribe_groq(path, lang, prompt=prompt)
+        except Unavailable as e:
+            if engine == "groq":
+                sys.exit(str(e))
+            print(f"note: {e}; using the local model", file=sys.stderr)
+    elif engine == "groq":
+        sys.exit("GROQ_API_KEY is not set. Get a free key at console.groq.com and set it on your computer.")
+    d = transcribe(path, lang, model)
+    d["engine"] = "local"
+    return d
 
 
 def transcribe(path, lang="auto", model="small", _model_cls=None):
@@ -401,12 +517,12 @@ def brand_args(p):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    t = sub.add_parser("transcribe"); t.add_argument("media"); t.add_argument("--lang", default="auto"); t.add_argument("--model", default="small"); t.add_argument("--out", required=True)
+    t = sub.add_parser("transcribe"); t.add_argument("media"); t.add_argument("--lang", default="auto"); t.add_argument("--model", default="small"); t.add_argument("--out", required=True); t.add_argument("--engine", default="auto", choices=["auto", "groq", "local"]); t.add_argument("--prompt", help="names and spellings to expect")
     f = sub.add_parser("fix"); f.add_argument("words"); f.add_argument("--replace", nargs="+", required=True)
     s = sub.add_parser("srt"); s.add_argument("words"); s.add_argument("--out", required=True); s.add_argument("--max-words", type=int, default=7)
     a = sub.add_parser("ass"); a.add_argument("words"); a.add_argument("--video"); a.add_argument("--out", required=True); brand_args(a)
     b = sub.add_parser("burn"); b.add_argument("video"); b.add_argument("ass"); b.add_argument("--out", required=True); b.add_argument("--font", default="Readex Pro")
-    al = sub.add_parser("all"); al.add_argument("video"); al.add_argument("--lang", default="auto"); al.add_argument("--model", default="small"); al.add_argument("--out", required=True)
+    al = sub.add_parser("all"); al.add_argument("video"); al.add_argument("--lang", default="auto"); al.add_argument("--model", default="small"); al.add_argument("--out", required=True); al.add_argument("--engine", default="auto", choices=["auto", "groq", "local"])
     al.add_argument("--words", help="reuse an existing words.json instead of transcribing"); al.add_argument("--replace", nargs="*", default=[]); brand_args(al)
     al.add_argument("--script", help="the script that was read (teleprompter): its spelling is used, the speech timing is kept")
     sc = sub.add_parser("script", help="respell words.json from the script that was read"); sc.add_argument("words"); sc.add_argument("script"); sc.add_argument("--out")
@@ -415,7 +531,7 @@ def main():
         sys.exit("ffmpeg is required")
 
     if x.cmd == "transcribe":
-        d = transcribe(x.media, x.lang, x.model)
+        d = transcribe_any(x.media, x.lang, x.model, x.engine, x.prompt)
         Path(x.out).write_text(json.dumps(d, ensure_ascii=False, indent=1))
         lc = low_confidence(d)
         print(json.dumps({"words": len(all_words(d)), "language": d["language"], "low_confidence": [w["word"] for w in lc][:30]}, ensure_ascii=False))
@@ -444,7 +560,8 @@ def main():
         if x.words:
             d = json.loads(Path(x.words).read_text())
         else:
-            d = transcribe(x.video, x.lang, x.model)
+            d = transcribe_any(x.video, x.lang, x.model, x.engine,
+                               Path(x.script).read_text()[:800] if x.script else None)
         rep = None
         if x.script:
             rep = align_to_script(d, Path(x.script).read_text())

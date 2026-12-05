@@ -13,6 +13,9 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | Fontsource / Google Fonts | Arabic and Latin fonts | SIL Open Font License 1.1 (most families) |
 | faster-whisper (+ CTranslate2) | Speech to text with word timings | MIT |
 | Whisper models | Speech recognition weights | MIT |
+| Groq (optional, free key) | Large Whisper in the cloud for captions, 8 hours of audio a day free | Groq terms; Whisper MIT |
+| Kaggle Notebooks (optional, free account) | Free GPU, about 30 hours a week, for voice and speech models | Kaggle terms |
+| Cohere Transcribe Arabic (optional, on Kaggle) | Dialect-aware Arabic text, timed by Whisper | Apache-2.0 |
 | OpenCV (opencv-python-headless) | Face position for vertical crops | Apache-2.0 (face cascade: OpenCV licence) |
 | rembg (+ onnxruntime) | Background removal | MIT |
 | rembg models (isnet-general-use, u2net family) | Segmentation weights | See each model's source; general-use models are published for free use |

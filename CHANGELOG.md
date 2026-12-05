@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.0
+
+Limits audit: every tight free limit now has a free way around it (see docs/limits.md).
+- Hugging Face is free without PRO: a free account gets its own 5 GPU minutes a day instead of 2 shared ones. The setup guide shows how.
+- New: free Kaggle GPU runner (about 30 GPU hours a week). Cloned voice and voice change fall back to it when the Hugging Face allowance is used up, and the whole script runs in one go.
+- New: Arabic captions with the large Whisper model on Groq (free key, no card, 8 hours of audio a day). Used automatically when the key is set.
+- New: dialect text from Cohere Transcribe Arabic (open, Apache-2.0) on Kaggle, timed by Whisper.
+- Fixed: Arabic burned captions put full stops, colons and question marks on the wrong side.
+
 ## 0.25.0
 
 Found by testing on real, free media (a first reel from start to finish, and real Kuwaiti speech):
