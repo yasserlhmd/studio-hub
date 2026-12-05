@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.1
+
+- Setup: ad manager connections tested live for Meta, TikTok and Google Ads; Snapchat and LinkedIn Ads need the user's own developer app (LinkedIn also reviews Advertising API access). Google Ads needs a non-cancelled account's Customer ID.
+
 ## 0.36.0
 
 - New: occasions planner (`ideation` skill, `references/occasions.md`). A 90-day list of national, religious, international, commercial, industry and the brand's own dates, judged for fit and respect, with angles, lead times and a prep-by date; planned occasions start their brief on time. Hijri dates are checked and marked expected until announced. The moments calendar gains a table of international days.

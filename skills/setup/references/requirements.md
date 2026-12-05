@@ -38,11 +38,11 @@ Checked December 2026. "Fallback" always works with nothing installed.
 
 | Platform | Needs | Connect |
 |---|---|---|
-| Meta Ads (Facebook, Instagram) | An ad account in Meta Business with a payment method the user set up there | Composio `metaads` |
-| TikTok Ads | A TikTok Ads Manager advertiser account | Composio `tiktok_ads` |
-| Google Ads | A Google Ads account; a manager account works too | Composio `googleads` |
-| Snapchat Ads | A Snapchat Ads Manager ad account | Composio `snapchat` |
-| LinkedIn Ads | A LinkedIn Campaign Manager ad account | Composio `linkedin_ads` |
+| Meta Ads (Facebook, Instagram) | An active ad account with a payment method the user set up in Meta; at sign-in choose "current Businesses only" and tick the ad accounts | Composio `metaads` (tested) |
+| TikTok Ads | A TikTok Ads Manager advertiser account | Composio `tiktok_ads` (tested) |
+| Google Ads | A Google Ads account that is not cancelled; the connect form asks for its 10-digit Customer ID (top right in Google Ads); a manager account works too | Composio `googleads` (tested) |
+| Snapchat Ads | A Snapchat Ads Manager ad account, plus the user's own Snapchat developer app (Composio has no ready sign-in for it) | Composio `snapchat` after adding the app's keys in the Composio dashboard |
+| LinkedIn Ads | A LinkedIn Campaign Manager ad account, plus the user's own LinkedIn developer app with Advertising API access, which LinkedIn reviews (can take days or weeks) | Composio `linkedin_ads` after adding the app's keys in the Composio dashboard |
 
 Without them the Ad Buyer still plans and gives manual steps. With them it drafts paused campaigns and reads results; launches and budget raises always wait for the Owner's approval of the exact amount (`../../ads/references/ad-platforms.md`). Claude never touches billing.
 
