@@ -13,6 +13,7 @@ import urllib.request
 SPACES = [
     ("ResembleAI/Chatterbox-Multilingual-TTS", "cloned voice (script route; MCP call fails as of 2026-12-05)", False),
     ("oddadmix/lahgtna-chatterbox-demo", "Arabic dialect voice (script route; MCP call fails as of 2026-12-05)", False),
+    ("anwar-dev/bayan-arabic-tts", "Arabic narrator voice (chain with X-VC for your own voice)", True),
     ("hugging-apps/x-vc-voice-conversion", "voice change, same words", True),
     ("hugging-apps/meanvc2-voice-conversion", "voice change, second option", True),
     ("hugging-apps/leaptalk-talking-head", "talking photo with lip sync", True),

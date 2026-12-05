@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.3
+
+- Cloned Arabic voice from a phone: Bayan Arabic narrator plus X-VC voice change, both through the Hugging Face connector (tested live).
+
 ## 0.31.2
 
 - Live tests through the Hugging Face connector: quick image, character picture edit, voice change, talking photo and lip sync all work from a phone. Voice cloning Spaces fail through the connector and use the script route instead. Connector tips added to the skills.

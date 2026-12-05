@@ -30,6 +30,7 @@ Some Spaces stop offering MCP and the Hugging Face connector disables them. As o
 
 | Job | Space |
 |---|---|
+| Arabic narrator voice (then X-VC for your own voice) | anwar-dev/bayan-arabic-tts |
 | Voice change, same words | hugging-apps/x-vc-voice-conversion, hugging-apps/meanvc2-voice-conversion |
 | Talking photo with lip sync | hugging-apps/leaptalk-talking-head |
 | Lip sync on a video | fffiloni/LatentSync |
