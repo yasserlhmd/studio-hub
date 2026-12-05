@@ -6,7 +6,7 @@ Content Studio asks the user for as little as possible. Every step has an ideal 
 |---|---|---|
 | `post` | `ask` until the user says yes once, then `auto` | `auto`: at the approved time Claude publishes through the user's connected account and records the link. `ask`: post pack and reminder; the user taps post. |
 | `results` | `auto` | Connected account: Claude reads insights and comments itself at 24 hours and 7 days (scheduled tasks). Not connected: one message asking for screenshots. |
-| `replies` | `draft` | Reply drafts appear on the brief card. `send`: Claude posts replies to simple, positive comments (thanks, emoji, "where to buy" answered from the answer bank); anything sensitive is always left for the user. |
+| `replies` | `draft` | Reply drafts appear in the Inbox tab; Claude sends only the ones the user approves. `send`: Claude posts replies to simple, positive comments (thanks, emoji, "where to buy" answered from the answer bank); anything sensitive is always left for the user. |
 | `extras` | `with_parent` | Extra formats made from already approved content (Reel from a carousel, square, story) are approved with it, at their suggested slots. `ask`: each needs a tap. |
 | `radar` | `ask` once, then `weekly` | Weekly trend radar on Sunday morning, top 3 ideas saved. |
 | `ai_media` | `ask` | Pictures and clips the user does not have are made with free AI routes first (see the `ai-media` skill). `free`: never spend. `ask`: when today's free allowance is used up, show the paid price and wait for a yes. `paid`: spend without asking up to `settings/studio.ai_budget.monthly_cap_usd` (default 5) a month. |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.33.0
+
+- New: one inbox. The community skill collects comments, DMs and mentions from every connected channel into `inbox/<brand-id>`, drafts a reply plus up to two other versions in the user's own style, and posts only replies the user approved.
+- Studio Hub: new Inbox tab with a count badge, editable replies, other versions, Approve reply, Ignore, bulk select, a waiting-to-send list, Not sent with Try again, and copy-only items for channels that cannot send. English and Arabic.
+- Reply style learned from the user's own past replies and from their edits (`references/reply-style.md`); channel limits and fallbacks in `references/channels.md`.
+- Tutorial 18 (English and Arabic).
+
 ## 0.32.7
 
 - Installation guide (English and Arabic): how to make sure Content Studio answers in a new chat, with the `Content Studio:` prefix or `/content-studio:intake`.

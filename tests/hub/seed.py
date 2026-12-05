@@ -65,5 +65,15 @@ def seed(now=None):
                                    "cadence": {"weekday": "monday", "time": "20:00"}, "episodes": [{"n": 1, "status": "posted"}, {"n": 2, "topic": "البروتين", "status": "planned"}]}},
         "settings": {"studio": {"plugin_version": "0.14.0"}, "crisis": {"active": True, "reason": "Paused from the studio page", "since": d(hours=-1)}},
         "stats": {"creator": {"posts_measured": 4, "best_formats": ["carousel"], "hook_styles": {"winning": ["myth_flip", "question"], "weak": ["offer"]}}},
+        "inbox": {"creator": {"brand": "creator", "checked_at": d(hours=-1), "channels_checked": ["instagram", "threads"],
+                              "not_reachable": [{"channel": "tiktok", "reason": "no comment access"}],
+                              "items": [
+                                  {"id": "ig_c1", "channel": "instagram", "kind": "comment", "from": "@sara", "text": "وين ألقى هالمنتج؟", "at": d(hours=-2), "priority": "today",
+                                   "category": "question", "reply": "حياج سارة، الرابط بالبايو", "alts": ["موجود بالرابط اللي بالبايو", "أرسلت لج التفاصيل بالخاص"], "url": "https://www.instagram.com/p/x", "status": "new"},
+                                  {"id": "ig_d1", "channel": "instagram", "kind": "dm", "from": "<img src=x onerror=alert(1)>", "text": "<script>alert(1)</script> كم السعر؟", "at": d(hours=-3),
+                                   "priority": "now", "reply": "هلا، السعر ٣ دنانير", "url": "javascript:alert(1)", "status": "new"},
+                                  {"id": "th_m1", "channel": "threads", "kind": "mention", "from": "@x", "text": "something worrying", "flag": "sensitive, move to a private message", "status": "new"},
+                                  {"id": "tt_c1", "channel": "tiktok", "kind": "comment", "from": "@t", "text": "حلو", "reply": "شكراً", "can_send": False, "status": "new"},
+                                  {"id": "ig_c0", "channel": "instagram", "kind": "comment", "from": "@old", "text": "قديم", "reply": "شكراً", "reply_final": "شكراً", "status": "sent", "sent_at": d(days=-1)}]}},
         "intentions": {},
     }

@@ -44,6 +44,7 @@ header p{margin:0;color:#CFE2D6;max-width:62ch}
 .stat.hot b{color:var(--flame)}
 nav{display:flex;gap:8px;flex-wrap:wrap}
 nav a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;border:1px solid #ffffff55;min-height:44px;display:inline-flex;align-items:center}
+nav .nb{margin-inline-start:6px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#EDB44A;color:#123A2C;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}nav .nb[hidden]{display:none}
 nav a[aria-current=page]{background:#fff;color:var(--band);font-weight:500}
 #note{margin-top:14px;font-size:14px;color:#ffd7d3;min-height:1em}
 .profbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 4px}
@@ -70,7 +71,7 @@ nav a[aria-current=page]{background:#fff;color:var(--band);font-weight:500}
     <div class="stat"><b id="sDone">0</b><span data-i18n>done</span></div>
     <div class="stat"><b id="sBrands">0</b><span data-i18n>profiles</span></div>
   </div>
-  <nav><a href="#briefs" id="tBriefs" data-i18n>Briefs</a><a href="#calendar" id="tCal" data-i18n>Calendar</a><a href="#trends" id="tTr" data-i18n>Trends</a><a href="#ideas" id="tIdeas" data-i18n>Ideas</a><a href="#brands" id="tBrands" data-i18n>Profiles</a><button type="button" id="langBtn" class="lang" lang="ar">عربي</button></nav>
+  <nav><a href="#briefs" id="tBriefs" data-i18n>Briefs</a><a href="#calendar" id="tCal" data-i18n>Calendar</a><a href="#trends" id="tTr" data-i18n>Trends</a><a href="#ideas" id="tIdeas" data-i18n>Ideas</a><a href="#inbox" id="tInbox"><span data-i18n>Inbox</span><span id="inboxN" class="nb" hidden></span></a><a href="#brands" id="tBrands" data-i18n>Profiles</a><button type="button" id="langBtn" class="lang" lang="ar">عربي</button></nav>
   <div id="crisis" class="crisis" hidden></div>
   <div id="whatsnew" class="crisis wn" hidden></div>
   <div id="note" role="status">Loading your studio…</div>
@@ -132,6 +133,12 @@ dt{color:var(--mute)}dd{margin:0}
 .sr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:22px}
 .wf{margin-top:28px}.wf h3{margin:0 0 6px}.wf .pat{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:8px 0;font-size:14px}
 html[dir=rtl] .ev{border-radius:10px 0 0 10px}
+.ib{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--c,#999);border-radius:12px;padding:12px 14px;margin:10px 0;display:grid;gap:8px;font-size:14px}
+.ib .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ib .top label{display:flex;align-items:center;gap:6px;font-weight:500}.ib .top input{width:20px;height:20px}
+.ib .msg{margin:0;padding:8px 10px;background:var(--bg);border-radius:8px;white-space:pre-wrap}
+.ib textarea{width:100%;min-height:64px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.ib .alts{display:flex;gap:6px;flex-wrap:wrap}.ib .alts button{font-size:13px;min-height:34px;text-align:start}
+.ib.done{opacity:.75}.ibbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
 </style>
@@ -183,6 +190,10 @@ form.ed input[type=text],form.ed textarea{width:100%;padding:10px 12px;border-ra
   <div class="bar"><span class="muted" data-i18n>Ideas Claude saved for later. Tap “Use this”, then tell Claude “continue”.</span><select id="fIdeaBrand" aria-label="Brand"><option value="">All brands</option></select></div>
   <div id="boardList"></div><div id="seriesList"></div><div class="rail" id="ideaRail"></div>
 </section>
+<section id="vInbox" hidden>
+  <div class="bar"><span class="muted" data-i18n>Comments, messages and mentions from your channels in one place. Edit or pick a reply, approve or ignore, then tell Claude “send replies”.</span></div>
+  <div id="inboxList"></div>
+</section>
 <section id="vBrands" hidden>
   <div id="setup" class="todayp"></div>
   <div id="autopilot" class="todayp"></div>
@@ -215,7 +226,7 @@ const safeColor=v=>/^#[0-9a-fA-F]{3,8}$/.test(v||'')?v:'#999999';
 const NEED=['draft','awaiting_approval'],DONE=['published','measured','delivered','cancelled'];
 const LABEL={draft:'Confirm brief',confirmed:'Confirmed',ideating:'Ideating',scripting:'Scripting',producing:'Producing',in_qa:'In QA',awaiting_approval:'Approve to post',scheduled:'Scheduled',published:'Published',measured:'Measured',delivered:'Delivered',cancelled:'Cancelled'};
 const MOT={teach:'Teach · تعليم',sell:'Sell · بيع',inform:'Inform · إعلان',inspire:'Inspire · إلهام',engage:'Engage · تفاعل',advocate:'Advocate · توعية',present:'Present · عرض'};
-const AR={'Approver said yes':'المعتمد وافق','Approver asked for changes':'المعتمد طلب تعديلات','Waiting for approver':'بانتظار المعتمد',
+const AR={"Reply now":"رد الحين","Today":"اليوم","Approve reply":"اعتمد الرد","Inbox":"الوارد","Comments, messages and mentions from your channels in one place. Edit or pick a reply, approve or ignore, then tell Claude “send replies”.":"التعليقات والرسائل والإشارات من كل حساباتك بمكان واحد. عدل الرد أو اختر نسخة، اعتمد أو تجاهل، وبعدين قول لـ Claude «أرسل الردود».","Inbox is empty":"الوارد فاضي","Ask Claude: “check my comments and messages”.":"قول لـ Claude: «شيك على التعليقات والرسائل».","Not read automatically: ":"ما تنقرا تلقائياً: ","Send screenshots in chat to add them.":"أرسل صورها بالمحادثة عشان تنضاف.","Comment":"تعليق","Message":"رسالة","Mention":"إشارة","Review":"تقييم","On: ":"على: ","Your reply: ":"ردك: ","Could not send: ":"ما انرسل: ","Try again":"جرب مرة ثانية","Ignore":"تجاهل","Handle this one yourself: ":"هذا رد عليه بنفسك: ","Mark as handled":"تم التعامل معه","Select":"اختيار","Claude needs from you: ":"Claude يحتاج منك: ","Reply":"الرد","Other versions:":"نسخ ثانية:","Mark as replied":"تم الرد","This channel cannot send from here: copy the reply and post it in the app.":"هالحساب ما يرسل من هني: انسخ الرد وحطه بالتطبيق.","Select all":"اختر الكل","Approve selected":"اعتمد المختار","Ignore selected":"تجاهل المختار","All caught up":"ما في شي جديد","Approved, waiting to send":"معتمدة، بانتظار الإرسال","Tell Claude “send replies” to post them.":"قول لـ Claude «أرسل الردود» عشان تنرسل.","Not sent":"ما انرسلت","Approved. Tell Claude “send replies” to post.":"تم الاعتماد. قول لـ Claude «أرسل الردود» عشان تنرسل.","Write a reply first":"اكتب رد أول","Ignored":"تم التجاهل","Marked as handled":"تم التسجيل","Marked as replied":"تم تسجيل الرد",'Approver said yes':'المعتمد وافق','Approver asked for changes':'المعتمد طلب تعديلات','Waiting for approver':'بانتظار المعتمد',
 'Voice':'الصوت','Characters':'الشخصيات','Your reading, cleaned':'قراءتك منظفة','Another voice, your pronunciation':'صوت ثاني بنطقك','Your cloned voice':'صوتك المستنسخ','Your reading':'قراءتك',' pronunciation notes':' ملاحظات نطق','self':'صاحب الحساب','with written consent':'بموافقة مكتوبة','original character':'شخصية أصلية','synthetic':'صوت اصطناعي',
 'Studio Hub':'استوديو المحتوى','Your brand profiles and content briefs. Claude reads and updates this page as you work; you can also edit here.':'هوية حساباتك وطلبات المحتوى. Claude يقرأ هالصفحة ويحدثها وانت تشتغل، وتقدر تعدل فيها بنفسك.',
 'need you':'تحتاجك','in progress':'قيد العمل','done':'خلصت','brands':'حسابات',
@@ -253,7 +264,7 @@ Object.assign(AR,{'Tap a picture to open it full size and save it.':'اضغط ع
 const L=s=>lang==='ar'&&AR[s]!=null?AR[s]:s;
 const LOC=()=>lang==='ar'?'ar-KW-u-nu-latn':undefined;
 let crisis=null,seriesDocs=[],watchDocs=[],settings={};
-let boardDocs=[];let prof='',profSrv=null;try{prof=localStorage.getItem('cs_profile')||''}catch(e){}
+let boardDocs=[],inboxDocs=[];const ibSel=new Set(),ibDraft={};let prof='',profSrv=null;try{prof=localStorage.getItem('cs_profile')||''}catch(e){}
 let db=null,trendsDocs=[],trBrandF='',brandStats={},brands=[],briefs=[],ideas=[],filter='need',brandF='',ideaBrandF='',editing='',loaded={b:false,r:false};
 
 function toast(t){const e=$('#toast');e.textContent=L(t);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -779,13 +790,56 @@ function renderIdeas(){
       <div class="acts">${picked?`<button data-a="unpick" data-id="${esc(i.id)}">${L('Undo')}</button>`:`<button class="pri" data-a="pick" data-id="${esc(i.id)}">${L('Use this')}</button><button data-a="dismiss" data-id="${esc(i.id)}">${L('Dismiss')}</button>`}</div>
     </div></article>`}).join('');
 }
-function render(){renderProfBar();renderWhatsNew();renderBoards();fillIntentBrands();renderCrisis();renderTrends();renderWatch();renderSeries();stats();renderToday();renderBriefs();renderIdeas();renderAgenda();if(!editing)renderBrands()}
+const CHN={instagram:'Instagram',facebook:'Facebook',threads:'Threads',youtube:'YouTube',tiktok:'TikTok',linkedin:'LinkedIn',x:'X'},IBK={comment:'Comment',dm:'Message',mention:'Mention',review:'Review'},IBP={now:0,today:1,optional:2};
+function ibKey(d,i){return d.id+'|'+i}
+function ibAll(){return inboxDocs.filter(d=>inProf(d.brand)).flatMap(d=>arr(d.items).map((x,i)=>({x,i,d,k:ibKey(d,i),st:x.status||'new'})))}
+function ibVal(e){return ibDraft[e.k]!=null?ibDraft[e.k]:(e.x.reply||'')}
+function renderInbox(){
+  const box=$('#inboxList');if(!box)return;
+  const all=ibAll(),fresh=all.filter(e=>e.st==='new'),appr=all.filter(e=>e.st==='approved'),fail=all.filter(e=>e.st==='failed'),sent=all.filter(e=>e.st==='sent');
+  const nb=$('#inboxN');nb.textContent=fresh.length;nb.hidden=!fresh.length;
+  if(box.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
+  if(!all.length&&!inboxDocs.some(d=>inProf(d.brand))){box.innerHTML=`<div class="empty"><b>${L('Inbox is empty')}</b>${L('Ask Claude: “check my comments and messages”.')}</div>`;return}
+  const docs=inboxDocs.filter(d=>inProf(d.brand));
+  const head=docs.map(d=>{const br=brandOf(d.brand)||{},nr=arr(d.not_reachable);
+    return `<p class="meta">${esc(br.name||d.brand||'')}${d.checked_at?' · '+L('checked ')+esc(fmtSlot(d.checked_at)):''}${arr(d.channels_checked).length?' · '+arr(d.channels_checked).map(c=>esc(CHN[c]||c)).join(', '):''}</p>${nr.length?`<p class="meta">${L('Not read automatically: ')}${nr.map(n=>esc(CHN[n.channel]||n.channel)+(n.reason?' ('+esc(n.reason)+')':'')).join(', ')}. ${L('Send screenshots in chat to add them.')}</p>`:''}`}).join('');
+  fresh.sort((a,b)=>(!!b.x.flag-!!a.x.flag)||((IBP[a.x.priority]??3)-(IBP[b.x.priority]??3))||String(b.x.at||'').localeCompare(String(a.x.at||'')));
+  const selN=fresh.filter(e=>ibSel.has(e.k)&&!e.x.flag).length,okN=fresh.filter(e=>!e.x.flag).length;
+  const card=e=>{const x=e.x,br=brandOf(e.d.brand)||{},link=/^https:\/\//.test(x.url||'')?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${L('Open')}</a>`:'',id=esc(e.d.id),k=e.i;
+    const tags=`<span class="tag">${esc(CHN[x.channel]||x.channel||'')}</span><span class="tag">${L(IBK[x.kind]||x.kind||'Comment')}</span>${x.priority?`<span class="pill ${x.priority==='now'?'need':''}">${L(x.priority==='now'?'Reply now':x.priority==='today'?'Today':'Optional')}</span>`:''}`;
+    const who=`<span class="meta" dir="auto">${esc(x.from||'')}${x.at?' · '+esc(fmtSlot(x.at)):''}${link}</span>`;
+    const ctx=x.context?`<p class="meta" dir="auto">${L('On: ')}${esc(x.context)}</p>`:'';
+    if(e.st!=='new'){const final=x.reply_final||x.reply||'';
+      return `<div class="ib done" style="--c:${safeColor(br.colors?.primary)}"><div class="top">${tags}${who}</div><p class="msg" dir="auto">${esc(x.text||'')}</p>${final?`<p dir="auto"><b>${L('Your reply: ')}</b>${esc(final)}</p>`:''}${e.st==='failed'?`<p class="hold">${L('Could not send: ')}${esc(x.error||'')}</p><div class="acts"><button class="pri" data-a="ib-retry" data-id="${id}" data-k="${k}">${L('Try again')}</button><button data-a="ib-ignore" data-id="${id}" data-k="${k}">${L('Ignore')}</button></div>`:e.st==='approved'?`<div class="acts"><button data-a="ib-undo" data-id="${id}" data-k="${k}">${L('Undo')}</button></div>`:e.st==='sent'?`<p class="meta">${L(x.manual?'Replied in the app':'Sent')}${x.sent_at?' · '+esc(fmtSlot(x.sent_at)):''}</p>`:''}</div>`}
+    if(x.flag)return `<div class="ib" style="--c:${safeColor(br.colors?.primary)}"><div class="top">${tags}${who}</div>${ctx}<p class="msg" dir="auto">${esc(x.text||'')}</p><p class="hold">${L('Handle this one yourself: ')}${esc(x.flag)}</p><div class="acts"><button data-a="ib-handled" data-id="${id}" data-k="${k}">${L('Mark as handled')}</button></div></div>`;
+    const alts=arr(x.alts).filter(Boolean);
+    return `<div class="ib" style="--c:${safeColor(br.colors?.primary)}"><div class="top"><label><input type="checkbox" data-ibsel="${esc(e.k)}" ${ibSel.has(e.k)?'checked':''}> ${L('Select')}</label>${tags}${who}</div>${ctx}
+      <p class="msg" dir="auto">${esc(x.text||'')}</p>
+      ${x.needs_user?`<p class="hold">${L('Claude needs from you: ')}${esc(x.needs_user)}</p>`:''}
+      <textarea dir="auto" data-ibrep="${esc(e.k)}" aria-label="${esc(L('Reply'))}">${esc(ibVal(e))}</textarea>
+      ${alts.length?`<div class="alts"><span class="meta">${L('Other versions:')}</span>${alts.map((a,j)=>`<button dir="auto" data-a="ib-alt" data-id="${id}" data-k="${k}" data-j="${j}">${esc(a)}</button>`).join('')}</div>`:''}
+      <div class="acts">${x.can_send===false?`<button data-a="ib-copy" data-id="${id}" data-k="${k}">${L('Copy reply')}</button><button class="pri" data-a="ib-manual" data-id="${id}" data-k="${k}">${L('Mark as replied')}</button>`:`<button class="pri" data-a="ib-approve" data-id="${id}" data-k="${k}">${L('Approve reply')}</button>`}<button data-a="ib-ignore" data-id="${id}" data-k="${k}">${L('Ignore')}</button></div>
+      ${x.can_send===false?`<p class="meta">${L('This channel cannot send from here: copy the reply and post it in the app.')}</p>`:''}</div>`};
+  box.innerHTML=head+(fresh.length?`<div class="ibbar acts"><button data-a="ib-selall">${L(selN&&selN===okN?'Clear selection':'Select all')}</button><button class="pri" data-a="ib-approve-sel" ${selN?'':'disabled'}>${L('Approve selected')} (${selN})</button><button data-a="ib-ignore-sel" ${selN?'':'disabled'}>${L('Ignore selected')}</button></div>`+fresh.map(card).join(''):`<div class="empty"><b>${L('All caught up')}</b>${L('Ask Claude: “check my comments and messages”.')}</div>`)
+    +(appr.length?`<details open><summary>${L('Approved, waiting to send')} (${appr.length})</summary><p class="meta">${L('Tell Claude “send replies” to post them.')}</p>${appr.map(card).join('')}</details>`:'')
+    +(fail.length?`<details open><summary>${L('Not sent')} (${fail.length})</summary>${fail.map(card).join('')}</details>`:'')
+    +(sent.length?`<details><summary>${L('Sent')} (${sent.length})</summary>${sent.slice(-30).reverse().map(card).join('')}</details>`:'');
+}
+function ibUpdate(changes,ok){
+  const by={};for(const[k,patch]of changes){const[did,i]=[k.slice(0,k.lastIndexOf('|')),+k.slice(k.lastIndexOf('|')+1)];(by[did]||=[]).push([i,patch])}
+  const now=new Date().toISOString();
+  write(()=>Promise.all(Object.entries(by).map(([did,ps])=>{const d=inboxDocs.find(x=>x.id===did);if(!d)return null;const items=arr(d.items).map(x=>({...x}));
+    for(const[i,patch]of ps){if(items[i])items[i]={...items[i],...patch}}return db.doc('inbox/'+did).update({items,updated:now})})),ok);
+}
+function ibApprovePatch(k){const e=ibAll().find(z=>z.k===k);if(!e)return null;const v=String(ibVal(e)).trim();if(!v)return null;
+  return{status:'approved',reply_final:v,edited:v!==String(e.x.reply||'').trim(),approved_at:new Date().toISOString()}}
+function render(){renderProfBar();renderWhatsNew();renderBoards();fillIntentBrands();renderCrisis();renderTrends();renderWatch();renderSeries();stats();renderToday();renderBriefs();renderIdeas();renderInbox();renderAgenda();if(!editing)renderBrands()}
 
 function route(){
-  const h=['#brands','#ideas','#calendar','#trends'].includes(location.hash)?location.hash.slice(1):'briefs';
+  const h=['#brands','#ideas','#calendar','#trends','#inbox'].includes(location.hash)?location.hash.slice(1):'briefs';
   $('#vTr').hidden=h!=='trends';$('#tTr').setAttribute('aria-current',h==='trends'?'page':'false');
   $('#vCal').hidden=h!=='calendar';$('#tCal').setAttribute('aria-current',h==='calendar'?'page':'false');
-  $('#vBriefs').hidden=h!=='briefs';$('#vBrands').hidden=h!=='brands';$('#vIdeas').hidden=h!=='ideas';
+  $('#vBriefs').hidden=h!=='briefs';$('#vInbox').hidden=h!=='inbox';$('#tInbox').setAttribute('aria-current',h==='inbox'?'page':'false');$('#vBrands').hidden=h!=='brands';$('#vIdeas').hidden=h!=='ideas';
   $('#tBriefs').setAttribute('aria-current',h==='briefs'?'page':'false');
   $('#tIdeas').setAttribute('aria-current',h==='ideas'?'page':'false');
   $('#tBrands').setAttribute('aria-current',h==='brands'?'page':'false');
@@ -804,9 +858,26 @@ async function write(fn,ok){
   if(!db){toast('Saving is not available in this view');return}
   try{await fn();toast(ok)}catch(e){toast(e?.code==='invalid_argument'?'You can view this hub but not change it':'Could not save, try again')}
 }
+document.addEventListener('input',e=>{const k=e.target?.dataset?.ibrep;if(k!=null)ibDraft[k]=e.target.value});
+document.addEventListener('change',e=>{const k=e.target?.dataset?.ibsel;if(k==null)return;e.target.checked?ibSel.add(k):ibSel.delete(k);renderInbox()});
+document.addEventListener('focusout',e=>{if(e.target?.dataset?.ibrep!=null)setTimeout(()=>{if(!$('#inboxList').contains(document.activeElement)||document.activeElement.tagName!=='TEXTAREA')renderInbox()},0)});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const id=b.dataset.id,a=b.dataset.a,now=new Date().toISOString();
+  if(a.startsWith('ib-')){const k=id+'|'+b.dataset.k;
+    if(a==='ib-selall'){const f=ibAll().filter(e=>e.st==='new'&&!e.x.flag),all=f.length&&f.every(e=>ibSel.has(e.k));f.forEach(e=>all?ibSel.delete(e.k):ibSel.add(e.k));renderInbox();return}
+    if(a==='ib-alt'){const e=ibAll().find(z=>z.k===k),v=arr(e?.x.alts)[+b.dataset.j];if(v!=null){ibDraft[k]=v;const ta=document.querySelector(`textarea[data-ibrep="${CSS.escape(k)}"]`);if(ta)ta.value=v}return}
+    if(a==='ib-copy'){const e=ibAll().find(z=>z.k===k);try{navigator.clipboard.writeText(String(e?ibVal(e):'')).then(()=>toast('Copied'),()=>toast('Copy blocked here: press and hold the text to copy'))}catch(err){toast('Copy blocked here: press and hold the text to copy')}return}
+    if(a==='ib-approve'){const p=ibApprovePatch(k);if(!p){toast('Write a reply first');return}ibSel.delete(k);delete ibDraft[k];ibUpdate([[k,p]],'Approved. Tell Claude “send replies” to post.');return}
+    if(a==='ib-approve-sel'){const ks=[...ibSel].filter(x=>ibAll().some(e=>e.k===x&&e.st==='new'&&!e.x.flag&&e.x.can_send!==false)),ch=ks.map(x=>[x,ibApprovePatch(x)]).filter(([,p])=>p);if(!ch.length){toast('Write a reply first');return}
+      ch.forEach(([x])=>{ibSel.delete(x);delete ibDraft[x]});ibUpdate(ch,'Approved. Tell Claude “send replies” to post.');return}
+    if(a==='ib-ignore-sel'){const ks=[...ibSel];ks.forEach(x=>ibSel.delete(x));ibUpdate(ks.map(x=>[x,{status:'ignored',ignored_at:now}]),'Ignored');return}
+    if(a==='ib-ignore'){ibSel.delete(k);ibUpdate([[k,{status:'ignored',ignored_at:now}]],'Ignored');return}
+    if(a==='ib-handled'){ibUpdate([[k,{status:'ignored',handled:true,ignored_at:now}]],'Marked as handled');return}
+    if(a==='ib-manual'){const e=ibAll().find(z=>z.k===k),v=e?String(ibVal(e)).trim():'';ibUpdate([[k,{status:'sent',manual:true,reply_final:v,sent_at:now}]],'Marked as replied');return}
+    if(a==='ib-undo'){ibUpdate([[k,{status:'new',approved_at:null}]],'Undone');return}
+    if(a==='ib-retry'){ibUpdate([[k,{status:'approved',error:null,approved_at:now}]],'Approved. Tell Claude “send replies” to post.');return}
+  }
   if(a==='confirm')write(()=>db.doc('briefs/'+id).update({status:'confirmed',updated:now}),'Brief confirmed. Tell Claude “continue” to start.');
   if(a==='copy'){const br=briefs.find(x=>x.id===id),ch=arr(br?.blocks?.publish?.channels),[t,ci,xi]=String(b.dataset.k).split(':'),c=ch[+ci]||{};
     const text=t==='com'?arr(arr(br?.blocks?.community?.runs)[+ci]?.items)[+xi]?.reply:t==='tp'?br?.blocks?.shotlist?.teleprompter:t==='cap'?c.caption:t==='alt'?arr(c.alt).map((x,i)=>(i+1)+'. '+x).join('\n'):arr(c.extras)[+xi];
@@ -903,6 +974,7 @@ function fail(){clearTimeout(timer);note('This view cannot load your studio data
     let stored=null;try{stored=localStorage.getItem('cs_lang')}catch(e){}if(!stored&&settings.studio?.lang&&settings.studio.lang!==lang){lang=settings.studio.lang;applyLang()}render()},()=>{});
   db.collection('boards').onSnapshot(s=>{boardDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('series').onSnapshot(s=>{seriesDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  db.collection('inbox').onSnapshot(s=>{inboxDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('watch').onSnapshot(s=>{watchDocs=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   db.collection('briefs').onSnapshot(s=>{briefs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ready('r');render()},fail);
 })();

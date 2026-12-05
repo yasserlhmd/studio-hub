@@ -330,3 +330,57 @@ def test_profile_card_shows_voice_and_characters(page):
     t = page.locator("article.bc[data-pid=creator]").inner_text()
     assert "صوتك المستنسخ" in t and "شخصية أصلية" in t
     assert not page.errors
+
+
+def _open_inbox(page):
+    page.click("#tInbox")
+    page.wait_for_selector("#inboxList .ib")
+
+
+def test_inbox_lists_flags_and_escapes(page):
+    assert page.inner_text("#inboxN") == "4"
+    _open_inbox(page)
+    html = page.inner_html("#inboxList")
+    assert "<script>" not in html and "onerror=alert" not in html.replace("&lt;img src=x onerror=alert(1)&gt;", "")
+    assert 'href="javascript' not in html
+    assert "Handle this one yourself" in page.inner_text("#inboxList")
+    assert "Not read automatically" in page.inner_text("#inboxList")
+    # flagged item has no reply box, the TikTok one is copy-only
+    assert page.locator("textarea[data-ibrep]").count() == 3
+    assert page.locator("button[data-a=ib-manual]").count() == 1
+    assert page.errors == []
+
+
+def test_inbox_edit_alt_and_approve(page):
+    _open_inbox(page)
+    page.click("button[data-a=ib-alt][data-j='0']")
+    page.fill("textarea[data-ibrep='creator|1']", "هلا، أرسلت لك السعر بالخاص")
+    page.locator("button[data-a=ib-approve][data-k='1']").click()
+    page.wait_for_timeout(100)
+    w = [x for x in writes(page) if x["path"] == "inbox/creator"][-1]
+    it = w["d"]["items"][1]
+    assert it["status"] == "approved" and it["edited"] is True and it["reply_final"].startswith("هلا")
+    assert w["d"]["items"][0]["status"] == "new"  # untouched, alt only filled the box
+    page.locator("button[data-a=ib-approve][data-k='0']").click()
+    page.wait_for_timeout(100)
+    it0 = [x for x in writes(page) if x["path"] == "inbox/creator"][-1]["d"]["items"][0]
+    assert it0["reply_final"] == "موجود بالرابط اللي بالبايو" and it0["status"] == "approved"
+    assert "Approved, waiting to send" in page.inner_text("#inboxList")
+
+
+def test_inbox_bulk_select_ignore_and_manual(page):
+    _open_inbox(page)
+    page.click("button[data-a=ib-selall]")
+    assert page.locator("input[data-ibsel]:checked").count() == 3
+    page.click("button[data-a=ib-ignore-sel]")
+    page.wait_for_timeout(100)
+    items = [x for x in writes(page) if x["path"] == "inbox/creator"][-1]["d"]["items"]
+    assert [i["status"] for i in items[:4]] == ["ignored", "ignored", "new", "ignored"]
+    assert page.inner_text("#inboxN") == "1"
+
+
+def test_inbox_arabic_labels(page):
+    page.click("#langBtn")
+    _open_inbox(page)
+    assert "الوارد" in page.inner_text("#tInbox")
+    assert "اعتمد" in page.inner_text("#inboxList")
