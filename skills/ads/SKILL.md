@@ -1,13 +1,15 @@
 ---
 name: ads
-description: Content Studio ad plan for a post that already works: variants, audience, budget cap, stop-loss, policy checks, setup steps. Never spends. "boost this", "run an ad", "سوّ إعلان ممول".
+description: Content Studio ads on Meta, TikTok, Google, Snapchat and LinkedIn: plans, paused drafts, launch only on approval, results, stop-loss. "boost this", "ad results", "سوّ إعلان ممول".
 ---
 
-# Ads drafts: free tooling, paid media stays with the user
+# Ads: plan, draft, launch on approval, watch the money
 
-Output: `blocks.ads` on the brief, a plan the user can copy into Meta Ads Manager or TikTok Ads Manager, and creative variants re-rendered from approved assets. Content Studio never creates live campaigns, enters payment details, or spends.
+Output: `blocks.ads` on the brief, campaigns drafted as paused in the user's connected ad managers (Meta, TikTok, Google, Snapchat, LinkedIn), launched only on the Owner's approval of the exact amount, and results in `ads/<brand-id>`. Without a connected ad account, the same plan comes as copy-ready setup steps. Claude never opens billing or enters payment details.
 
-Reference in this skill's folder: `references/ads-specs.md` (limits, policies, budgets, stop-loss).
+References in this skill's folder: `references/ads-specs.md` (limits, policies, budgets, stop-loss) and `references/ad-platforms.md` (what each platform allows, the results shape, and the money rules, which always apply).
+
+This skill is the Ad Buyer's toolkit (`growth-team`).
 
 ## Step 1: Is it worth paying for?
 
@@ -28,15 +30,31 @@ In one message, with tap options: objective (more people see it / more profile v
 - Tracking: a link with UTM tags when there is a website; mention the user's pixel if they have one.
 - Policy check against `references/ads-specs.md` (health, weight, before/after, personal attributes, claims). Rewrite anything that would be rejected.
 
-## Step 4: Hand over
+## Step 4: Draft in the ad managers (or hand over steps)
 
-1. Save `blocks.ads = { "objective", "platforms", "budget": { "cap", "currency", "days", "phases" }, "audience", "variants": [ { "id", "creative", "primary_text", "headline", "description", "cta_button" } ], "stop_loss": [...], "tracking", "policy_notes", "status": "draft", "drafted_at" }`.
-2. Show the user: the recommendation in one line, the variants (copy-ready), the budget split and stop-loss rules, then numbered setup steps for Ads Manager (create campaign with the objective, set budget and dates, audience, upload the variant files, paste copy, choose the CTA button, set the campaign to paused, review, then publish when ready).
-3. Remind them: the money and the launch are theirs; send screenshots of the ad results daily or at the end, and the `analytics` skill will read them.
+1. Save `blocks.ads = { "objective", "platforms", "budget": { "cap", "currency", "days", "phases" }, "audience", "variants": [ { "id", "creative", "primary_text", "headline", "description", "cta_button" } ], "stop_loss": [...], "tracking", "policy_notes", "campaigns": [ { "platform", "id", "status" } ], "status": "draft | approved | live | ended", "drafted_at" }`.
+2. For each chosen platform with a connected ad account: upload the approved files, then create the campaign, ad group or ad set and ads **as paused** with the plan's objective, audience, budget and dates (`references/ad-platforms.md`). Read each one back and save its id and status. A platform with no connection gets numbered manual steps instead (create with the objective, budget and dates, audience, upload the files, paste the copy, choose the button, keep it paused).
+3. Show the Owner: the recommendation in one line, the variants, the budget split, the stop-loss rules, and where each draft sits.
+
+## Step 5: Launch (only with approval)
+
+1. Ask once, as a decision memo to the Owner (Team tab) or in chat with tap options: "Launch '<name>' on <platform>: <amount> <currency> <daily | total>, <start> to <end>. Pause automatically at the stop-loss?" Options: launch with auto-pause (recommended), launch without auto-pause, change the amount, not now.
+2. Check the monthly cap across all platforms first. If the launch would pass it, say so and offer the amount that fits.
+3. On a clear yes, set only that campaign active, read it back, save `status: live`, and confirm what the platform now shows. Set `auto_pause` as the Owner chose.
+
+## Step 6: Watch results
+
+At every check-in while a campaign is live, and when asked ("ad results", "how are the ads doing"):
+1. Read results for every live or recently ended campaign on all connected platforms into `ads/<brand-id>`. Platforms without a connection: read the screenshots the Owner sends (`analytics`).
+2. Compare each to its stop-loss and target cost: `learning` (too early), `keep`, `scale`, `stop`, or `not enough data`.
+3. Stop-loss hit: pause it if `auto_pause` is on and report; otherwise send a `now` memo to pause. Scale: a decision memo with the exact new budget, never an automatic raise.
+4. A creative tiring (cost per result up three days running): memo to the Social Media Expert for new hooks.
+5. One line per campaign to the Owner: platform, spend against cap, results, cost per result, verdict.
 
 ## Rules
 
-- Never ask for or store card, bank or login details.
+- Never ask for or store card, bank or login details; never open billing or payment settings.
+- Every action that can spend money follows the money rules in `references/ad-platforms.md`: paused drafts freely, launch, resume, budget raises and date extensions only on the Owner's approval of that exact action, never over the monthly cap.
 - Local advertising law: some regions license social media advertising (see the `collab` skill's rules, for example Kuwait's 2026 Digital Commerce and Media Regulation laws). Before a paid campaign, remind the user once to check what their region requires; not legal advice.
 - Never promise results.
 - Never use the em-dash character.

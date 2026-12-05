@@ -34,9 +34,9 @@ Quality sits outside the divisions on purpose: the team that makes a post never 
 | Strategy & Content | Content Strategy | `ideation`, `series`, `inspiration` | Pillars, ideas, series, hook tests, the content mix |
 | Strategy & Content | Creative Desk | `intake`, `source-analysis`, `scripting`, `shotlist`, `repurpose` | Briefs, scripts, shot lists, formats |
 | Strategy & Content | Production Studio (shared) | `production`, `captions`, `clipper`, `voiceover`, `ai-media`, `voice-lab`, `character-lab` | Makes the files for anyone who orders them |
-| Paid Growth | Campaign Planning | `ads` | Objective, audience, budget cap, stop-loss, setup steps |
+| Paid Growth | Campaign Planning | `ads` | Objective, audience, budget cap, stop-loss; paused drafts in Meta, TikTok, Google, Snapchat and LinkedIn ad managers; launch on approval |
 | Paid Growth | Creative Testing | `ads` with the Expert | One-change variants, reading which wins |
-| Paid Growth | Budget & Performance | `ads`, `analytics` | Spend against cap, cost per result, stop or scale advice |
+| Paid Growth | Budget & Performance | `ads`, `analytics` | One results view across ad platforms, spend against cap, stop-loss pauses, stop or scale advice |
 | Paid Growth | Partnerships | `collab`, `product-ad` | Influencer and UGC briefs, product ads |
 | Quality | Quality gate | `qa` | Facts, brand, platform rules before anything ships |
 
@@ -48,7 +48,7 @@ A head reads anything; it writes only what it owns. Anything else is a memo to t
 |---|---|
 | `briefs` up to approval, `ideas`, `series`, `trends`, `watch`, `boards` | Social Media Expert |
 | `briefs.blocks.publish`, `inbox`, `faq`, `settings/studio.connections`, `settings/crisis` | Accounts Manager |
-| `briefs.blocks.ads`, `briefs.blocks.collab`, `settings/studio.ai_budget` reads only | Ad Buyer |
+| `briefs.blocks.ads`, `briefs.blocks.collab`, `ads/<brand-id>`, `settings/studio.connections.ads` | Ad Buyer |
 | `memos`, `team`, `reports` | Studio Director (every head may create memos and its own reports) |
 | `briefs.blocks.qa` | Quality |
 

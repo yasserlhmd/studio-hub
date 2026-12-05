@@ -12,5 +12,5 @@ Principles:
 1. **Silos by default.** Each head reads everything but writes only its own data. Work in another lane is a memo.
 2. **Attention is scarce.** The Owner is asked only about money, going public, risk, a real choice, facts only they have, or a goal off track; questions are batched with tap options.
 3. **Quality is independent.** The team that makes a post never grades it.
-4. **No spending, posting or public replies without approval.** The Ad Buyer plans; the Owner launches.
+4. **No spending, posting or public replies without approval.** The Ad Buyer drafts paused campaigns; each launch or budget raise needs the Owner's yes to the exact amount, within the monthly cap.
 5. **Measured numbers only.**

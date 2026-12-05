@@ -34,6 +34,18 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | Threads | Composio covers it, with the user's own Meta developer app (tested). | Automatic posting after the guide 6 setup; post pack until then. |
 | Snapchat | Not covered by the usual connectors. | Post pack. |
 
+### Ad managers (optional, for the Ad Buyer)
+
+| Platform | Needs | Connect |
+|---|---|---|
+| Meta Ads (Facebook, Instagram) | An ad account in Meta Business with a payment method the user set up there | Composio `metaads` |
+| TikTok Ads | A TikTok Ads Manager advertiser account | Composio `tiktok_ads` |
+| Google Ads | A Google Ads account; a manager account works too | Composio `googleads` |
+| Snapchat Ads | A Snapchat Ads Manager ad account | Composio `snapchat` |
+| LinkedIn Ads | A LinkedIn Campaign Manager ad account | Composio `linkedin_ads` |
+
+Without them the Ad Buyer still plans and gives manual steps. With them it drafts paused campaigns and reads results; launches and budget raises always wait for the Owner's approval of the exact amount (`../../ads/references/ad-platforms.md`). Claude never touches billing.
+
 ## Order and dependencies (a new paid account)
 
 Set up in this order; each step only needs the ones before it. Nothing after step 2 is required.

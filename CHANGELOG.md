@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.35.0
+
+- Ads across five ad managers: Meta (Facebook, Instagram), TikTok, Google, Snapchat and LinkedIn, through the user's connector (`ads` skill, `references/ad-platforms.md`).
+- The Ad Buyer drafts campaigns as paused in each connected ad manager, launches, resumes, raises budgets or extends dates only after the Owner approves that exact action and amount, never over the monthly cap, and never opens billing or payment details.
+- One results view across platforms in `ads/<brand-id>`: spend, results, cost per result and a verdict (learning, keep, scale, stop). Optional automatic pause at the stop-loss, only when the Owner turned it on at launch.
+- Studio Hub Team tab: an "Ads across platforms" table with spend against the monthly cap. English and Arabic.
+- Setup lists what each ad manager needs.
+
 ## 0.34.0
 
 - New: growth team. The `growth-team` skill runs Content Studio like a small company: the user as Owner, Claude as Studio Director, and three division heads with job descriptions, KPIs, routines and clear lanes: Accounts Manager (publishing, community, account health, recycling), Social Media Expert (research, content strategy, creative desk, production orders) and Ad Buyer (campaign planning, creative testing, budget and performance, partnerships). Quality stays independent.

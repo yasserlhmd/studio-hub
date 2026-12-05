@@ -84,5 +84,10 @@ def seed(now=None):
                   "m4": {"id": "m4", "brand": "bakery", "from": "ads", "to": "owner", "subject": "other profile", "status": "open"}},
         "reports": {"creator-2026-11-30": {"brand": "creator", "week_of": "2026-11-30", "goal": {"metric": "followers", "now": 8200, "target": 10000, "status": "on track"},
                                            "wins": "Label reel saved 2.4x", "lines": {"accounts": "3/3 posted, inbox under 4 h", "expert": "Myth flips win", "ads": "No spend"}}},
+        "ads": {"creator": {"brand": "creator", "checked_at": d(hours=-2), "currency": "KWD", "month_spend": {"2026-12": 12.5},
+                            "campaigns": [{"platform": "metaads", "id": "c1", "name": "Label reel test", "status": "active", "spend": 9.2, "cap": 15, "results": 41, "result_type": "follows",
+                                           "cost_per_result": 0.224, "target_cost": 0.3, "verdict": "keep", "updated": d(hours=-2)},
+                                          {"platform": "tiktok_ads", "id": "c2", "name": "<img src=x onerror=alert(1)>", "status": "paused", "spend": 3.3, "results": 4, "cost_per_result": 0.825,
+                                           "target_cost": 0.3, "verdict": "stop", "updated": d(hours=-3)}]}},
         "intentions": {},
     }

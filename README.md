@@ -158,7 +158,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 - Approval with a post pack; automatic posting through a connector you choose; reminders in your phone calendar.
 - Comment and DM reply drafts, with sensitive messages flagged.
 - Results from your connected account or screenshots, charts on the Studio Hub, and hook memory.
-- Collab and customer-video briefs with disclosure and consent; ads from a product page; ad drafts (you run the ads yourself).
+- Collab and customer-video briefs with disclosure and consent; ads from a product page; ad campaigns on Meta, TikTok, Google, Snapchat and LinkedIn drafted as paused, launched only when you approve the amount, with results in one place.
 
 ## What is free, what has limits, what can cost money
 
@@ -224,7 +224,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | growth-team | A small company for your growth: Accounts Manager, Social Media Expert and Ad Buyer under a Studio Director, with memos and a weekly growth brief |
 | analytics | Results against your own baseline, charts, hook memory and tests |
 | recycle | Refreshes evergreen winners |
-| ads | Ad drafts with budget and stop-loss rules; never spends money |
+| ads | Ads on Meta, TikTok, Google, Snapchat and LinkedIn: plans, paused drafts, launch only on your approval of the amount, one results view, stop-loss |
 | collab | Briefs for collabs, customer and staff videos, with disclosure and consent |
 | product-ad | A product page into a feature-by-feature carousel or reel |
 

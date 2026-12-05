@@ -418,3 +418,12 @@ def test_team_arabic(page):
     page.click("#tTeam")
     page.wait_for_selector("#teamView .org")
     assert "مسؤول الإعلانات" in page.inner_text("#teamView") and "الفريق" in page.inner_text("#tTeam")
+
+
+def test_team_ads_table(page):
+    page.click("#tTeam")
+    page.wait_for_selector("#teamView .adt")
+    txt = page.inner_text("#teamView .adt")
+    assert "Meta" in txt and "TikTok" in txt and "Keep" in txt and "Stop" in txt
+    assert "<img src=x" not in page.inner_html("#teamView .adt")
+    assert "12.5" in page.inner_text("#teamView") and "30" in page.inner_text("#teamView")

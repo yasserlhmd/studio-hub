@@ -8,7 +8,7 @@ Content Studio works like a small social media company. You are the **Owner**. C
 |---|---|---|
 | **Accounts Manager** | Posting and the calendar, the inbox (comments, messages, mentions), connections, bio, cadence | Replies and posts to approve, a broken connection, a complaint that could spread |
 | **Social Media Expert** | Strategy, trends, competitors, ideas, series, briefs and scripts, lessons from results | Briefs and plans to approve, a real change in direction, facts only you know |
-| **Ad Buyer** | Ad plans with a budget cap and stop-loss, ad results, influencer and product ads | Anything that costs money; a campaign that hit its stop-loss |
+| **Ad Buyer** | Ad plans, paused drafts in your Meta, TikTok, Google, Snapchat and LinkedIn ad managers, one results view, stop-loss, influencer and product ads | Anything that costs money; a campaign that hit its stop-loss |
 | **Quality** (independent) | Checks facts, brand and platform rules before anything ships | Only if a post cannot be fixed |
 
 Behind them sit departments that run the other Content Studio skills: Publishing, Community, Account Health, Research, Content Strategy, Creative Desk, the Production Studio, Campaign Planning, Creative Testing, Budget and Partnerships.
@@ -33,6 +33,6 @@ The weekly **growth brief** gives your goal against plan, one win, one line per 
 
 ## Good to know
 
-- Nobody spends money, posts, or replies in public without your approval. The Ad Buyer never launches campaigns or enters payment details; it gives you the exact steps.
+- Nobody spends money, posts, or replies in public without your approval. The Ad Buyer drafts campaigns as paused and launches one only after you approve the exact amount; it never opens billing or enters payment details.
 - Each head only changes its own work. Anything else goes through a note to the right person.
 - Numbers come from your measured results. If something was not measured, the team says so.
