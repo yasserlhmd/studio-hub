@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.4
+
+- Captions from a connector transcript that has sentence timings but no word timings now work: word times are estimated within each sentence (tested live with Groq on an 18-minute Kuwaiti talk).
+
 ## 0.31.3
 
 - Cloned Arabic voice from a phone: Bayan Arabic narrator plus X-VC voice change, both through the Hugging Face connector (tested live).

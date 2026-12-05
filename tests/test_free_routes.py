@@ -282,3 +282,12 @@ def test_space_list_matches_code_and_check_logic():
     data = {"a": {"runtime": {"stage": "RUNNING"}, "tags": ["mcp-server"]}, "b": {"runtime": {"stage": "RUNNING"}, "tags": []}}
     assert S.info("x/a", lambda u: data["a"])["mcp"] and not S.info("x/b", lambda u: data["b"])["mcp"]
     assert "Qwen/Qwen-Image-Edit" not in listed
+
+
+def test_segment_only_transcript_gets_estimated_word_times():
+    d = C.import_response({"data": {"language": "Arabic", "duration": 4.0, "text": "هلا والله يا جماعة",
+                                    "segments": [{"start": 0.0, "end": 2.0, "text": "هلا والله"}, {"start": 2.0, "end": 4.0, "text": "يا جماعة"}]}})
+    ws = C.all_words(d)
+    assert [w["word"] for w in ws] == ["هلا", "والله", "يا", "جماعة"]
+    assert ws[0]["start"] == 0.0 and abs(ws[1]["end"] - 2.0) < 0.01 and ws[2]["start"] == 2.0
+    assert all(w.get("estimated") for w in ws)

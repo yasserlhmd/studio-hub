@@ -115,6 +115,18 @@ def groq_to_words(resp, offset=0.0):
               "word": str(w.get("word", "")).strip(), "p": 1.0} for w in resp.get("words") or [] if str(w.get("word", "")).strip()]
     segs = [{"start": round(s["start"] + offset, 3), "end": round(s["end"] + offset, 3),
              "text": str(s.get("text", "")).strip(), "words": []} for s in resp.get("segments") or []]
+    if not words and segs:
+        # Some connectors return sentence timings only: spread each sentence's time over its words
+        # by length (good enough for 3-word caption chunks; the script step can refine the spelling).
+        for sg in segs:
+            toks = sg["text"].split()
+            total = sum(len(t) for t in toks) or 1
+            t = sg["start"]
+            for tok in toks:
+                d = (sg["end"] - sg["start"]) * len(tok) / total
+                sg["words"].append({"start": round(t, 3), "end": round(t + d, 3), "word": tok, "p": 0.9, "estimated": True})
+                t += d
+        return [sg for sg in segs if sg["words"]]
     if not segs:
         segs = [{"start": words[0]["start"] if words else offset, "end": words[-1]["end"] if words else offset,
                  "text": resp.get("text", ""), "words": []}]
