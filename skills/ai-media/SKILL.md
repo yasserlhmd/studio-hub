@@ -40,3 +40,7 @@ Always use what the user already has first: their own photos and footage, then t
 - Keep the free routes' terms: Hugging Face and Pollinations outputs from FLUX.1 schnell (Apache-2.0) can be used commercially; check `references/providers.md` before using any other model.
 - Paid spend never happens without the user's setting or a yes, and always shows the price first.
 - Never use the em-dash character.
+
+## Free Spaces through the Hugging Face connector
+
+If the Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If invoke is switched off, tell the user once: huggingface.co/settings/mcp, turn on Spaces tools.

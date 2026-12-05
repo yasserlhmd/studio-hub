@@ -446,10 +446,13 @@ def say(script, voice, out, profile, lang="ar", routes=None, pause=0.25):
     lines = split_lines(spoken)
     try:
         return _say_lines(lines, voice, out, lang, routes, pause, tmp, parts, errors, text, spoken, consent)
-    except Unavailable:
+    except Unavailable as first:
         if routes is not None:
             raise
-        route = say_kaggle(lines, voice, lang, out)  # raises Unavailable with its own reason when not set up
+        try:
+            route = say_kaggle(lines, voice, lang, out)
+        except Unavailable as e:
+            raise Unavailable(f"{first}; {e}")
         record(out, route=route, voice_sample=str(voice), consent={k: consent[k] for k in ("name", "relation", "date")},
                script=text, spoken_text=spoken, respelled=spoken != text, lines=len(lines), **ROUTES[route])
         return {"out": str(out), "route": route, "lines": len(lines),

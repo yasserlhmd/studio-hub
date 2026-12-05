@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.30.0
+
+Phone-first live routes, found while preparing the live tests:
+- Captions on a phone: when Groq is connected in a connector, the large Whisper model runs there and the transcript is imported straight into captions (no computer, no key on a machine).
+- Free Hugging Face Spaces through the Hugging Face connector use your own free allowance from a phone; Claude tells you the one setting that turns them on.
+- When every voice route is unavailable, the message now lists each reason, not only the last one.
+
 ## 0.29.0
 
 - Paid boosts now say what they add on your device and where they reach, not only the price. On a phone with no computer, paid connectors make possible what the free routes need a computer for (your cloned voice, lip sync, consistent product images). On platforms, they add X posting, public TikTok posts through an approved app, Pinterest, LinkedIn pages, an English version of a video, and claim-free YouTube music.

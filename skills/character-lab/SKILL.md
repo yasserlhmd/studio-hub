@@ -44,3 +44,7 @@ Look at every result before showing it: the face matches the references, no extr
 ## Paid boost (optional)
 
 Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest talking_character`).
+
+## Free Spaces through the Hugging Face connector
+
+If the Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If invoke is switched off, tell the user once: huggingface.co/settings/mcp, turn on Spaces tools.

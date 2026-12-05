@@ -253,3 +253,13 @@ def test_character_image_falls_back_to_kaggle(tmp_path, monkeypatch):
         return "flux-klein-kaggle"
     out = CH.image("mira", "at a cafe", tmp_path / "o", routes=(space, kag))
     assert Path(out).exists()
+
+
+def test_import_connector_transcript_nested(tmp_path):
+    resp = {"successful": True, "data": {"response_data": {"language": "arabic", "duration": 2.0, "text": "هلا والله",
+            "segments": [{"start": 0, "end": 2, "text": "هلا والله"}],
+            "words": [{"word": "هلا", "start": 0.1, "end": 0.5}, {"word": "والله", "start": 0.6, "end": 1.0}]}}}
+    d = C.import_response(resp)
+    assert d["engine"] == "groq" and [w["word"] for w in C.all_words(d)] == ["هلا", "والله"]
+    sc = C.import_response({"data": {"language_code": "ara", "words": [{"text": "قهوة", "start": 0, "end": 0.4, "type": "word"}]}})
+    assert sc["engine"] == "scribe"

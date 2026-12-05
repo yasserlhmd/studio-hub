@@ -32,3 +32,7 @@ Script: `scripts/captions.py` in this skill's folder (run with `--help` for opti
 ## Paid boost (optional)
 
 Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest captions`).
+
+## Phone route (no computer, no key on a machine)
+
+If the user connected Groq in a connector (for example Composio's groqcloud), transcribe there: upload the audio, call the transcription tool with model `whisper-large-v3`, `response_format` verbose_json and word plus segment timestamps, save the response as a file, then `scripts/captions.py import response.json --out words.json` and continue as usual (script step, ass, burn). Free, large model, no download.

@@ -61,3 +61,7 @@ Then hand the audio to `voiceover` (slide timing, music ducking) or to productio
 ## Paid boost (optional)
 
 Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest voice`).
+
+## Free Spaces through the Hugging Face connector
+
+If the Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If invoke is switched off, tell the user once: huggingface.co/settings/mcp, turn on Spaces tools.

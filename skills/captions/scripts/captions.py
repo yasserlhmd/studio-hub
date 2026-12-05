@@ -3,6 +3,7 @@
 
 Subcommands
   transcribe VIDEO|AUDIO --lang ar|en|auto [--model small] [--engine auto|groq|local|scribe] --out words.json
+  import response.json --out words.json                     (a transcript from a connector, e.g. Groq on a phone)
   fix words.json --replace "wrong=right" [...]            (brand names, misheard words)
   srt words.json --out subs.srt [--max-words 6]
   ass words.json --video VIDEO --style clean|bold|karaoke --out subs.ass [brand options]
@@ -196,6 +197,26 @@ def transcribe_scribe(path, lang="auto", keyterms=None, _post=None, _audio=None)
     dur = segs[-1]["end"] if segs else 0
     return {"language": resp.get("language_code", lang), "duration": dur, "model": "elevenlabs:scribe_v2",
             "engine": "scribe", "segments": segs, "cost_usd": round(dur / 3600 * SCRIBE_USD_PER_HOUR, 4)}
+
+
+def import_response(resp):
+    """A transcript from a connector call (for example Groq through Composio on a phone): find the
+    payload wherever the connector nested it, then convert Groq or ElevenLabs Scribe word lists."""
+    seen = 0
+    while isinstance(resp, dict) and seen < 5 and not resp.get("words") and not resp.get("segments"):
+        inner = resp.get("data") or resp.get("response_data") or resp.get("result")
+        if not isinstance(inner, dict):
+            break
+        resp, seen = inner, seen + 1
+    words = resp.get("words") or []
+    if words and ("text" in words[0] and "word" not in words[0]):
+        segs, engine = scribe_to_words(resp), "scribe"
+    else:
+        segs, engine = groq_to_words(resp), "groq"
+    if not segs:
+        raise SystemExit("no word timings in this response; ask the connector for verbose_json with word timestamps")
+    return {"language": resp.get("language") or resp.get("language_code"), "duration": resp.get("duration"),
+            "model": f"connector:{engine}", "engine": engine, "segments": segs}
 
 
 def transcribe_any(path, lang="auto", model="small", engine="auto", prompt=None):
@@ -587,6 +608,8 @@ def main():
     al = sub.add_parser("all"); al.add_argument("video"); al.add_argument("--lang", default="auto"); al.add_argument("--model", default="small"); al.add_argument("--out", required=True); al.add_argument("--engine", default="auto", choices=["auto", "groq", "local", "scribe"])
     al.add_argument("--words", help="reuse an existing words.json instead of transcribing"); al.add_argument("--replace", nargs="*", default=[]); brand_args(al)
     al.add_argument("--script", help="the script that was read (teleprompter): its spelling is used, the speech timing is kept")
+    ig = sub.add_parser("import", help="turn a transcript saved from a connector (Groq or Scribe JSON) into words.json")
+    ig.add_argument("response"); ig.add_argument("--out", required=True)
     sc = sub.add_parser("script", help="respell words.json from the script that was read"); sc.add_argument("words"); sc.add_argument("script"); sc.add_argument("--out")
     x = ap.parse_args()
     if not shutil.which("ffmpeg") and x.cmd in ("burn", "all"):
@@ -602,6 +625,10 @@ def main():
         n = apply_fixes(d, x.replace)
         Path(x.words).write_text(json.dumps(d, ensure_ascii=False, indent=1))
         print(f"fixed {n} words")
+    elif x.cmd == "import":
+        d = import_response(json.loads(Path(x.response).read_text()))
+        Path(x.out).write_text(json.dumps(d, ensure_ascii=False, indent=1))
+        print(json.dumps({"words": len(all_words(d)), "engine": d["engine"]}, ensure_ascii=False))
     elif x.cmd == "script":
         d = json.loads(Path(x.words).read_text())
         rep = align_to_script(d, Path(x.script).read_text())
