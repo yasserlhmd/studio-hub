@@ -75,7 +75,7 @@ Keys never go in the chat. On a phone, add the matching app to the connector pla
 | Key | What it unlocks | Get it | Phone (connector app) | Computer (environment variable) |
 |---|---|---|---|---|
 | Groq | Large Whisper captions, 8 hours of audio a day, free, no card | console.groq.com > API Keys > Create | groqcloud | `GROQ_API_KEY` |
-| Kaggle | Free GPU about 30 hours a week (voice clone, lip sync, pictures, batches) | Verify your phone in kaggle.com > Settings first, then Settings > API > Create New Token (the downloaded file holds username and key) | kaggle | `KAGGLE_USERNAME`, `KAGGLE_KEY` (or the file in `~/.kaggle/`) |
+| Kaggle | Free GPU about 30 hours a week (voice clone, lip sync, pictures, batches) | Verify your phone in kaggle.com > Settings first, then Settings > API Tokens > Generate (a `KGAT_` token). If the connector form asks for a username and key, use Legacy API Credentials > Create Legacy API Key instead (the downloaded kaggle.json holds both) | kaggle | `KAGGLE_API_TOKEN` and `KAGGLE_USERNAME` (legacy: `KAGGLE_KEY`) |
 | Hugging Face token | Script route to Spaces the connector cannot reach (Chatterbox, Lahgtna Gulf voice) | huggingface.co > Settings > Access Tokens > New token (Read) | not needed with guide 7, except for those Spaces | `HF_TOKEN` |
 | Cloudflare | About 150 extra AI images a day | dash.cloudflare.com > AI > Workers AI > Use REST API (Account ID and a token with Workers AI permission) | not available | `CF_ACCOUNT_ID`, `CF_API_TOKEN` |
 

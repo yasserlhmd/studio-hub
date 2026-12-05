@@ -35,7 +35,7 @@ PKGS = [  # (import name, pip name, what for, required)
 FREE_KEYS = {  # environment variable: (what it unlocks, where to get it free)
     "HF_TOKEN": ("your own Hugging Face GPU minutes (5 a day instead of 2 shared)", "huggingface.co > Settings > Access Tokens"),
     "GROQ_API_KEY": ("large Whisper for Arabic captions, 8 hours of audio a day", "console.groq.com > API Keys"),
-    "KAGGLE_USERNAME": ("free GPU about 30 hours a week (also needs KAGGLE_KEY)", "kaggle.com > Settings > API"),
+    "KAGGLE_USERNAME": ("free GPU about 30 hours a week (with KAGGLE_API_TOKEN, or legacy KAGGLE_KEY)", "kaggle.com > Settings > API Tokens"),
     "CF_API_TOKEN": ("about 150 AI images a day (also needs CF_ACCOUNT_ID)", "dash.cloudflare.com > AI > Workers AI"),
 }
 FFMPEG_HINT = {

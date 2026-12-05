@@ -10,7 +10,7 @@ One-time setup (on your computer, not in chat):
   1. Make a Kaggle account and verify your phone number (needed for GPU and internet).
   2. kaggle.com > Settings > API > Create New Token. Keep the file safe.
   3. pip install kaggle, then put the two values in environment variables:
-     KAGGLE_USERNAME and KAGGLE_KEY (or save kaggle.json where the Kaggle tool expects it).
+     KAGGLE_API_TOKEN (new KGAT_ token) plus KAGGLE_USERNAME, or the legacy KAGGLE_USERNAME and KAGGLE_KEY / kaggle.json.
 
 Jobs
   asr      AUDIO [--lang ar] [--text-model cohere]   large Whisper words (+ optional dialect text)
@@ -59,12 +59,21 @@ def username():
     return None
 
 
+def has_token():
+    """New-style Kaggle API token (KGAT_...): KAGGLE_API_TOKEN or ~/.kaggle/access_token."""
+    if os.environ.get("KAGGLE_API_TOKEN"):
+        return True
+    return (Path(os.environ.get("KAGGLE_CONFIG_DIR", Path.home() / ".kaggle")) / "access_token").exists()
+
+
 def ready():
     """Whether this computer can use Kaggle: the tool is installed and an account is set up."""
     if not shutil.which("kaggle"):
-        return False, "the kaggle tool is not installed (pip install kaggle)"
+        return False, "the kaggle tool is not installed (pip install -U kaggle)"
+    if has_token() and not username():
+        return False, "API token found; also set KAGGLE_USERNAME (your Kaggle user name, not secret)"
     if not username():
-        return False, "no Kaggle account set up (KAGGLE_USERNAME and KAGGLE_KEY, or kaggle.json)"
+        return False, "no Kaggle account set up (KAGGLE_API_TOKEN and KAGGLE_USERNAME, or legacy kaggle.json)"
     return True, "ok"
 
 

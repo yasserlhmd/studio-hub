@@ -306,3 +306,14 @@ def test_kaggle_connector_route_code_compiles_and_fetches_urls():
     except ValueError:
         return
     raise AssertionError("non-https input accepted")
+
+
+def test_kaggle_ready_with_new_token(monkeypatch, tmp_path):
+    monkeypatch.setattr(K.shutil, "which", lambda n: "/usr/bin/kaggle")
+    monkeypatch.setenv("KAGGLE_CONFIG_DIR", str(tmp_path))
+    monkeypatch.delenv("KAGGLE_USERNAME", raising=False)
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "x")
+    ok, why = K.ready()
+    assert not ok and "KAGGLE_USERNAME" in why
+    monkeypatch.setenv("KAGGLE_USERNAME", "someone")
+    assert K.ready() == (True, "ok")

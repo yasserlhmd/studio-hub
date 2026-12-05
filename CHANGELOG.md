@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.1
+
+- Kaggle's new API tokens (`KGAT_...`, `KAGGLE_API_TOKEN`) are supported; the setup guide says when to use the legacy key instead.
+
 ## 0.32.0
 
 - Setup for a new account is one ordered checklist (installation guide, Arabic guide and the setup skill), with what each step needs first. Every step works from a phone browser.
