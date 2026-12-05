@@ -22,6 +22,7 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | Openverse, Wikimedia Commons | Finding openly licensed photos and sounds | Each file keeps its own licence (CC0, Public Domain, CC BY, CC BY-SA by default); credits recorded |
 | auto-editor | Removing pauses in talking-head clips | Unlicense / public domain |
 | gradio_client | Calling free AI models on Hugging Face Spaces | Apache-2.0 |
+| Postiz (optional, self-hosted) | Team calendar for approved posts, through its public API (`skills/publish/scripts/postiz.py`, standard library only) | AGPL-3.0; Postiz Cloud is a paid service and never required |
 | FLUX.1 schnell | AI images (Hugging Face, Cloudflare, Pollinations) | Apache-2.0, commercial use allowed |
 | Qwen-Image | AI images that handle layout well | Apache-2.0 |
 | Wan 2.2 (image to video) | Short AI clips from a still | Apache-2.0 |
