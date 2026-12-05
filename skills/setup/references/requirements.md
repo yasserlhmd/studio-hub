@@ -31,7 +31,7 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | YouTube | A channel; a verified account (phone check) for videos over 15 minutes and custom thumbnails. | Shorts are vertical videos up to 3 minutes. |
 | TikTok | Any account. On Composio, needs the user's own TikTok developer app (guide 6). Unaudited apps can only direct-post privately. | Send the video to the TikTok inbox as a draft (upload, publish off) and give the caption in the post pack; the user posts it publicly from the TikTok notification. Direct posting only when the connector says public posting is allowed. |
 | X | Posting through the API is paid per post (about $0.015, or $0.20 with a link, in 2026). | Default to the post pack; post automatically only if the user turns it on knowing the price. |
-| Threads | Composio covers it, with the user's own Meta developer app. | Post pack by default; automatic posting after that setup (guide 6). |
+| Threads | Composio covers it, with the user's own Meta developer app (tested). | Automatic posting after the guide 6 setup; post pack until then. |
 | Snapchat | Not covered by the usual connectors. | Post pack. |
 
 ## Order and dependencies (a new paid account)

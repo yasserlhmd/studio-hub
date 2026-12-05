@@ -56,7 +56,15 @@ If it doesn't work: the Page was not ticked on the permissions screen (reconnect
   6. dashboard.composio.dev > TikTok > Connect account: paste the **sandbox** client key and secret (not the Production ones), Continue, Authorize.
   TikTok's error page names the wrong field (client_key, redirect_uri or scope). Until this is done, the post pack is the default.
 - X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price, or uses a paid scheduler (see `paid-options.md`).
-- Threads: the connector can post text, images, videos and carousels and read insights, but on Composio it also needs the user's own Meta developer app (developers.facebook.com, Threads API use case, its app ID and secret on the Composio setup page). Until then: post pack.
+- Threads setup (tested from a phone, about 25 minutes): Composio needs the user's own Meta app.
+  1. developers.facebook.com > Continue with Facebook (the account linked to Instagram) > register as a developer.
+  2. My Apps > Create App > use case **Access the Threads API** only > "I don't want to connect a business portfolio yet".
+  3. Use cases > Customize > Permissions: add every Threads permission (development mode needs no review; a missing one breaks Composio's login).
+  4. Settings: Redirect Callback URLs `https://backend.composio.dev/api/v1/auth-apps/add`, press Enter so it becomes a chip, same address in Uninstall and Delete, Save.
+  5. App roles > Roles > add person > **Threads Tester** > the user's Threads username; accept in the Threads app (Settings > Account > Website permissions > Invites).
+  6. Copy the Threads app ID and secret (if the secret box is too small on a phone: App settings > Basic, or Chrome zoom 50 percent; never Reset) into dashboard.composio.dev > Threads > Connect account.
+  7. If the Threads login loops: log in at threads.net in the same browser first (Continue with Instagram), allow third-party cookies, then connect again.
+  Limit: 250 posts a day. Until this is done: post pack.
 - Offer these setups only when the user asks for automatic posting on that channel; the post pack is a complete free route.
 
 ## 7. Free AI inside Claude: the Hugging Face connector

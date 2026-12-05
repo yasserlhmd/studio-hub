@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.5
+
+- Threads posting connected and tested from a phone. The setup guide has the exact Meta steps, the tester invite, and fixes for the tiny secret box and the login loop.
+
 ## 0.32.4
 
 - TikTok inbox drafts tested live from a phone. The setup guide now has the exact sandbox steps, the six scopes Composio needs, and what each TikTok error means.
