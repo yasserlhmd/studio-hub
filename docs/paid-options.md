@@ -27,8 +27,17 @@ Prices were checked on 2026-12-05; they change, so Claude shows the current pric
 - Every paid run shows its price first, is recorded per profile (so client work can be billed), and falls back to the free route if it fails.
 - Keys go in environment variables on your computer, never in the chat. Tools with a Claude connector (Canva, Buffer, Metricool, HeyGen) are connected in Claude instead.
 
-## Our picks if you add only one or two
+## Choosing is up to you
 
-1. **ElevenLabs Starter ($6 a month)** if you narrate weekly: your own cloned Arabic voice in seconds, with a commercial licence. Scribe captions come with the same key.
-2. **Epidemic Sound Creator** if you monetize YouTube: no music claims.
-3. **fal credit (pay per use, a few dollars)** for the occasional hero shot, product image or lip sync, instead of a monthly plan.
+Nothing is added by default. Each person picks what fits their work, or nothing at all. A quick guide by need:
+
+| If your work needs... | Look at |
+|---|---|
+| Narration most weeks, or a voice ready in seconds | Voice (ElevenLabs); the same key also covers captions |
+| Captions with many names and no script to read from | Captions (ElevenLabs Scribe) |
+| A presenter or character talking in many videos | Talking character (HeyGen or fal lip sync) |
+| Monetized YouTube videos with music | Music (Epidemic Sound) |
+| X posting or one calendar for a team | Posting (Buffer or Metricool) |
+| An occasional hero shot or exact product image | Pay per use on fal, no monthly plan |
+
+Claude explains the trade-off when a trigger happens and asks; the choice and the budget stay with the user.

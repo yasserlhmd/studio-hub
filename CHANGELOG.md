@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.1
+
+- Paid boosts guide: replaced recommended picks with a neutral "choose by your need" table. Nothing paid is added by default; the choice stays with each user.
+
 ## 0.28.0
 
 Paid boosts, optional and free first (docs/paid-options.md).
