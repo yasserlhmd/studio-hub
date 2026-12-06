@@ -40,7 +40,7 @@ When the type is listed, the season plan may also go on a **Whiteboard** (one co
 ## Rules
 
 - Same name, same look, same structure every time: that is what makes a series recognizable.
-- A series never overrides crisis mode (set by the user) or brand safety (see the `trend-radar` skill).
+- A series never overrides crisis mode or brand safety (see the `trend-radar` skill).
 - Never use the em-dash character.
 
 ## Tools: chain of command
