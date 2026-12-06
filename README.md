@@ -133,7 +133,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 
 **Plan**
 - Briefs from one sentence; weekly plans; an idea backlog scored by trends, your pillars and your results.
-- A trend radar for your niche and region, with a crisis mode that pauses light or sales posts when something serious happens.
+- A trend radar for your niche, your own results, your competitors and upcoming moments; serious news shows up only as a respectful idea when it fits. You can pause light or sales posts yourself with crisis mode.
 - Watch up to five creators you admire and learn their patterns, never copy them.
 - Recurring series with a fixed look and numbering.
 - **Inspiration boards** (Pinterest-style): references from Pinterest links and screenshots, Are.na, Behance, Dribbble and LottieFiles, turned into a palette and layout patterns for your brand.
@@ -202,7 +202,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | onboarding | Creates a profile: type, language and dialect, tone, audience, channels, pillars, colours, fonts, approval |
 | studio-hub | Your dashboard page: briefs, calendar, trends, ideas, boards, profiles, setup, results, English and Arabic |
 | intake | Turns any request into a brief, with at most two quick questions and the right profile |
-| trend-radar | Trends for your niche and region, judged for stage, fit and risk; crisis mode |
+| trend-radar | Trends for your niche and region, judged for stage, fit and risk; news only as idea sparks |
 | creator-watch | Patterns from up to 5 accounts you admire |
 | series | Recurring series with a fixed name, look and numbering |
 | inspiration | Pinterest-style boards: references, palette, patterns, never copying |

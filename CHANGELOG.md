@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.40.2: help pages match content first
+
+- The README and help pages now say crisis mode is only your switch, and that the trend radar treats news only as a possible idea for a post.
+
 ## 0.40.1: the radar serves your content, and crisis mode is yours
 
 - Trend radar now focuses on your world: your own results, competitors, niche trends, upcoming occasions and events, and questions from your comments. General news appears only as an **idea spark** when it gives your pillars a helpful angle (for example practical tips or a calm mindset), never as a headline list.
