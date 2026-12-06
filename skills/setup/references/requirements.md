@@ -15,6 +15,8 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | Animated videos from code (kinetic text, counters, charts, drawings) | Built in | `production/scripts/animate.py`: Playwright Chromium and FFmpeg, already used for rendering | Slideshow MP4 |
 | Talking cartoon or anime presenters and podcasts | Built in | `animate.py` presenter and dialogue scenes; draft voices from espeak-ng with MBROLA (`apt-get install espeak-ng mbrola mbrola-ar1 mbrola-ar2 mbrola-en1`, free; also used for phoneme-based lip sync) when no better voice is set | Captions only |
 | Realistic talking characters (paid, optional) | Optional | Hedra connector or `HEDRA_API_KEY` (`paid_hedra.py`), `FAL_KEY` for Kling AI Avatar and Veo 3.1 (`paid_fal.py avatar`, `scene`), HeyGen; voices from ElevenLabs. Keys only as environment variables or connector forms | `animate.py` talking characters |
+| Fish Audio voice (free key, optional) | Optional | `FISH_API_KEY` and `FISH_VOICE_ID` as environment variables (your own clone from a 10 second sample); `FISH_PLAN=paid` once on a paid plan, since free output is personal use only | Piper, Spaces, your own reading |
+| App hand-off routes | Optional | A Google account for Google Flow (free, 50 credits a day); ChatGPT or Higgsfield plans if you have them | Free Spaces and moving stills |
 | Cloud video projects | Optional | HyperFrames by HeyGen connector, Descript connector | Local render scripts |
 | Designs kept in a design tool | Optional | Canva or Figma connector | Rendered files |
 | Hub buttons: Send now, New version, Listen, Comment, Export, Install app | Automatic | Built into the hub page (Claude page features); Send now needs a connector that posts | Do it in chat |

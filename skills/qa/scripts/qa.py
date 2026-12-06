@@ -341,12 +341,13 @@ def main():
                 "regenerate on a full-size free route (Hugging Face or Cloudflare) or use them only as backgrounds")
         commercial = (brief.get("why") or {}).get("motive_primary") in ("sell", "advocate") or (blocks.get("collab") or {}).get("pay")
         nc_ai = [r.get("file", "?") for r in ai_recs if re.search(r"non-?commercial|\bdev\b", str(r.get("licence", "")) + " " + str(r.get("model", "")), re.I)]
+        nc_ai += [r.get("file", "?") for r in ai_recs if r.get("commercial_ok") is False]
         nc_ai += [str(i.get("photo", "?")) for i in ai_imgs if re.search(r"non-?commercial", str(i.get("photo_license", "")), re.I)]
         if nc_ai and commercial:
             add("AI-3", "licensing", "fail", "AI media from a non-commercial model in a commercial post: " + ", ".join(nc_ai),
-                "regenerate with FLUX.1 schnell, Qwen-Image or Wan 2.2 (Apache-2.0) or a paid tool")
+                "regenerate with FLUX.1 schnell, Qwen-Image or Wan 2.2 (Apache-2.0) or a paid tool; for a free Fish Audio voice, use a paid Fish plan (FISH_PLAN=paid) or another voice route")
         # cloned voices and characters: a consent record must travel with the file
-        cloned = [r for r in ai_recs if r.get("route") in ("chatterbox-space", "chatterbox-local", "seed-vc", "chatterbox-vc",
+        cloned = [r for r in ai_recs if r.get("route") in ("fish", "elevenlabs", "chatterbox-space", "chatterbox-local", "seed-vc", "chatterbox-vc",
                                                             "qwen-edit", "leaptalk", "still-motion", "wan") and ("voice_sample" in r or "target_voice" in r or "reference" in r or "image" in r)]
         no_consent = [r.get("file") or r.get("audio") or r.get("route") for r in cloned if not r.get("consent")]
         if cloned:

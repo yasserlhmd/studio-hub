@@ -58,6 +58,10 @@ Then hand the audio to `voiceover` (slide timing, music ducking) or to productio
 - A teleprompter reading is for content; never use it to make the user sound like they said something else.
 - Never use the em-dash character.
 
+## Fish Audio (free key, optional)
+
+When `FISH_API_KEY` is set, Fish Audio comes first for `say`: the user clones their own voice in their Fish Audio account from about 10 seconds of the teleprompter reading (consent record first), sets `FISH_VOICE_ID`, and runs `voicelab.py say ... --route fish`. The default model is Fish Audio's free developer model. Free output is personal use only: `qa` blocks it on brand, sales or client posts (AI-3) unless the user has a paid Fish plan and set `FISH_PLAN=paid`. Test one Kuwaiti line before a whole script.
+
 ## Paid boost (optional)
 
 Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest voice`).

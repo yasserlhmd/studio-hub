@@ -184,9 +184,64 @@ def test_talking_chain_has_paid_options_first():
     import route as R
     job = next(j for j in R.load()["jobs"] if j["id"] == "talking_character")
     ids = [c["id"] for c in job["chain"]]
-    assert ids[:5] == ["hedra_connector", "hedra", "kling_avatar", "heygen", "veo_scene"]
+    assert ids[:6] == ["hedra_connector", "hedra", "kling_avatar", "higgsfield", "heygen", "veo_scene"]
     inv = R.inventory({"env": []})
     inv["env"] = []
     assert R.route(job, inv)["use"]["id"] in ("code_puppet", "moving_still")
     inv["env"] = ["FAL_KEY"]
     assert R.route(job, inv)["use"]["id"] == "kling_avatar"
+
+
+def test_fish_route_and_licence(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "skills" / "voice-lab" / "scripts"))
+    import voicelab as V
+    monkeypatch.delenv("FISH_API_KEY", raising=False)
+    try:
+        V.say_fish("هلا", None, "ar", tmp_path / "x.wav")
+        assert False
+    except V.Unavailable as e:
+        assert "FISH_API_KEY" in str(e)
+    sent = {}
+    monkeypatch.setattr(V, "ff", lambda *a: Path(a[-1]).write_bytes(b"wav"))
+
+    def post(b):
+        sent.update(json.loads(b))
+        return b"mp3"
+    assert V.say_fish("هلا والله", None, "ar", tmp_path / "x.wav", _post=post) == "fish"
+    assert sent["text"] == "هلا والله" and sent["format"] == "mp3"
+    monkeypatch.delenv("FISH_PLAN", raising=False)
+    assert V.fish_commercial() is False
+    monkeypatch.setenv("FISH_PLAN", "paid")
+    assert V.fish_commercial() is True
+
+
+def test_handoff_pack_and_record(tmp_path):
+    sys.path.insert(0, str(ROOT / "skills" / "ai-media" / "scripts"))
+    import handoff as HO
+    p = HO.pack("flow", "video", "a calm kitchen at dawn", "9:16", 8)
+    assert p["model"] == "Veo 3.1" and p["tier"] == "free_key" and any("8 seconds" in s for s in p["steps"])
+    try:
+        HO.pack("chatgpt", "video", "x")
+        assert False
+    except ValueError:
+        pass
+    f = tmp_path / "clip.mp4"
+    f.write_bytes(b"v")
+    r = HO.record(f, "higgsfield", "video", "x")
+    assert r["ai_generated"] and r["commercial_ok"] is False and (tmp_path / "clip.mp4.ai.json").exists()
+    assert HO.record(f, "flow", "video", "x")["commercial_ok"] is True
+    assert chr(0x2014) not in json.dumps(HO.APPS, ensure_ascii=False)
+
+
+def test_new_routes_in_chain():
+    sys.path.insert(0, str(ROOT / "install"))
+    import route as R
+    jobs = {j["id"]: j for j in R.load()["jobs"]}
+    inv = R.inventory({})
+    inv["env"], inv["accounts"] = [], ["google_flow"]
+    assert R.route(jobs["ai_video"], inv)["use"]["id"] == "google_flow"
+    inv["env"] = ["FISH_API_KEY"]
+    assert R.route(jobs["voiceover"], inv)["use"]["id"] == "fish"
+    assert R.route(jobs["voice_clone"], inv)["use"]["id"] != "fish"
+    inv["env"] = ["FISH_API_KEY", "FISH_VOICE_ID"]
+    assert R.route(jobs["voice_clone"], inv)["use"]["id"] == "fish"

@@ -27,7 +27,8 @@ Skip this step if `settings/studio.setup.checked_at` is within 7 days and the us
    - `org`: an organization owner keeps it updated. Nothing to do.
    - `file` (an uploaded `.plugin` file or another catalog): no automatic updates. Add a `missing` item "Automatic updates" with guide 12. Mention it once, after the first useful result, never before the user's first piece.
    - `clone` or `unknown`: say nothing.
-7. **Profiles:** which channels each profile wants (from the Studio Hub). Only these channels' setup matters.
+7. **App accounts with no API** (ask once, one tap, multi-select): Google Flow (free with a Google account), ChatGPT, Higgsfield. Save names only in the inventory `accounts` (free apps) or `paid` (paid plans); they unlock hand-off routes where Claude writes the prompt and the user makes the file in the app.
+8. **Profiles:** which channels each profile wants (from the Studio Hub). Only these channels' setup matters.
 
 ## Step 2: Decide, without duplicates
 

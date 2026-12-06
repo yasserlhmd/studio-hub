@@ -31,6 +31,7 @@ Run `advisor.py matrix --device <device>` and show, per process: what it adds on
 | Cloned voice | `voicelab.py say ... --route elevenlabs` (the user's own clone in their ElevenLabs account, with a consent record) |
 | AI image, AI video, lip sync | `paid_fal.py image / video / lipsync` (fal, one key for many models) |
 | Talking character from a portrait (real with consent, anime or cartoon) | `paid_hedra.py talk` (Hedra Character-3, up to 4 speakers in one shot, or the Hedra connector), `paid_fal.py avatar` (Kling AI Avatar v2) |
+| Video and images made in an app with no API | `ai-media/scripts/handoff.py` (Google Flow free, ChatGPT and Higgsfield on the user's own plan): Claude writes the prompt, the user makes the file |
 | Short AI scene with its own speech | `paid_fal.py scene` (Veo 3.1 Lite, 8 seconds at most, so longer episodes are stitched) |
 | Posting with X, analytics, music, design, clipping | through the user's connector or app (Buffer or Metricool, Epidemic Sound, Canva, OpusClip); nothing to install |
 

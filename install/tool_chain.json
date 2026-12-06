@@ -796,6 +796,35 @@
      }
     },
     {
+     "id": "chatgpt_app",
+     "tier": "paid",
+     "name": "ChatGPT images on the user's plan (hand-off: handoff.py prompt --app chatgpt)",
+     "detect": {
+      "paid": "chatgpt"
+     }
+    },
+    {
+     "id": "higgsfield",
+     "tier": "paid",
+     "name": "Higgsfield app images (hand-off)",
+     "detect": {
+      "c": [
+       "Higgsfield"
+      ],
+      "paid": "higgsfield"
+     }
+    },
+    {
+     "id": "google_flow",
+     "tier": "free_key",
+     "name": "Google Flow, Nano Banana Pro (hand-off: handoff.py prompt --app flow)",
+     "detect": {
+      "acct": [
+       "google_flow"
+      ]
+     }
+    },
+    {
      "id": "hf_spaces",
      "tier": "free_key",
      "name": "Hugging Face Spaces (FLUX)",
@@ -875,6 +904,27 @@
      "detect": {
       "e": [
        "FAL_KEY"
+      ]
+     }
+    },
+    {
+     "id": "higgsfield",
+     "tier": "paid",
+     "name": "Higgsfield app (hand-off: handoff.py prompt --app higgsfield)",
+     "detect": {
+      "c": [
+       "Higgsfield"
+      ],
+      "paid": "higgsfield"
+     }
+    },
+    {
+     "id": "google_flow",
+     "tier": "free_key",
+     "name": "Google Flow, Veo 3.1 with sound (hand-off: handoff.py prompt --app flow)",
+     "detect": {
+      "acct": [
+       "google_flow"
       ]
      }
     },
@@ -1025,6 +1075,16 @@
      }
     },
     {
+     "id": "fish",
+     "tier": "free_key",
+     "name": "Fish Audio voice (voicelab.py say --route fish; free model is personal use only)",
+     "detect": {
+      "e": [
+       "FISH_API_KEY"
+      ]
+     }
+    },
+    {
      "id": "hf_bayan",
      "tier": "free_key",
      "name": "Arabic narrator on Hugging Face (Bayan) then X-VC",
@@ -1078,6 +1138,21 @@
       "e": [
        "ELEVENLABS_API_KEY"
       ]
+     }
+    },
+    {
+     "id": "fish",
+     "tier": "free_key",
+     "name": "Fish Audio clone from a 10 second sample (voicelab.py say --route fish; free model is personal use only)",
+     "detect": {
+      "e": [
+       "FISH_API_KEY"
+      ],
+      "need": {
+       "e": [
+        "FISH_VOICE_ID"
+       ]
+      }
      }
     },
     {
@@ -1217,6 +1292,17 @@
       "e": [
        "FAL_KEY"
       ]
+     }
+    },
+    {
+     "id": "higgsfield",
+     "tier": "paid",
+     "name": "Higgsfield lip-synced dialogue (hand-off)",
+     "detect": {
+      "c": [
+       "Higgsfield"
+      ],
+      "paid": "higgsfield"
      }
     },
     {

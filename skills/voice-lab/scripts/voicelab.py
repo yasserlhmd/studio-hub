@@ -52,6 +52,8 @@ ROUTES = {
     "chatterbox-local": {"model": "Chatterbox Multilingual (Resemble AI)", "licence": "MIT, output watermarked"},
     "seed-vc-kaggle": {"model": "Seed-VC on your free Kaggle GPU", "licence": "Seed-VC code GPL-3.0"},
     "chatterbox-kaggle": {"model": "Chatterbox Multilingual on your free Kaggle GPU", "licence": "MIT, output watermarked"},
+    "fish": {"model": "Fish Audio with your own cloned voice (free developer model or your paid plan)",
+             "licence": "Fish Audio terms; the free plan is personal use only with attribution, brand or client posts need a paid plan"},
     "elevenlabs": {"model": "ElevenLabs Multilingual v2 with your own cloned voice (paid, opt-in)",
                    "licence": "ElevenLabs terms; commercial use from the Starter plan"},
 }
@@ -340,6 +342,44 @@ def say_elevenlabs(text, voice, lang, out, _post=None):
     return "elevenlabs"
 
 
+FISH_FREE_MODEL = "s3-pro-free"
+
+
+def say_fish(text, voice, lang, out, _post=None):
+    """Fish Audio, with the voice the user cloned in their own Fish Audio account from a 10 second sample
+    (with consent): FISH_API_KEY and FISH_VOICE_ID. FISH_MODEL picks the model; the default is the free
+    developer model. FISH_PLAN=paid marks output as cleared for brand and client posts."""
+    key, vid = os.environ.get("FISH_API_KEY"), os.environ.get("FISH_VOICE_ID")
+    if _post is None and not (key and vid):
+        raise Unavailable("FISH_API_KEY and FISH_VOICE_ID are not set")
+    model = os.environ.get("FISH_MODEL") or FISH_FREE_MODEL
+    body = json.dumps({"text": text, "reference_id": vid, "format": "mp3", "language": lang,
+                       "normalize": True, "latency": "normal"}).encode()
+
+    def post(b):
+        import urllib.error
+        import urllib.request
+        req = urllib.request.Request("https://api.fish.audio/v1/tts", data=b, method="POST",
+                                     headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "model": model})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            raise Unavailable(f"Fish Audio said {e.code}: {e.read()[:200].decode(errors='ignore')}")
+        except urllib.error.URLError as e:
+            raise Unavailable(f"Fish Audio unreachable: {e.reason}")
+    audio = (_post or post)(body)
+    tmp = Path(tempfile.mkdtemp()) / "fish.mp3"
+    tmp.write_bytes(audio)
+    ff("-i", tmp, "-ar", "48000", "-ac", "1", out)
+    return "fish"
+
+
+def fish_commercial():
+    """Free Fish Audio output is personal use only; QA blocks it on brand or client posts."""
+    return os.environ.get("FISH_PLAN", "").lower() == "paid"
+
+
 def say_kaggle(lines, voice, lang, out):
     """The whole script in one Kaggle run (a run takes a few minutes to start, so not one per line)."""
     k = _kaggle()
@@ -531,10 +571,11 @@ def _say_lines(lines, voice, out, lang, routes, pause, tmp, parts, errors, text,
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{x}'\nfile '{gap}'\n" for x in parts))
     ff("-f", "concat", "-safe", "0", "-i", lst, "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", out)
-    route = {say_space: "chatterbox-space", say_local: "chatterbox-local", say_elevenlabs: "elevenlabs",
+    route = {say_space: "chatterbox-space", say_local: "chatterbox-local", say_elevenlabs: "elevenlabs", say_fish: "fish",
              say_dialect: "lahgtna-space"}.get(used, getattr(used, "__name__", "custom"))
+    extra = {"commercial_ok": fish_commercial()} if route == "fish" else {}
     record(out, route=route, voice_sample=str(voice), consent={k: consent[k] for k in ("name", "relation", "date")},
-           script=text, spoken_text=spoken, respelled=spoken != text, lines=len(parts), **ROUTES.get(route, {}))
+           script=text, spoken_text=spoken, respelled=spoken != text, lines=len(parts), **ROUTES.get(route, {}), **extra)
     return {"out": str(out), "route": route, "lines": len(parts), "respelled_words": sum(1 for a, b in zip(text.split(), spoken.split()) if a != b)}
 
 
@@ -574,7 +615,8 @@ def main(argv=None):
     cv.add_argument("--consent", help="profile whose consent covers the target voice")
     sy = sub.add_parser("say"); sy.add_argument("script"); sy.add_argument("--voice", required=True); sy.add_argument("--out", required=True)
     sy.add_argument("--profile", required=True); sy.add_argument("--lang", default="ar")
-    sy.add_argument("--route", choices=["free", "elevenlabs"], default="free", help="elevenlabs: paid, only after the user said yes")
+    sy.add_argument("--route", choices=["free", "fish", "elevenlabs"], default="free",
+                    help="fish: the user's Fish Audio clone (free model by default); elevenlabs: paid, only after the user said yes")
     no = sub.add_parser("note"); no.add_argument("--profile", required=True); no.add_argument("--add", nargs="*", default=[])
     no.add_argument("--remove", nargs="*", default=[]); no.add_argument("--list", action="store_true")
     rs = sub.add_parser("respell"); rs.add_argument("script"); rs.add_argument("--profile", required=True)
@@ -593,7 +635,7 @@ def main(argv=None):
             res = convert(a.src, a.to, a.out, a.consent)
         elif a.cmd == "say":
             res = say(a.script, a.voice, a.out, a.profile, a.lang,
-                      routes=(say_elevenlabs,) if a.route == "elevenlabs" else None)
+                      routes={"elevenlabs": (say_elevenlabs,), "fish": (say_fish,)}.get(a.route))
         elif a.cmd == "note":
             res = load_notes(a.profile) if a.list else edit_notes(a.profile, a.add, a.remove)
         elif a.cmd == "respell":

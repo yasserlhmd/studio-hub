@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.47.0: Fish Audio, Google Flow and app hand-offs
+
+- Fish Audio voice (free key, optional): the user's own clone from about 10 seconds of audio, on Fish Audio's free developer model (`voicelab.py say --route fish`). It is first for narration and cloned voices when `FISH_API_KEY` is set. Free output is personal use only, so QA blocks it on brand, sales or client posts unless the user is on a paid Fish plan (`FISH_PLAN=paid`).
+- App hand-off routes for AI apps with no API (`ai-media/scripts/handoff.py`): Claude writes the prompt pack and steps, the user makes the file in the app, and Claude records it for the AI label and rights check.
+  - Google Flow, free with a Google account (50 credits a day, Veo 3.1 video with sound, Nano Banana Pro images). It comes before the shared free Spaces.
+  - ChatGPT images and Higgsfield (video, images, lip-synced dialogue) on the user's own plans, optional.
+- Setup asks once which of these apps the user has.
+- Not added, after review: Genspark (a single video can use about 1,000 credits against 100 free a day), Synthesia (overlaps HeyGen), and the HeyGen free plan (watermarked).
+
 ## 0.46.0: optional paid talking characters
 
 - Paid animators built in, all off until the user connects one (keys only as environment variables or connector forms):

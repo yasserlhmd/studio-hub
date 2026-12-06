@@ -13,6 +13,10 @@ Script: `scripts/ai_media.py` in this skill's folder. Routes and limits: `refere
 
 Always use what the user already has first: their own photos and footage, then the free media finder (`production/scripts/media_find.py`), then AI media. Real photos of the real product, dish or place beat generated ones for trust. AI media is for ideas, moods, scenes, backgrounds, illustrations and things that cannot be photographed.
 
+## App hand-off (Google Flow, ChatGPT, Higgsfield)
+
+Some of the best AI apps have no API Claude can call. When the chain of command picks one (`google_flow`, `chatgpt_app`, `higgsfield`), write the prompt pack with `scripts/handoff.py prompt --app <flow|chatgpt|higgsfield> --kind <video|image|talking> --prompt "..."` and show its steps; the user makes the file in the app and sends it back. Then record it with `handoff.py import <file> --app ... --kind ... --prompt "..."` so QA adds the AI label (Higgsfield: add `--commercial` only when the user's plan includes commercial rights). Google Flow is free with a Google account (50 credits a day: Veo 3.1 video with sound, Nano Banana Pro images), so it comes before the shared free Spaces. Never sign in or spend credits for the user.
+
 ## Steps
 
 1. **Pick the route without asking.** Read the brief profile's `autopilot.ai_media`, else `settings/studio.autopilot.ai_media` (default `ask`; client projects default to `free`):

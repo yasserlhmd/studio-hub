@@ -14,7 +14,8 @@ then free with a key or account, then free with nothing. The free candidate at t
 Inventory (written by the setup skill, names only, never secret values):
   {"tools": ["mcp__Composio__...", "mcp__Hugging_Face__..."], "toolkits": ["instagram", "kaggle"],
    "env": ["GROQ_API_KEY"], "types": ["Design", "Docs"], "skills": ["docx", "pptx"],
-   "paid": ["canva"], "paid_mode": "ask", "device": "phone"}
+   "paid": ["canva"], "accounts": ["google_flow"], "paid_mode": "ask", "device": "phone"}
+  accounts: free app accounts the user said they use (no API), for hand-off routes.
 Environment variable names that are set are added automatically (values are never read or printed).
 """
 import argparse
@@ -40,7 +41,7 @@ def inventory(inv=None):
     env = set(inv.get("env") or [])
     env |= {k for k in os.environ if k.isupper() and os.environ.get(k)}
     inv["env"] = sorted(env)
-    for k in ("tools", "toolkits", "types", "skills", "paid"):
+    for k in ("tools", "toolkits", "types", "skills", "paid", "accounts"):
         inv[k] = [str(x) for x in (inv.get(k) or [])]
     inv["paid_mode"] = str(inv.get("paid_mode") or os.environ.get("CS_PAID") or "ask").lower()
     return inv
@@ -60,6 +61,7 @@ def available(cand, inv):
         "a": lambda v: any(_norm(x) in {_norm(k) for k in inv["types"]} for x in v),
         "s": lambda v: any(any(_norm(x) in _norm(k) for k in inv["skills"]) for x in v),
         "paid": lambda v: _norm(v) in {_norm(k) for k in inv["paid"]},
+        "acct": lambda v: any(_norm(x) in {_norm(k) for k in inv["accounts"]} for x in v),
     }
     if not d:
         return False, "no detect rule"
