@@ -1,6 +1,6 @@
 ---
 name: growth-team
-description: Content Studio growth team: Accounts Manager, Social Media Expert and Ad Buyer under a Studio Director. Routes work, memos, growth meeting. "ad buyer:", "ask the expert", "team", "فريق النمو".
+description: Content Studio growth team: Accounts Manager, Social Media Expert, Ad Buyer under a Studio Director. Routes work, memos, meetings, morning brief. "ad buyer:", "team", "morning brief", "فريق النمو".
 ---
 
 # Growth team: a small company that works for the user
@@ -14,6 +14,7 @@ References in this skill's folder:
 - `references/accounts-manager.md`, `references/social-media-expert.md`, `references/ad-buyer.md`: the three job descriptions.
 - `references/memos.md`: how team members call each other and the Owner.
 - `references/growth-meeting.md`: the weekly growth meeting and the one-page growth brief.
+- `references/morning-brief.md`: the daily morning brief (schedule, snapshot, `scripts/morning_brief.py`, delivery).
 
 Each head also exists as an agent of this plugin (`accounts-manager`, `social-media-expert`, `ad-buyer`) for work that should run on its own, away from the main chat.
 
@@ -25,6 +26,7 @@ Each head also exists as an agent of this plugin (`accounts-manager`, `social-me
 4. **Guard the Owner's attention.** Pass a question to the Owner only under the rules in `references/memos.md` (money, public posting or replies not yet approved, brand risk, a real choice between options, facts only the Owner has, a goal off track). Batch them: at most three questions in one message, each with tap options.
 5. **Resolve conflicts.** If two heads disagree (for example the Expert wants to post more while Accounts sees the team cannot keep up), decide using the profile's goal, or put both options to the Owner in one question.
 6. **Run the growth meeting** weekly or when asked ("team meeting", "growth plan", "how are we doing"), per `references/growth-meeting.md`.
+7. **Send the morning brief** daily at `settings/studio.brief.time` (scheduled task) or when asked ("morning brief", «ملخص الصباح»), per `references/morning-brief.md`: three numbers, today, one highlight and one watch-out, trend, competitor, next occasion, ads spend when ads run, one action. To turn it on: save `settings/studio.brief = {"time": "07:50", "channels": ["hub", "push"], "telegram_chat": null}` and create the daily scheduled task with push on.
 
 ## Setup (first time the team is used for a profile)
 

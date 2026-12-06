@@ -28,7 +28,7 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
 | `settings/studio.setup` | What the user has and what is missing, the chosen provider per job, and the steps for each missing item (shape in the `setup` skill) | setup |
 | `settings/studio.ai_budget` | `{ "monthly_cap_usd": 5, "spent": { "2026-12": 0.7 } }`: paid AI media spend by month, only written when a paid route runs | ai-media |
-| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.39.1", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
+| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.40.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
 
 The user never sees paths, ids or JSON. Talk about "your studio", "your brands", "your briefs".
 
@@ -46,7 +46,7 @@ Do this **once per conversation**, then reuse the slug, the active profile, the 
 2. Declare the page's capabilities with exactly:
    `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}, "sample": {}, "tts": {}, "comments": {"composer_only": true}, "downloads": true, "desktop": {}}`
    plus `"mcp": {"servers": [...]}` only when `settings/studio.send_routes` exists (see `references/claude-features.md`).
-3. Write `settings/studio` with `created` set to now, `plugin_version` `0.39.1` and `hub_version` from the first line of `assets/hub.html`.
+3. Write `settings/studio` with `created` set to now, `plugin_version` `0.40.0` and `hub_version` from the first line of `assets/hub.html`.
 4. Tell the user in one line that their studio page is ready and that they can open it any time to see brands and briefs.
 
 ## Keep the page up to date

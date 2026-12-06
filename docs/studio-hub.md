@@ -58,6 +58,10 @@ Post times, extra-format suggestions, 24-hour and 7-day result check-ins, deadli
 - **Series:** your recurring series, their cadence, episodes posted, and the next episode. You can pause or resume each one.
 - **Saved ideas,** strongest first. **Use this** marks one to start, **Dismiss** removes it. Then say "continue".
 
+## Morning brief
+
+Each morning at the time you chose, a short card sits at the top of the **Briefs** tab: yesterday's top numbers against your 7-day average, today's posts and reviews, one highlight and one watch-out, a trend, a competitor move, the next occasion, ads spend when ads run, and one thing to do today. **Hide** clears it for the day. The same three lines arrive as a phone notification (and privately on Telegram if you chose it).
+
 ## Team tab
 
 Your growth team: the org chart (you, the Studio Director, the Accounts Manager, the Social Media Expert, the Ad Buyer and Quality), your goal and ads cap, **Needs you** decisions with tap options (or **Later**), the latest weekly growth brief, an **Ads across platforms** table with spend against your cap, and the notes the team is working on. See [Tutorial 19](tutorials/19-growth-team.md).

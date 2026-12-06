@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.40.0: morning brief
+
+- New daily morning brief (Studio Director, `growth-team` `references/morning-brief.md`, `scripts/morning_brief.py`): yesterday's top 3 numbers against your 7-day average, your best post, today's posts, reviews, inbox and decisions, one highlight and one watch-out, a trend, a competitor move, the next occasion, ads spend when ads run, and one recommended action. A quiet day is two lines. Every number has its source.
+- Runs as a scheduled task at your chosen time (default 7:50 am) with a 3-line phone notification, an optional private Telegram message from your own bot, and a card at the top of the Studio Hub's Briefs tab (Hide for the day). English or Arabic. It only reads: never posts, replies or spends.
+- New job in the chain of command: `daily_brief`.
+
 ## 0.39.1: keeping order
 
 - Every job run records its doer in the brief (`blocks.<step>.tools`: job, doer, tier, why). Only three reasons may change the doer: it failed twice, it does not fit this piece, or the user asked.

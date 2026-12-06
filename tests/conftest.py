@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-for sub in ("captions", "clipper", "voiceover", "production", "qa", "analytics", "repurpose", "shotlist", "product-ad", "ai-media", "setup", "inspiration", "voice-lab", "character-lab"):
+for sub in ("captions", "clipper", "voiceover", "production", "qa", "analytics", "repurpose", "shotlist", "product-ad", "ai-media", "setup", "inspiration", "voice-lab", "character-lab", "growth-team"):
     sys.path.insert(0, str(ROOT / "skills" / sub / "scripts"))
 
 needs_ffmpeg = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")

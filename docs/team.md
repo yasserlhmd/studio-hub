@@ -25,3 +25,7 @@ Under the people sits a company of tools. Every job (37 of them, from captions t
 - **Nothing bought for you:** paid tools only come in by your choice.
 
 Full org chart, RACI and every chain: [`skills/setup/references/tool-org.md`](../skills/setup/references/tool-org.md).
+
+## Morning brief
+
+Every morning the Studio Director sends a one-minute brief: three numbers, today, one highlight and one watch-out, the outside world (trend, competitor, occasion), ads spend when ads run, and one action. It only reads; nothing is posted or spent. Details: `skills/growth-team/references/morning-brief.md`.

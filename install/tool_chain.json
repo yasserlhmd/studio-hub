@@ -53,6 +53,46 @@
    ]
   },
   {
+   "id": "daily_brief",
+   "department": "operations",
+   "section": "records",
+   "name": "Morning brief (daily summary)",
+   "bpmn": "P46",
+   "raci": {
+    "R": "growth-team",
+    "A": "director",
+    "C": [
+     "expert",
+     "ads",
+     "accounts"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "telegram_private",
+     "tier": "free_key",
+     "name": "Private Telegram message from the user's bot (extra channel)",
+     "detect": {
+      "t": [
+       "telegram"
+      ]
+     },
+     "fits": "the user chose Telegram and pressed Start on the bot"
+    },
+    {
+     "id": "scheduled_push_hub",
+     "tier": "free",
+     "name": "Scheduled task with push, saved on the hub",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
    "id": "tool_routing",
    "department": "operations",
    "section": "tools_desk",

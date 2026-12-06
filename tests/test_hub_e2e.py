@@ -553,3 +553,15 @@ def test_more_hooks_appends(cpage):
         pytest.skip("no brief with hooks to pick in seed")
     btn.first.click()
     cpage.wait_for_function("JSON.stringify(window.__writes).includes('Hook A')")
+
+
+def test_morning_brief_card(page):
+    page.wait_for_selector("#morning .mb")
+    txt = page.inner_text("#morning")
+    assert "Good morning" in txt and "Answer the urgent message" in txt and "KWD" in txt and "Arabic Language Day" in txt
+    html = page.inner_html("#morning")
+    assert "<img src=x" not in html and "<script>" not in html and 'href="javascript' not in html
+    page.click("button[data-a=mb-hide]")
+    assert page.inner_html("#morning") == ""
+    page.click("#tTeam")
+    assert "Answer the urgent" not in page.inner_text("#teamView")

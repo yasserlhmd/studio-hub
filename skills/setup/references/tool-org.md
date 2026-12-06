@@ -47,6 +47,7 @@ RACI: **R** responsible (the skill that does it), **A** accountable (the role th
 | Job | R | A | C | I | Chain of command (first available that fits) |
 |---|---|---|---|---|---|
 | Studio Hub records and dashboard (`hub_records`) | `studio-hub` | Studio Director |  | Owner | Studio Hub artifact with its database (Free) > Briefs kept in chat and as files (Free) |
+| Morning brief (daily summary) (`daily_brief`) | `growth-team` | Studio Director | Social Media Expert, Ad Buyer, Accounts Manager | Owner | Private Telegram message from the user's bot (Free (key)) *if the user chose Telegram and pressed Start on the bot* > Scheduled task with push, saved on the hub (Free) |
 | Tool inventory and chain of command (`tool_routing`) | `setup` | Studio Director | `qa` | Owner | install/route.py with the setup inventory (Free) |
 | Reminders and scheduled runs (`scheduling`) | `publish` | Accounts Manager |  | Owner | Phone calendar tools in the Claude app (Free) > Claude scheduled tasks (Free) > Time written in the post pack (Free) |
 | GPU time for open models (`gpu`) | `ai-media` | Studio Director |  | Owner | Hugging Face PRO or Modal (Paid) > Kaggle GPU (about 30 h a week) (Free (key)) > Hugging Face Spaces (free account minutes) (Free (key)) > CPU in Claude's workspace or the user's computer (Free) |

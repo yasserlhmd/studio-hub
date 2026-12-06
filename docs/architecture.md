@@ -42,6 +42,7 @@ Owner intention -> 1 Intake -> Route?
 35 Occasions: 90-day list -> owner plans / skips -> prep-by date -> brief (back to 1)
 17 Competitors: search + owner list -> monthly study -> snapshots -> moves -> suggestions (idea / stand apart / respond)
 Memos: heads <-> heads; to owner only for money, going public, risk, real choices, owner-only facts, goal off track
+Daily 7:50 morning brief (scheduled) -> snapshot from hub + connectors -> 3 numbers, today, highlight / watch, trend, competitor, occasion, ads spend, one action -> hub card + push + private Telegram (reads only)
 Weekly growth meeting -> reports from each head -> growth brief (Data or Slides artifact) -> owner decisions -> heads act
 Brainstorms, pillars, series and campaign plans -> Whiteboard artifact (optional) -> picks to ideas/
 Any job -> read saved doer -> run -> fails twice? step down the chain, tell the owner, re-route
