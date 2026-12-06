@@ -118,7 +118,7 @@ def character_svg(c, cid):
 
 
 def wav_env(path, fps):
-    """Mouth openness per video frame (0 to 1) from a WAV file, and its length in seconds."""
+    """Per video frame: mouth openness (0 to 1) and shape (-1 round "o/u" to 1 wide "e/i/s"), from a WAV file."""
     import wave
     import numpy as np
     with wave.open(str(path), "rb") as w:
@@ -132,33 +132,71 @@ def wav_env(path, fps):
         a = a.reshape(-1, ch).mean(axis=1)
     hop = max(1, int(sr / fps))
     frames = max(1, len(a) // hop)
-    rms = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) for i in range(frames)])
+    rms, cen = np.zeros(frames), np.zeros(frames)
+    freqs = np.fft.rfftfreq(hop, 1 / sr)
+    for i in range(frames):
+        seg = a[i * hop:(i + 1) * hop]
+        rms[i] = np.sqrt(np.mean(seg ** 2))
+        mag = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
+        cen[i] = float((freqs * mag).sum() / (mag.sum() + 1e-9))
     ref = np.percentile(rms, 95) or 1.0
     env = np.clip(rms / ref, 0, 1)
     env = np.convolve(env, [0.25, 0.5, 0.25], mode="same")
     env[env < 0.12] = 0
-    return [round(float(x), 2) for x in env], len(a) / sr
+    voiced = cen[env > 0]
+    mid = float(np.median(voiced)) if len(voiced) else 1500.0
+    shape = np.clip((cen - mid) / (mid + 1e-9) * 2.5, -1, 1) * (env > 0)
+    shape = np.convolve(shape, [0.25, 0.5, 0.25], mode="same")
+    return [[round(float(x), 2), round(float(y), 2)] for x, y in zip(env, shape)], len(a) / sr
 
 
 def speak(text, voice, out):
-    """Make a line's audio with a free offline voice: {"engine": "espeak", "voice": "mb-ar1", "pitch": 50, "speed": 150}."""
-    v = voice or {}
+    """A line's audio from a free voice. voice = {"engine": "piper|espeak", "voice": "ar_JO-kareem-medium", "pitch": 1.0, "speed": 1.0}.
+    Piper (natural, offline; fetched from Hugging Face or its GitHub mirror) first, espeak-ng draft voice as the fallback.
+    `pitch` above 1 raises the voice (a second host from the same model); for espeak, pitch is 0 to 99."""
+    v = dict(voice or {})
+    out = Path(out)
+    engine = v.get("engine") or ("espeak" if str(v.get("voice", "")).startswith("mb-") else "piper")
+    if engine == "piper":
+        try:
+            import sys
+            sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "voiceover" / "scripts"))
+            import voiceover
+            raw = out.with_suffix(".raw.wav")
+            voiceover.synth_piper(str(text), v.get("voice", "ar_JO-kareem-medium"), raw, float(v.get("speed", 1.0)))
+            f = float(v.get("pitch", 1.0) or 1.0)
+            if abs(f - 1.0) > 0.01:
+                filt = f"rubberband=pitch={f:.3f}:formant=shifted" if _has_filter("rubberband") else f"asetrate=22050*{f:.3f},aresample=22050,atempo={1 / f:.3f}"
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", filt, str(out)], check=True)
+            else:
+                raw.replace(out)
+            return out
+        except Exception as e:  # fall back to the draft voice, and say so
+            print(f"note: natural voice unavailable ({str(e)[:100]}); using the espeak-ng draft voice", flush=True)
+            v = {"voice": "mb-ar1" if ARABIC.search(str(text)) else "en", "pitch": 50, "speed": 150}
     exe = shutil.which("espeak-ng") or shutil.which("espeak")
     if not exe:
-        raise SystemExit("no voice engine: give each line an audio file, or install espeak-ng (and mbrola voices)")
-    cmd = [exe, "-v", str(v.get("voice", "ar")), "-s", str(int(v.get("speed", 150))), "-p", str(int(v.get("pitch", 50))), "-w", str(out), str(text)]
+        raise SystemExit("no voice engine: give each line an audio file, or install piper-tts or espeak-ng")
+    p = v.get("pitch", 50)
+    p = int(p * 50) if isinstance(p, float) and p < 3 else int(p)
+    cmd = [exe, "-v", str(v.get("voice", "ar")), "-s", str(int(v.get("speed", 150) if v.get("speed", 150) > 3 else 150)), "-p", str(p), "-w", str(out), str(text)]
     subprocess.run(cmd, check=True, capture_output=True)
     return out
+
+
+def _has_filter(name):
+    try:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True, timeout=20)
+        return f" {name} " in r.stdout
+    except Exception:
+        return False
 
 
 def talk_html(sc, start, W, H, th, cast):
     """Presenter or dialogue scene. Lines carry _t0, _t1 and _env (index into window.__env) set by build()."""
     lines = sc["_lines"]
-    who = []
-    for ln in lines:
-        if ln["speaker"] not in who:
-            who.append(ln["speaker"])
-    who = who[:2]
+    order = list(cast)
+    who = sorted({ln["speaker"] for ln in lines}, key=lambda k: order.index(k) if k in order else 99)[:2]
     chars = []
     for j, sp in enumerate(who):
         c = cast.get(sp, {})
@@ -348,9 +386,9 @@ SEEK_JS = """(t) => {
   document.querySelectorAll('.drw svg *').forEach(e => { if (!e.getAttribute('pathLength')) e.setAttribute('pathLength', '1'); });
   for (const [id, segs] of Object.entries(window.__talk || {})) {
     const el = document.getElementById(id); if (!el) continue;
-    let e = 0, on = false;
-    for (const g of segs) { if (t >= g[0] && t < g[1]) { on = true; const env = window.__env[g[2]] || []; e = env[Math.floor((t - g[0]) * window.__fps)] || 0; } }
-    const mo = el.querySelector('.mo'); mo.setAttribute('ry', (2 + e * 15).toFixed(1)); mo.setAttribute('rx', (11 + e * 3).toFixed(1));
+    let e = 0, sh = 0, on = false;
+    for (const g of segs) { if (t >= g[0] && t < g[1]) { on = true; const env = window.__env[g[2]] || []; const v = env[Math.floor((t - g[0]) * window.__fps)] || [0, 0]; e = v[0]; sh = v[1]; } }
+    const mo = el.querySelector('.mo'); mo.setAttribute('ry', (2 + e * (15 - Math.max(0, sh) * 6)).toFixed(1)); mo.setAttribute('rx', (11 + e * 2 + sh * e * 7).toFixed(1));
     const seed = id.length * 977 + id.charCodeAt(id.length - 1) * 131;
     const blink = ((t * 1000 + seed) % 3700) < 130;
     el.querySelector('.eyes').setAttribute('transform', blink ? 'translate(0,94) scale(1,.1) translate(0,-94)' : '');
@@ -419,11 +457,10 @@ def build(story, timings=None):
                 raise SystemExit("a dialogue scene needs lines")
             t = start + 0.5
             s["_lines"], s["_cast"], s["_idx"] = [], cast, i
-            who = []
+            order = list(cast)
+            who = sorted({str(x.get("speaker") or next(iter(cast), "host")) for x in lines}, key=lambda k: order.index(k) if k in order else 99)
             for ln in lines:
                 sp = str(ln.get("speaker") or next(iter(cast), "host"))
-                if sp not in who:
-                    who.append(sp)
                 wav = ln.get("audio")
                 if not wav:
                     wav = speak(ln.get("say") or ln.get("text", ""), (cast.get(sp) or {}).get("voice"), tmpdir / f"l{i}_{len(envs)}.wav")

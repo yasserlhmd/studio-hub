@@ -52,10 +52,35 @@ def ensure_voice(voice):
     loc, name, q = voice.split("-", 2)
     url = HF.format(lang=loc.split("_")[0], loc=loc, name=name, q=q, voice=voice)
     VOICES_DIR.mkdir(parents=True, exist_ok=True)
-    for u, dst in ((url, onnx), (url + ".json", cfg)):
-        with urllib.request.urlopen(u, timeout=120) as r:
-            dst.write_bytes(r.read())
+    try:
+        for u, dst in ((url, onnx), (url + ".json", cfg)):
+            with urllib.request.urlopen(u, timeout=120) as r:
+                dst.write_bytes(r.read())
+    except Exception as first:  # Hugging Face unreachable: same voice from the sherpa-onnx GitHub mirror
+        try:
+            mirror_voice(voice, onnx, cfg)
+        except Exception as second:
+            raise RuntimeError(f"voice download failed: {str(first)[:80]}; mirror: {str(second)[:80]}")
     return onnx
+
+
+MIRROR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-{voice}.tar.bz2"
+
+
+def mirror_voice(voice, onnx, cfg):
+    """Fetch a Piper voice from the sherpa-onnx GitHub release (same model files, mirrored)."""
+    import io
+    import tarfile
+    with urllib.request.urlopen(MIRROR.format(voice=voice), timeout=300) as r:
+        data = r.read()
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:bz2") as tf:
+        for m in tf.getmembers():
+            base = m.name.rsplit("/", 1)[-1]
+            if base in (onnx.name, cfg.name) and m.isfile():
+                f = tf.extractfile(m)
+                (onnx if base == onnx.name else cfg).write_bytes(f.read())
+    if not (onnx.exists() and cfg.exists()):
+        raise RuntimeError("voice files not found in the mirror archive")
 
 
 _VOICES = {}

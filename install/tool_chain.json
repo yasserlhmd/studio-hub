@@ -1038,7 +1038,7 @@
     {
      "id": "piper",
      "tier": "free",
-     "name": "Piper voices offline",
+     "name": "Piper voices offline (from Hugging Face or its GitHub mirror)",
      "detect": {
       "b": true
      }

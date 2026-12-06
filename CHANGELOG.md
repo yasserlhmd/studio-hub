@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.42.0: natural voices without Hugging Face, better mouths
+
+- Free natural voices even where Hugging Face is blocked: Piper voices now download from the sherpa-onnx GitHub mirror when huggingface.co is unreachable (same model files). Arabic Kareem, plus the English voices, run offline on CPU.
+- Talking characters use the natural voice by default and fall back to the draft voice with a note. A second host can share one voice model at a higher pitch (`"pitch": 1.3`).
+- Mouth shapes now follow the sound, not just the loudness: round for "o/u", wide for "e/i/s", open for loud vowels.
+- Hosts keep their seats across scenes (cast order).
+
 ## 0.41.0: talking characters, presenters and podcasts
 
 - Cartoon and anime characters that speak: `presenter` (one host to camera) and `dialogue` (two hosts talking like a podcast or chat) scenes in `animate.py`. Original characters drawn in code (hair styles include hijab and ghutra), with lip sync from each line's audio, blinking, a slight head move, the active speaker highlighted, and captions with names. Mix them with kinetic text, counters, charts and lists. Free, no GPU, no account.

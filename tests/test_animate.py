@@ -117,3 +117,29 @@ def test_presenter_video_has_voice_track(tmp_path):
     st = {"size": "360x640", "fps": 8, "cast": {"h": {"name": "H"}}, "scenes": [{"type": "presenter", "speaker": "h", "text": "hi", "audio": a}]}
     res = an.render(st, tmp_path / "p.mp4")
     assert res["audio"] == "voices"
+
+
+def test_piper_voice_falls_back_to_github_mirror(tmp_path, monkeypatch):
+    import io
+    import tarfile
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "voiceover" / "scripts"))
+    import voiceover as vo
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:bz2") as tf:
+        for name, data in (("vits-piper-ar_JO-kareem-medium/ar_JO-kareem-medium.onnx", b"onnx"), ("vits-piper-ar_JO-kareem-medium/ar_JO-kareem-medium.onnx.json", b"{}")):
+            ti = tarfile.TarInfo(name)
+            ti.size = len(data)
+            tf.addfile(ti, io.BytesIO(data))
+    seen = []
+
+    def fake(url, timeout=0):
+        seen.append(url)
+        if "huggingface" in url:
+            raise OSError("blocked")
+        return io.BytesIO(buf.getvalue())
+    monkeypatch.setattr(vo, "VOICES_DIR", tmp_path)
+    monkeypatch.setattr(vo.urllib.request, "urlopen", fake)
+    onnx = vo.ensure_voice("ar_JO-kareem-medium")
+    assert onnx.read_bytes() == b"onnx" and any("github.com/k2-fsa" in u for u in seen)
