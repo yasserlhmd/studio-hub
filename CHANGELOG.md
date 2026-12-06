@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.40.1: the radar serves your content, and crisis mode is yours
+
+- Trend radar now focuses on your world: your own results, competitors, niche trends, upcoming occasions and events, and questions from your comments. General news appears only as an **idea spark** when it gives your pillars a helpful angle (for example practical tips or a calm mindset), never as a headline list.
+- New `spark` verdict with care rules: help, never exploit; no humour, sales, blame, politics or fear around serious news.
+- Content first, always: the studio's only purpose is content. News is only material for posts; nothing reacts to it in any other way. Crisis mode is only your switch: the radar never turns it on, holds posts or asks about the news.
+
 ## 0.40.0: morning brief
 
 - New daily morning brief (Studio Director, `growth-team` `references/morning-brief.md`, `scripts/morning_brief.py`): yesterday's top 3 numbers against your 7-day average, your best post, today's posts, reviews, inbox and decisions, one highlight and one watch-out, a trend, a competitor move, the next occasion, ads spend when ads run, and one recommended action. A quiet day is two lines. Every number has its source.
