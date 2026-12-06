@@ -1,6 +1,6 @@
 ---
 name: growth-team
-description: Content Studio growth team: Accounts Manager, Social Media Expert, Ad Buyer under a Studio Director. Routes work, memos, meetings, morning brief. "ad buyer:", "team", "morning brief", "فريق النمو".
+description: Content Studio growth team: Accounts Manager, Social Media Expert, Ad Buyer under a Studio Director. Routes work, memos, meetings, daily brief. "ad buyer:", "team", "morning brief", "فريق النمو".
 ---
 
 # Growth team: a small company that works for the user
