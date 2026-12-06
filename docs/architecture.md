@@ -31,7 +31,7 @@ Owner intention -> 1 Intake -> Route?
 -> 4 Research + scripting (long scripts also as a Docs artifact for comments) -> owner approves -> Real footage?
    yes -> 5 Shot list + footage check -> owner films (long recordings -> 20 Clipper)
 -> 6 Production (+ talking cartoon or anime presenters and two-host podcasts with lip sync; animate.py motion from code: kinetic text, counters, charts, drawings; cutouts, 23 free stock, 24 AI media; editable Design / Slides artifact beside the rendered files) -> 6d Cinema finish -> 6e Motion graphics
-   -> speech? 19 Captions | narrated? 21 Voiceover (32 Voice lab) -> 19 | on screen? 33 Character lab (consent)
+   -> speech? 19 Captions | narrated? 21 Voiceover (32 Voice lab) -> 19 | on screen? 33 Character lab (consent; optional paid animators: Hedra, Kling Avatar, Veo 3.1, HeyGen, only when the user connects them)
 -> 7 Repurpose -> 8 QA gate (fix loop to 6)
 -> 9 Review ahead of time (final version to the owner >= review lead before the slot, default 24 h; feedback loop; not approved 1 h before -> move slot)
 -> Crisis mode on? yes: hold | no -> 10 Publish (connected channel, 1 h heads-up "hold") or post pack -> posted

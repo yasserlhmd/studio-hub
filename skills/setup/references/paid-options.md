@@ -30,6 +30,10 @@ Run `advisor.py matrix --device <device>` and show, per process: what it adds on
 | Captions | `captions.py ... --engine scribe` (ElevenLabs Scribe v2) |
 | Cloned voice | `voicelab.py say ... --route elevenlabs` (the user's own clone in their ElevenLabs account, with a consent record) |
 | AI image, AI video, lip sync | `paid_fal.py image / video / lipsync` (fal, one key for many models) |
+| Talking character from a portrait (real with consent, anime or cartoon) | `paid_hedra.py talk` (Hedra Character-3, up to 4 speakers in one shot, or the Hedra connector), `paid_fal.py avatar` (Kling AI Avatar v2) |
+| Short AI scene with its own speech | `paid_fal.py scene` (Veo 3.1 Lite, 8 seconds at most, so longer episodes are stitched) |
 | Posting with X, analytics, music, design, clipping | through the user's connector or app (Buffer or Metricool, Epidemic Sound, Canva, OpusClip); nothing to install |
+
+For the most natural result, pair a paid voice (ElevenLabs, or the user's own cloned voice) with a paid animator (Hedra or Kling Avatar). Arabic dialect quality is not proven for any of them: test one short line first.
 
 Labels and consent rules do not change with paid tools: AI media still gets the AI label, and a cloned voice or face still needs its consent record.

@@ -8,6 +8,11 @@ runs, downloads the result and records the spend.
   python paid_fal.py image  --ref me.png --prompt "the same person at a cafe" --out work/paid [--yes]
   python paid_fal.py video  --image shot.png --prompt "slow push in" --seconds 5 --out work/paid [--yes]
   python paid_fal.py lipsync --video face.mp4 --audio speech.wav --out work/paid [--yes]
+  python paid_fal.py avatar --image face.png --audio line.wav --out work/paid [--pro] [--yes]
+  python paid_fal.py scene --image still.png --prompt "two people talk: ..." --seconds 8 --out work/paid [--yes]
+
+avatar: Kling AI Avatar v2 turns one portrait (real, anime or cartoon) and a voice into a talking clip.
+scene: Veo 3.1 Lite animates a still into a short scene with its own sound and speech (8 seconds at most).
 
 Setup: a fal account with credit, and FAL_KEY set on your computer (never in the chat).
 Models can be swapped with --model when fal adds better ones; prices are estimates, fal bills the exact amount.
@@ -34,6 +39,11 @@ PRESETS = {
               "what": "Kling turns a still into a real moving shot"},
     "lipsync": {"model": "fal-ai/sync-lipsync", "usd": 0.05, "unit": "second",
                 "what": "Sync moves the mouth to your audio with sharp lips and teeth"},
+    "avatar": {"model": "fal-ai/kling-video/ai-avatar/v2/standard", "usd": 0.0562, "unit": "second",
+               "pro": "fal-ai/kling-video/ai-avatar/v2/pro", "pro_usd": 0.115,
+               "what": "Kling Avatar makes one portrait (real, anime or cartoon) talk with your voice, head and face moving"},
+    "scene": {"model": "fal-ai/veo3.1/lite/image-to-video", "usd": 0.05, "unit": "second",
+              "what": "Veo 3.1 animates a still into a scene with its own camera, sound and spoken lines"},
 }
 QUEUE = "https://queue.fal.run"
 
@@ -98,11 +108,13 @@ def duration(path):
         return 0.0
 
 
-def quote(kind, units, model=None):
+def quote(kind, units, model=None, pro=False):
     p = PRESETS[kind]
-    usd = round(p["usd"] * max(1, units), 2)
-    return {"paid": True, "kind": kind, "model": model or p["model"], "estimated_usd": usd,
-            "unit": f"about ${p['usd']} per {p['unit']}", "what": p["what"], "budget": advisor.allowed(usd)}
+    rate = p["pro_usd"] if pro and p.get("pro") else p["usd"]
+    usd = round(rate * max(1, units), 2)
+    m = model or (p["pro"] if pro and p.get("pro") else p["model"])
+    return {"paid": True, "kind": kind, "model": m, "estimated_usd": usd,
+            "unit": f"about ${rate} per {p['unit']}", "what": p["what"], "budget": advisor.allowed(usd)}
 
 
 def build(kind, x):
@@ -110,6 +122,13 @@ def build(kind, x):
         return {"prompt": x.prompt, "image_urls": [data_uri(x.ref)], "num_images": 1}, 1
     if kind == "video":
         return {"prompt": x.prompt, "image_url": data_uri(x.image), "duration": str(x.seconds)}, x.seconds
+    if kind == "avatar":
+        secs = duration(x.audio) or 10
+        return {"image_url": data_uri(x.image), "audio_url": data_uri(x.audio), "prompt": x.prompt or "."}, secs
+    if kind == "scene":
+        secs = max(4, min(8, x.seconds))
+        return {"prompt": x.prompt, "image_url": data_uri(x.image), "duration": f"{secs}s",
+                "generate_audio": True, "resolution": "720p"}, secs
     secs = duration(x.audio) or 10
     return {"video_url": data_uri(x.video), "audio_url": data_uri(x.audio)}, secs
 
@@ -121,12 +140,16 @@ def main():
     v = sub.add_parser("video"); v.add_argument("--image", required=True); v.add_argument("--prompt", required=True)
     v.add_argument("--seconds", type=int, default=5)
     s = sub.add_parser("lipsync"); s.add_argument("--video", required=True); s.add_argument("--audio", required=True)
-    for p in (i, v, s):
+    a = sub.add_parser("avatar"); a.add_argument("--image", required=True); a.add_argument("--audio", required=True)
+    a.add_argument("--prompt", default=""); a.add_argument("--pro", action="store_true")
+    c = sub.add_parser("scene"); c.add_argument("--image", required=True); c.add_argument("--prompt", required=True)
+    c.add_argument("--seconds", type=int, default=8)
+    for p in (i, v, s, a, c):
         p.add_argument("--out", required=True); p.add_argument("--model"); p.add_argument("--yes", action="store_true")
         p.add_argument("--profile")
     x = ap.parse_args()
     payload, units = build(x.cmd, x)
-    q = quote(x.cmd, units, x.model)
+    q = quote(x.cmd, units, x.model, getattr(x, "pro", False))
     if not x.yes or q["budget"]["blocked"]:
         print(json.dumps(dict(q, status="quote only: show the price and ask the user"), ensure_ascii=False))
         return

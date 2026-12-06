@@ -87,7 +87,9 @@ def allowed(usd, path=None):
 
 
 def has_keys(p):
-    return all(os.environ.get(k) for k in p["paid"].get("env", []))
+    env = p["paid"].get("env", [])
+    test = any if p["paid"].get("env_any") else all
+    return test(os.environ.get(k) for k in env) if env else True
 
 
 DEVICES = ("phone", "computer", "cloud_chat")

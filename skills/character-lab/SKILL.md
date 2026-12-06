@@ -55,7 +55,7 @@ For a **real or photoreal AI person** (the user, a consenting person, or a new A
 
 ## Paid boost (optional)
 
-Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest talking_character`).
+Paid options built in, each off until the user connects it: Hedra Character-3 (connector or `HEDRA_API_KEY`, up to 4 speakers facing each other), Kling AI Avatar v2 and Veo 3.1 scenes (`FAL_KEY`), HeyGen. They animate a designed portrait (anime, cartoon or a consenting real person) to the voice track; the script, character design and voices stay ours. Free routes first. Suggest the paid option only on a real trigger, with the price and why, and run it only after a yes: see `../setup/references/paid-options.md` (`../production/scripts/advisor.py suggest talking_character`).
 
 ## Free Spaces through the Hugging Face connector
 

@@ -122,3 +122,71 @@ def test_matrix_and_device_aware_suggestion(monkeypatch):
     assert all(isinstance(r["adds_on_device"], str) for r in m["rows"]) and "optional" in m["decide"]
     s = A.suggest("talking_character", ["more_than_3_clips_a_week"], device="phone")
     assert "phone" in s["adds_on_device"].lower() and s["reach"]
+
+
+def test_avatar_and_scene_quotes(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("CS_HOME", str(tmp_path))
+    img = tmp_path / "f.png"
+    img.write_bytes(b"png")
+    monkeypatch.setattr(F, "duration", lambda p: 10.0)
+    aud = tmp_path / "a.wav"
+    aud.write_bytes(b"wav")
+    monkeypatch.setattr(sys, "argv", ["paid_fal.py", "avatar", "--image", str(img), "--audio", str(aud), "--out", str(tmp_path / "o")])
+    F.main()
+    q = json.loads(capsys.readouterr().out)
+    assert q["status"].startswith("quote only") and q["model"].endswith("ai-avatar/v2/standard") and q["estimated_usd"] == 0.56
+    monkeypatch.setattr(sys, "argv", ["paid_fal.py", "avatar", "--image", str(img), "--audio", str(aud), "--pro", "--out", str(tmp_path / "o")])
+    F.main()
+    assert json.loads(capsys.readouterr().out)["model"].endswith("/v2/pro")
+    payload, secs = F.build("scene", type("X", (), {"prompt": "p", "image": str(img), "seconds": 20})())
+    assert secs == 8 and payload["generate_audio"] and payload["duration"] == "8s"
+    assert not (tmp_path / "o").exists()
+
+
+def test_hedra_quote_payload_and_flow(tmp_path, monkeypatch, capsys):
+    import paid_hedra as H
+    monkeypatch.setenv("CS_HOME", str(tmp_path))
+    img = tmp_path / "f.png"
+    img.write_bytes(b"png")
+    aud = tmp_path / "a.wav"
+    aud.write_bytes(b"wav")
+    monkeypatch.setattr(H, "duration", lambda p: 20.0)
+    monkeypatch.setattr(sys, "argv", ["paid_hedra.py", "talk", "--image", str(img), "--audio", str(aud), "--out", str(tmp_path / "o")])
+    H.main()
+    q = json.loads(capsys.readouterr().out)
+    assert q["status"].startswith("quote only") and q["estimated_usd"] == 1.0
+    ref = {"source": "url", "url": "u"}
+    two = H.payload(ref, [ref, ref], [[0.3, 0.4], [0.7, 0.4]], "", "9:16", "720p")
+    assert isinstance(two["input"]["audio"], list) and len(two["input"]["bounding_box_target"]) == 2
+    try:
+        H.payload(ref, [ref, ref], [], "", "9:16", "720p")
+        assert False
+    except ValueError:
+        pass
+    calls = []
+
+    def http(url, key, body=None, method="GET", raw=None, ctype=None):
+        calls.append(url)
+        if method == "POST" and url.endswith("/files"):
+            return {"url": "https://h/file"}
+        if method == "POST":
+            return {"job_id": "j1", "status_url": "s", "result_url": "r"}
+        if url == "s":
+            return {"status": "COMPLETED"}
+        return {"outputs": [{"url": "https://h/out.mp4"}]}
+    assert H.upload(img, "k", http=http) == {"source": "url", "url": "https://h/file"}
+    assert H.run({"input": {}}, "k", http=http, sleep=lambda s: None) == "https://h/out.mp4"
+    assert calls[1] == "https://api.hedra.com/v3/models/hedra-character-3"
+
+
+def test_talking_chain_has_paid_options_first():
+    sys.path.insert(0, str(ROOT / "install"))
+    import route as R
+    job = next(j for j in R.load()["jobs"] if j["id"] == "talking_character")
+    ids = [c["id"] for c in job["chain"]]
+    assert ids[:5] == ["hedra_connector", "hedra", "kling_avatar", "heygen", "veo_scene"]
+    inv = R.inventory({"env": []})
+    inv["env"] = []
+    assert R.route(job, inv)["use"]["id"] in ("code_puppet", "moving_still")
+    inv["env"] = ["FAL_KEY"]
+    assert R.route(job, inv)["use"]["id"] == "kling_avatar"

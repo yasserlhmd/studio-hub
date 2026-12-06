@@ -72,22 +72,25 @@
    "name": "Talking character and lip sync",
    "free": "LeapTalk Space (free account), LatentSync on a free Kaggle GPU, moving still",
    "paid": {
-    "name": "HeyGen API lip sync (your own audio)",
-    "price": "about $0.84 a minute (Speed) or $1.74 (Precision)",
-    "unit_usd": 0.84,
-    "unit": "video minute",
+    "name": "Hedra Character-3 (or Kling AI Avatar on fal, HeyGen)",
+    "price": "Hedra plans $20 to $100 a month, or API by the second; Kling Avatar on fal about $0.06 a second ($0.115 Pro); HeyGen about $0.84 a minute",
+    "unit_usd": 0.06,
+    "unit": "video second",
     "env": [
+     "HEDRA_API_KEY",
+     "FAL_KEY",
      "HEYGEN_API_KEY"
     ],
-    "route": "HeyGen connector or API, or paid_fal.py lipsync",
-    "source": "https://magichour.ai/blog/heygen-pricing"
+    "env_any": true,
+    "route": "Hedra connector, paid_hedra.py talk, paid_fal.py avatar or scene, or HeyGen",
+    "source": "https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/standard"
    },
    "triggers": [
     "client_facing_video",
     "more_than_3_clips_a_week",
     "kaggle_hours_low"
    ],
-   "why": "Sharper mouths and teeth than the free models, and minutes instead of a queue, for videos that carry a brand's face.",
+   "why": "Real faces, anime or cartoon portraits that move naturally with the voice (lips, face, head, blinks), and two-person podcasts in one shot, instead of code-drawn characters.",
    "devices": {
     "phone": "Lip-synced presenter videos from the phone through the HeyGen connector; free lip sync needs Kaggle on a computer",
     "computer": "No queue; minutes per video",

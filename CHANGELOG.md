@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.46.0: optional paid talking characters
+
+- Paid animators built in, all off until the user connects one (keys only as environment variables or connector forms):
+  - Hedra Character-3: `paid_hedra.py talk`, or the Hedra connector. One portrait plus the voice, up to 10 minutes and up to 4 speakers in one shot (for podcasts where the hosts face each other).
+  - Kling AI Avatar v2 on fal: `paid_fal.py avatar` (`--pro` for higher quality).
+  - Veo 3.1 Lite on fal: `paid_fal.py scene` makes a scene of up to 8 seconds with its own speech.
+- Talking character chain of command: Hedra connector, Hedra API, Kling Avatar, HeyGen, Veo scene (only for short AI-voiced scenes), then the free routes as before.
+- Every paid run prints a price quote first and only runs with a yes, inside the monthly cap.
+- The paid catalog now lists Hedra, Kling Avatar and HeyGen for talking characters. The advisor accepts any one of several keys.
+
 ## 0.45.0: more natural lip sync and movement
 
 - Lip sync from phonemes: each line's sounds (from espeak-ng with MBROLA voices) are timed to the voice and turned into mouth shapes: lips closed on m/b/p, teeth on f/v, round on o/u/w, wide on e/i/s, open on a. Shapes blend into each other and open with loudness.

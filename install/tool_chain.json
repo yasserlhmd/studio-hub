@@ -1190,6 +1190,36 @@
    },
    "chain": [
     {
+     "id": "hedra_connector",
+     "tier": "paid",
+     "name": "Hedra Character-3 through the Hedra connector (the user's subscription)",
+     "detect": {
+      "c": [
+       "Hedra"
+      ]
+     }
+    },
+    {
+     "id": "hedra",
+     "tier": "paid",
+     "name": "Hedra Character-3 API (paid_hedra.py, up to 4 speakers)",
+     "detect": {
+      "e": [
+       "HEDRA_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "kling_avatar",
+     "tier": "paid",
+     "name": "Kling AI Avatar v2 on fal (paid_fal.py avatar)",
+     "detect": {
+      "e": [
+       "FAL_KEY"
+      ]
+     }
+    },
+    {
      "id": "heygen",
      "tier": "paid",
      "name": "HeyGen lip sync",
@@ -1198,6 +1228,17 @@
        "HEYGEN_API_KEY"
       ]
      }
+    },
+    {
+     "id": "veo_scene",
+     "tier": "paid",
+     "name": "Veo 3.1 scene with its own speech on fal (paid_fal.py scene)",
+     "detect": {
+      "e": [
+       "FAL_KEY"
+      ]
+     },
+     "fits": "a short scene of 8 seconds or less where the AI also makes the voices"
     },
     {
      "id": "hf_lipsync",
