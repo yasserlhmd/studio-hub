@@ -23,7 +23,7 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `watch/<brand-id>` | Competitors (found by search and named by the user) and creators: studies, snapshots, moves, findings and suggestions (shape in the `creator-watch` skill) | creator-watch, the page (suggestions) |
 | `boards/<board-id>` | Inspiration boards: references, palette, patterns, applied or draft (shape in the `inspiration` skill) | inspiration |
 | `series/<series-id>` | Recurring series plans and episodes (shape in the `series` skill) | series |
-| `settings/crisis` | Crisis mode: `{ "active", "reason", "since", "review_at", "set_by", "sources" }` | the page or the user in chat only (never the trend radar) |
+| `settings/crisis` | Crisis mode, switched only by the user: `{ "active", "reason", "since", "review_at", "set_by", "sources", "manual_only" }` | the page, the user in chat |
 | `settings/studio.send_routes` | Channel to connector tool call for the page's **Send now** button (rules in `references/claude-features.md`) | community |
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
 | `settings/studio.setup` | What the user has and what is missing, the chosen provider per job, and the steps for each missing item (shape in the `setup` skill) | setup |

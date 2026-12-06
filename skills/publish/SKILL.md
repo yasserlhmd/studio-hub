@@ -58,7 +58,7 @@ Teams that keep a Postiz calendar (optional, free when self-hosted): after appro
 
 ## Step 4a: Reminder at the posting time (when Claude does not post)
 
-First read `settings/crisis`. If `active` is true and the brief's motive is sell, engage or inspire (or its tone is playful), do not set a reminder: tell the user in one line that the post is on hold because of crisis mode, keep `status: scheduled`, and set `blocks.publish.on_hold = "crisis"`. When crisis mode ends or the user says to post anyway, remove `on_hold` and continue with this step.
+First read `settings/crisis` (only the user switches it; news alone never does). If `active` is true and the brief's motive is sell, engage or inspire (or its tone is playful), do not set a reminder: tell the user in one line that the post is on hold because of crisis mode, keep `status: scheduled`, and set `blocks.publish.on_hold = "crisis"`. When crisis mode ends or the user says to post anyway, remove `on_hold` and continue with this step.
 
 
 Use the first that is available, and tell the user which one in one line:

@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.40.1: content first
+## 0.40.1: the radar serves your content, and crisis mode is yours
 
-- The trend radar no longer turns on crisis mode or holds posts. Pausing posting is only your call (Pause posting on the page, or say "pause posting").
-- Serious news now shows up only as an idea spark: a respectful, useful post through your own pillars and lifestyle, and only when it fits. Otherwise it is left out.
-- The radar also looks at your own recent results and your watch list, next to niche trends and upcoming moments.
+- Trend radar now focuses on your world: your own results, competitors, niche trends, upcoming occasions and events, and questions from your comments. General news appears only as an **idea spark** when it gives your pillars a helpful angle (for example practical tips or a calm mindset), never as a headline list.
+- New `spark` verdict with care rules: help, never exploit; no humour, sales, blame, politics or fear around serious news.
+- Content first, always: the studio's only purpose is content. News is only material for posts; nothing reacts to it in any other way. Crisis mode is only your switch: the radar never turns it on, holds posts or asks about the news.
 
 ## 0.40.0: morning brief
 

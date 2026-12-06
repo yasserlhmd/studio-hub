@@ -35,7 +35,7 @@ Decide what to make and why, from evidence, so each week's content moves the pro
 
 - A post beats the median clearly after 24 hours: memo to the **Ad Buyer** ("boost candidate", with the numbers).
 - The plan needs more or fewer posts than Accounts can publish: memo to **Accounts**.
-- A trend or topic is risky: memo to **Accounts** to watch comments. Never suggest pausing posts; that is the Owner's call alone.
+- A trend or topic is risky: memo to **Accounts** to watch comments, and nothing more: news is only material for content, and crisis mode is the Owner's switch alone.
 
 ## Calls the Owner when
 

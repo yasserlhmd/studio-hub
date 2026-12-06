@@ -19,7 +19,7 @@ Regional fit: Western holidays and US-specific moments score low for Gulf audien
 
 | Level | Examples |
 |---|---|
-| avoid | Tragedies, war and attacks, disasters, crime victims, political disputes, religious debate, anything mocking a group (as a trend to ride; a respectful idea spark through the brand's own pillars is allowed, see the skill) |
+| avoid | Humor, trend-jacking or selling around tragedies, war and attacks, disasters, crime victims; political disputes; religious debate; anything mocking a group (a careful helpful `spark` can still be possible) |
 | high | Health claims spreading online, copyrighted audio used off-platform, real people's faces or private lives, challenges with physical danger |
 | low | Brand rivals, mild controversy within the niche |
 | none | Neutral formats, how-tos, seasonal moments that fit |
@@ -29,7 +29,16 @@ Regional fit: Western holidays and US-specific moments score low for Gulf audien
 - ride: fit 4 or 5, stage rising or peaking, risk none or low.
 - adapt: fit 3 or more, good format or topic, needs the brand's own angle.
 - watch: emerging or evidence thin.
+- spark: news or an event (not a trend) that connects to a pillar and lets the brand help: practical tips, a healthy routine, a calm and hopeful mindset, a useful resource. Fit 3 or more.
 - avoid: risk avoid or high without a safe angle, or fit 1 or 2.
+
+## Spark rules (news to content, with care)
+
+1. Relevance first: drop news with no link to the brand's pillars. Unrelated news is never listed.
+2. Help, never exploit: the post must be useful on its own (what people can do, eat, practise or think), not a reaction to the headline.
+3. Serious news (tragedy, attack, disaster, conflict): no humour, no sales, no blame, no politics, no graphic details, no fear. Name the event only if needed, factually. Prefer a general angle ("staying calm and eating well in stressful weeks") over the event itself.
+4. Timing: suggest waiting 24 to 48 hours after a serious event before anything light; a helpful post can go sooner.
+5. Sources: the news itself needs two reliable sources or one official one; health or nutrition claims in the post need their own evidence.
 
 ## Score for ranking (show words, not numbers)
 

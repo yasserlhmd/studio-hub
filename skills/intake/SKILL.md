@@ -82,6 +82,10 @@ Then offer three options: Approve / Edit / Cancel (tap options where possible).
 
 Outputs that suit a Claude artifact type (design, deck, doc, dashboard, board, brand kit) follow `../studio-hub/references/claude-features.md`.
 
+## Purpose
+
+Content Studio exists only to create content. Every request, scan or signal (news, trends, competitors, events, results) is judged by one question: what content does it lead to? Nothing in the studio reacts to news in any other way; only the user pauses posting.
+
 ## Housekeeping (silent)
 
 When the studio is opened, cancel drafts and test briefs with no activity for `settings/studio.autopilot.stale_drafts_days` days (default 14), with `cancelled_reason` saying why; they stay restorable on the page. Mention it in one line only if any were cancelled.
