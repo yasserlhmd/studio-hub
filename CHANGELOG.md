@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.44.0: real anime scenes, not puppets
+
+- New `"view": "scene"` for dialogue: the two characters face each other in a drawn setting (kitchen, diwaniya, studio or street), in three-quarter view with bold outlines and cel shading, upper bodies, and a gesturing arm while they speak. The listener nods.
+- Anime camera: a wide shot to open, then cuts to whoever is speaking (over the other's shoulder) with a slow push-in, and a medium two-shot every third line. Shots can be set per line.
+- Anime subtitles with the speaker's name, and small effects per line: sparkle, shock, sweat, heart, think.
+- Original characters and settings only; no copying of any series' characters or designs.
+
 ## 0.43.0: anime hosts that look the part
 
 - New shaded anime style for talking characters: soft gradients on skin, hair and clothes, layered hair with shine, detailed eyes (iris gradient, pupils, two highlights, lashes), nose and blush, and draped hijab and ghutra with agal. The flat cartoon style stays.

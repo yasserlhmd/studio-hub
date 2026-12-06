@@ -143,3 +143,17 @@ def test_piper_voice_falls_back_to_github_mirror(tmp_path, monkeypatch):
     monkeypatch.setattr(vo.urllib.request, "urlopen", fake)
     onnx = vo.ensure_voice("ar_JO-kareem-medium")
     assert onnx.read_bytes() == b"onnx" and any("github.com/k2-fsa" in u for u in seen)
+
+
+def test_scene_view_dialogue_has_camera_and_facing_characters(tmp_path):
+    a, b = _tone(tmp_path / "a.wav", 0.8), _tone(tmp_path / "b.wav", 0.8)
+    st = {"size": "540x960", "fps": 12, "cast": {"x": {"name": "X", "style": "anime", "hair_style": "hijab"}, "y": {"name": "Y", "style": "anime", "hair_style": "ghutra", "beard": True}},
+          "scenes": [{"type": "dialogue", "view": "scene", "setting": "diwaniya", "lines": [
+              {"speaker": "x", "text": "<script>1</script>hi", "audio": a, "fx": "sparkle"}, {"speaker": "y", "text": "yo", "audio": b, "fx": "nope"}]}]}
+    page, dur, _ = an.build(st)
+    assert 'class="cam"' in page and 'id="w0"' in page and "actR" in page and "chr side" in page
+    assert '"keys"' in page and "<script>1</script>" not in page and page.count('class="fxw') == 1
+    p1, p2 = tmp_path / "1.png", tmp_path / "2.png"
+    an.render(st, p1, still=0.3)
+    an.render(st, p2, still=1.5)
+    assert ImageChops.difference(Image.open(p1).convert("RGB"), Image.open(p2).convert("RGB")).getbbox() is not None

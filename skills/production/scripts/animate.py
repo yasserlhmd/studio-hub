@@ -26,6 +26,11 @@ import tempfile
 from pathlib import Path
 
 try:
+    import anime_scene
+except ImportError:
+    from importlib import import_module as _im
+    anime_scene = _im("skills.production.scripts.anime_scene")
+try:
     from motion import _font_face, _ink_for, size_of
 except ImportError:  # imported as a module from elsewhere
     from importlib import import_module
@@ -262,6 +267,11 @@ def talk_html(sc, start, W, H, th, cast):
     lines = sc["_lines"]
     order = list(cast)
     who = sorted({ln["speaker"] for ln in lines}, key=lambda k: order.index(k) if k in order else 99)[:2]
+    if sc.get("type") == "dialogue" and sc.get("view") == "scene" and len(who) == 2:
+        world, subs, keys = anime_scene.scene_markup(sc, start, W, H, th, cast, who, [f"c{sc['_idx']}_0", f"c{sc['_idx']}_1"])
+        sc["_cam"] = keys
+        world = world.replace('<div class="world">', f'<div class="world" id="w{sc["_idx"]}">', 1)
+        return f'<div class="cam">{world}</div>{subs}', who
     chars = []
     for j, sp in enumerate(who):
         c = cast.get(sp, {})
@@ -430,7 +440,8 @@ mark{{color:inherit;background:linear-gradient({acc2},{acc2}) no-repeat 0 85%/0%
 .cap{{position:absolute;opacity:0;font-size:{int(lab * 1.15)}px;font-weight:700;line-height:1.35;background:{ink}12;border-radius:{int(W * 0.03)}px;padding:.6em .9em;animation-name:capv;animation-timing-function:linear;animation-fill-mode:none}}
 .cap b{{display:block;font-size:.7em;margin-bottom:.2em}}@keyframes capv{{from{{opacity:1}}to{{opacity:1}}}}
 .ttl{{position:absolute;top:8%;left:6%;right:6%}}
-@keyframes drift{{to{{transform:translate(18%,22%) scale(1.2)}}}}@keyframes pan{{to{{background-position:{int(W / 6)}px {int(W / 6)}px}}}}
+@keyframes drift{{to{{transform:translate(18%,22%) scale(1.2)}}}}
+{anime_scene.css(W, H, lab)}@keyframes pan{{to{{background-position:{int(W / 6)}px {int(W / 6)}px}}}}
 """
 
 
@@ -453,17 +464,23 @@ SEEK_JS = """(t) => {
     const el = document.getElementById(id); if (!el) continue;
     let e = 0, sh = 0, on = false;
     for (const g of segs) { if (t >= g[0] && t < g[1]) { on = true; const env = window.__env[g[2]] || []; const v = env[Math.floor((t - g[0]) * window.__fps)] || [0, 0]; e = v[0]; sh = v[1]; } }
+    const mx = +(el.dataset.mx || 100), my = +(el.dataset.my || 143), ey = +(el.dataset.ey || 104);
     const ry = 2 + e * (14 - Math.max(0, sh) * 6), rx = 10 + e * 2 + sh * e * 6;
     const mo = el.querySelector('.mo'); mo.setAttribute('ry', ry.toFixed(1)); mo.setAttribute('rx', rx.toFixed(1));
-    const tg = el.querySelector('.tg'); if (tg) { tg.setAttribute('ry', Math.max(0, ry * 0.45 - 1).toFixed(1)); tg.setAttribute('cy', (143 + ry * 0.45).toFixed(1)); tg.setAttribute('rx', (rx * 0.55).toFixed(1)); }
-    const th = el.querySelector('.th'); if (th) { const h = ry > 4 ? Math.min(3.5, ry * 0.25) : 0; th.setAttribute('height', h.toFixed(1)); th.setAttribute('y', (143 - ry + 0.6).toFixed(1)); th.setAttribute('width', (rx * 1.4).toFixed(1)); th.setAttribute('x', (100 - rx * 0.7).toFixed(1)); }
+    const tg = el.querySelector('.tg'); if (tg) { tg.setAttribute('ry', Math.max(0, ry * 0.45 - 1).toFixed(1)); tg.setAttribute('cy', (my + ry * 0.45).toFixed(1)); tg.setAttribute('rx', (rx * 0.55).toFixed(1)); }
+    const th = el.querySelector('.th'); if (th) { const h = ry > 4 ? Math.min(3.5, ry * 0.25) : 0; th.setAttribute('height', h.toFixed(1)); th.setAttribute('y', (my - ry + 0.6).toFixed(1)); th.setAttribute('width', (rx * 1.4).toFixed(1)); th.setAttribute('x', (mx - rx * 0.7).toFixed(1)); }
     const lp = el.querySelector('.lp'); if (lp) lp.setAttribute('opacity', ry > 3 ? '0' : '1');
     const seed = id.length * 977 + id.charCodeAt(id.length - 1) * 131;
     const blink = ((t * 1000 + seed) % 3700) < 130;
-    el.querySelector('.eyes').setAttribute('transform', blink ? 'translate(0,94) scale(1,.1) translate(0,-94)' : '');
-    el.querySelector('.hd').setAttribute('transform', `translate(0,${(-e * 3 + Math.sin(t * 1.7 + seed) * 1.2).toFixed(2)}) rotate(${(Math.sin(t * 0.9 + seed) * 1.5).toFixed(2)} 100 200)`);
+    el.querySelector('.eyes').setAttribute('transform', blink ? `translate(0,${ey}) scale(1,.1) translate(0,${-ey})` : '');
+    const px = +(el.dataset.px || 100), py = +(el.dataset.py || 200);
+    const nod = on ? 0 : Math.sin(t * 2.2 + seed) * 1.6;
+    el.querySelector('.hd').setAttribute('transform', `translate(0,${(-e * 3 + Math.sin(t * 1.7 + seed) * 1.2).toFixed(2)}) rotate(${(Math.sin(t * 0.9 + seed) * 1.5 + e * 2 + nod).toFixed(2)} ${px} ${py})`);
+    const arm = el.querySelector('.arm');
+    if (arm) { const ang = on ? (-8 - 18 * Math.abs(Math.sin(t * 2.6 + seed)) - e * 10) : 6; arm.setAttribute('transform', `rotate(${ang.toFixed(1)} ${el.dataset.ax} ${el.dataset.ay})`); }
     el.parentElement.classList.toggle('on', on);
   }
+""" + anime_scene.SEEK_JS + """
 }"""
 
 
@@ -516,7 +533,7 @@ def build(story, timings=None):
             s["seconds"] = max(1.0, float(end) - float(tm.get("start", 0)))
     cast = {str(k): v for k, v in (story.get("cast") or {}).items() if isinstance(v, dict)}
     fps = int(story.get("fps", 30))
-    envs, talk, audio_items = [], {}, []
+    envs, talk, audio_items, cams = [], {}, [], []
     tmpdir = Path(tempfile.mkdtemp(prefix="cs_talk_"))
     parts, start = [], 0.0
     for i, s in enumerate(scenes):
@@ -542,10 +559,12 @@ def build(story, timings=None):
             s["seconds"] = max(float(s.get("seconds", 0) or 0), t - start + 0.5)
         dur = max(0.8, float(s.get("seconds", 3)))
         parts.append(scene_html(s, i, start, dur, W, H, th))
+        if s.get("_cam"):
+            cams.append({"id": f"w{i}", "keys": s["_cam"]})
         start += dur
     page = (f'<!doctype html><html><head><meta charset="utf-8"><title>{_t(story.get("title", "Content Studio animation"))}</title>'
             f'<style>{css(W, H, th, bg_mode, trans)}</style></head><body><div class="bg"></div>{"".join(parts)}'
-            f'<script>window.__duration={start:.3f};window.__fps={fps};window.__env={json.dumps(envs)};window.__talk={json.dumps(talk)};window.__seek={SEEK_JS};'
+            f'<script>window.__duration={start:.3f};window.__fps={fps};window.__env={json.dumps(envs)};window.__talk={json.dumps(talk)};window.__cams={json.dumps(cams)};window.__W={W};window.__H={H};window.__seek={SEEK_JS};'
             f'if(!navigator.webdriver){{const t0=performance.now();(function f(){{window.__seek(((performance.now()-t0)/1000)%window.__duration);requestAnimationFrame(f)}})()}}'
             f'window.__ready=true;</script></body></html>')
     build.audio_items = audio_items
