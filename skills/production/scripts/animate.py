@@ -88,11 +88,33 @@ def _words(text, emphasis, base_delay, step, cls):
     return " ".join(out)
 
 
+def _shade(hexc, f):
+    """Lighten (f > 1) or darken (f < 1) a hex colour."""
+    h = hexc.lstrip("#")
+    if len(h) == 3:
+        h = "".join(ch * 2 for ch in h)
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    if f >= 1:
+        r, g, b = (int(v + (255 - v) * (f - 1)) for v in (r, g, b))
+    else:
+        r, g, b = (int(v * f) for v in (r, g, b))
+    return "#%02x%02x%02x" % (min(r, 255), min(g, 255), min(b, 255))
+
+
+def _mouth(lip):
+    return (f'<g class="mth"><ellipse class="mo" cx="100" cy="143" rx="11" ry="2" fill="#4A1414"/>'
+            f'<ellipse class="tg" cx="100" cy="146" rx="6" ry="0" fill="#D96B6B"/>'
+            f'<rect class="th" x="91" y="141" width="18" height="0" rx="2" fill="#FBF7F2"/>'
+            f'<path class="lp" d="M89 143 Q100 147 111 143" stroke="{lip}" stroke-width="2" fill="none" stroke-linecap="round"/></g>')
+
+
 def character_svg(c, cid):
-    """A friendly flat character drawn in SVG. The mouth, eyes and head move from the audio at render time."""
+    """An original character drawn in SVG (flat cartoon, or shaded anime). Mouth, eyes and head move from the audio."""
     skin, hair, shirt = _c(c.get("skin"), "#E0B48A"), _c(c.get("hair"), "#2B1D14"), _c(c.get("shirt"), "#3E7A5C")
     style = c.get("style") if c.get("style") in CAST_STYLES else "cartoon"
     hs = c.get("hair_style") if c.get("hair_style") in HAIR else "short"
+    if style == "anime":
+        return _anime_svg(c, cid, skin, hair, shirt, hs)
     back = {"long": f'<path d="M48 92 Q40 180 60 200 L140 200 Q160 180 152 92 Z" fill="{hair}"/>',
             "hijab": f'<path d="M38 104 Q36 40 100 34 Q164 40 162 104 L168 210 Q100 236 32 210 Z" fill="{hair}"/>',
             "ghutra": '<path d="M36 100 Q40 36 100 32 Q160 36 164 100 L172 214 Q100 226 28 214 Z" fill="#F4F1EA"/>'}.get(hs, "")
@@ -102,19 +124,62 @@ def character_svg(c, cid):
              "bald": "",
              "hijab": f'<path d="M50 96 Q52 44 100 42 Q148 44 150 96 Q140 66 100 64 Q60 66 50 96 Z" fill="{hair}"/>',
              "ghutra": '<path d="M46 96 Q50 40 100 38 Q150 40 154 96 Q140 62 100 60 Q60 62 46 96 Z" fill="#F4F1EA"/><rect x="58" y="52" width="84" height="9" rx="4" fill="#1d1d1d"/>'}[hs]
-    if style == "anime":
-        eyes = ("".join(f'<ellipse cx="{x}" cy="104" rx="11" ry="14" fill="#fff"/><ellipse cx="{x}" cy="106" rx="8" ry="11" fill="{_c(c.get("eyes"), "#3B2A6E")}"/>'
-                        f'<circle cx="{x + 3}" cy="100" r="3.2" fill="#fff"/>' for x in (80, 120)))
-        extra = '<ellipse cx="70" cy="124" rx="7" ry="3.5" fill="#F29C9C" opacity=".55"/><ellipse cx="130" cy="124" rx="7" ry="3.5" fill="#F29C9C" opacity=".55"/>'
-    else:
-        eyes = "".join(f'<ellipse cx="{x}" cy="104" rx="5.5" ry="6.5" fill="#1d1d1d"/><circle cx="{x + 2}" cy="102" r="1.6" fill="#fff"/>' for x in (82, 118))
-        extra = ""
+    eyes = "".join(f'<ellipse cx="{x}" cy="104" rx="5.5" ry="6.5" fill="#1d1d1d"/><circle cx="{x + 2}" cy="102" r="1.6" fill="#fff"/>' for x in (82, 118))
     beard = '<path d="M68 122 Q100 168 132 122 Q130 150 100 156 Q70 150 68 122 Z" fill="%s" opacity=".9"/>' % hair if c.get("beard") else ""
     return (f'<svg class="chr" id="{cid}" viewBox="0 0 200 260" role="img" aria-label="{_t(c.get("name", ""))}">'
             f'<g class="hd">{back}<path d="M30 260 Q34 206 100 200 Q166 206 170 260 Z" fill="{shirt}"/><rect x="88" y="168" width="24" height="30" rx="8" fill="{skin}"/>'
             f'<ellipse cx="100" cy="108" rx="48" ry="56" fill="{skin}"/>{front}'
             f'<path d="M70 86 Q80 80 90 86 M110 86 Q120 80 130 86" stroke="{hair if hs not in ("hijab", "ghutra") else "#2B1D14"}" stroke-width="4" fill="none" stroke-linecap="round"/>'
-            f'<g class="eyes">{eyes}</g>{extra}{beard}<ellipse class="mo" cx="100" cy="142" rx="11" ry="2" fill="#5B1E1E"/></g></svg>')
+            f'<g class="eyes">{eyes}</g>{beard}{_mouth("#7A3B3B")}</g></svg>')
+
+
+def _anime_svg(c, cid, skin, hair, shirt, hs):
+    """Shaded anime look: gradients, layered hair with shine, detailed eyes with lashes and two highlights."""
+    k = re.sub(r"\W", "", cid)
+    iris = _c(c.get("eyes"), "#3B2A6E")
+    sk_d, sk_l, hr_d, hr_l = _shade(skin, 0.82), _shade(skin, 1.08), _shade(hair, 0.7), _shade(hair, 1.35)
+    sh_d = _shade(shirt, 0.8)
+    line = "#3A2420"
+    defs = (f'<defs><radialGradient id="sk{k}" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="{sk_l}"/><stop offset="1" stop-color="{skin}"/></radialGradient>'
+            f'<linearGradient id="hr{k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{hr_l}"/><stop offset=".45" stop-color="{hair}"/><stop offset="1" stop-color="{hr_d}"/></linearGradient>'
+            f'<linearGradient id="ir{k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{_shade(iris, 0.55)}"/><stop offset=".6" stop-color="{iris}"/><stop offset="1" stop-color="{_shade(iris, 1.6)}"/></linearGradient>'
+            f'<linearGradient id="sh{k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{shirt}"/><stop offset="1" stop-color="{sh_d}"/></linearGradient>'
+            f'<linearGradient id="gt{k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCD6CC"/></linearGradient></defs>')
+    body = (f'<path d="M24 260 Q28 204 100 196 Q172 204 176 260 Z" fill="url(#sh{k})" stroke="{line}" stroke-width="1.2"/>'
+            f'<path d="M84 162 L84 196 Q100 206 116 196 L116 162 Z" fill="{sk_d}"/>')
+    back = {"long": f'<path d="M44 96 Q30 190 58 214 L142 214 Q170 190 156 96 Z" fill="url(#hr{k})"/>',
+            "hijab": f'<path d="M34 104 Q30 30 100 26 Q170 30 166 104 L176 220 Q100 248 24 220 Z" fill="url(#hr{k})" stroke="{line}" stroke-width="1.2"/>'
+                     f'<path d="M50 190 Q70 205 64 232 M150 190 Q130 205 136 232" stroke="{hr_d}" stroke-width="2" fill="none" opacity=".6"/>',
+            "ghutra": f'<path d="M30 102 Q34 28 100 24 Q166 28 170 102 L182 226 Q100 238 18 226 Z" fill="url(#gt{k})" stroke="#B9B2A6" stroke-width="1.2"/>'
+                      f'<path d="M46 150 Q56 200 40 226 M154 150 Q144 200 160 226" stroke="#CFC8BC" stroke-width="2" fill="none"/>'}.get(hs, "")
+    face = (f'<path d="M54 100 Q54 52 100 50 Q146 52 146 100 Q146 140 122 160 Q108 170 100 170 Q92 170 78 160 Q54 140 54 100 Z" fill="url(#sk{k})" stroke="{line}" stroke-width="1.3"/>'
+            f'<path d="M58 118 Q60 132 66 138" stroke="{sk_d}" stroke-width="3" fill="none" opacity=".5"/>')
+    front = {"short": f'<path d="M50 104 Q44 44 100 38 Q156 44 150 104 Q146 76 132 70 Q120 86 96 80 Q110 72 108 64 Q88 84 66 78 Q56 88 50 104 Z" fill="url(#hr{k})" stroke="{line}" stroke-width="1.2"/>'
+                      f'<path d="M78 52 Q96 46 118 52" stroke="{hr_l}" stroke-width="4" fill="none" opacity=".8" stroke-linecap="round"/>',
+             "long": f'<path d="M48 108 Q42 42 100 36 Q158 42 152 108 Q148 74 128 66 Q112 84 90 78 Q102 70 100 62 Q80 84 62 80 Q52 92 48 108 Z" fill="url(#hr{k})" stroke="{line}" stroke-width="1.2"/>'
+                     f'<path d="M76 50 Q96 43 120 50" stroke="{hr_l}" stroke-width="4" fill="none" opacity=".8" stroke-linecap="round"/>',
+             "curly": "".join(f'<circle cx="{x}" cy="{y}" r="16" fill="url(#hr{k})" stroke="{line}" stroke-width="1"/>' for x, y in ((60, 74), (76, 54), (100, 46), (124, 54), (140, 74))),
+             "bald": "",
+             "hijab": f'<path d="M48 104 Q46 40 100 38 Q154 40 152 104 Q146 66 100 62 Q54 66 48 104 Z" fill="url(#hr{k})" stroke="{line}" stroke-width="1.2"/>'
+                      f'<path d="M62 60 Q100 44 138 60" stroke="{hr_l}" stroke-width="3" fill="none" opacity=".7"/>',
+             "ghutra": f'<path d="M44 104 Q46 36 100 34 Q154 36 156 104 Q148 64 100 60 Q52 64 44 104 Z" fill="url(#gt{k})" stroke="#B9B2A6" stroke-width="1.2"/>'
+                       f'<rect x="56" y="46" width="88" height="7" rx="3.5" fill="#151515"/><rect x="58" y="55" width="84" height="6" rx="3" fill="#232323"/>'}[hs]
+    brow = line if hs in ("hijab", "ghutra") else hr_d
+    eye = ""
+    for x, sgn in ((80, -1), (120, 1)):
+        eye += (f'<ellipse cx="{x}" cy="106" rx="12" ry="14" fill="#FFFFFF"/>'
+                f'<ellipse cx="{x}" cy="108" rx="9" ry="12" fill="url(#ir{k})"/><ellipse cx="{x}" cy="109" rx="4.2" ry="6" fill="#120B1E"/>'
+                f'<circle cx="{x + 3.5 * sgn}" cy="102" r="3.4" fill="#fff"/><circle cx="{x - 3 * sgn}" cy="114" r="1.6" fill="#fff" opacity=".85"/>'
+                f'<path d="M{x - 14} 101 Q{x} 88 {x + 14} 100" stroke="{line}" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+                f'<path d="M{x + 12 * sgn} 100 l{4 * sgn} -3" stroke="{line}" stroke-width="2.2" stroke-linecap="round"/>'
+                f'<path d="M{x - 8} 121 Q{x} 123 {x + 8} 121" stroke="{line}" stroke-width="1" fill="none" opacity=".6"/>')
+    brows = f'<path d="M66 86 Q78 80 92 85 M108 85 Q122 80 134 86" stroke="{brow}" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    nose = f'<path d="M101 122 Q103 128 99 130" stroke="{sk_d}" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    blush = '<ellipse cx="70" cy="128" rx="8" ry="3.6" fill="#F28C8C" opacity=".45"/><ellipse cx="130" cy="128" rx="8" ry="3.6" fill="#F28C8C" opacity=".45"/>'
+    beard = (f'<path d="M64 128 Q66 156 86 166 Q100 172 114 166 Q134 156 136 128 Q132 150 116 156 Q100 160 84 156 Q68 150 64 128 Z" fill="{hair}" opacity=".92"/>'
+             f'<path d="M88 138 Q100 134 112 138" stroke="{hair}" stroke-width="3" fill="none"/>') if c.get("beard") else ""
+    return (f'<svg class="chr" id="{cid}" viewBox="0 0 200 260" role="img" aria-label="{_t(c.get("name", ""))}">{defs}'
+            f'<g class="hd">{back}{body}{face}{front}{brows}<g class="eyes">{eye}</g>{nose}{blush if not c.get("beard") else ""}{beard}{_mouth(_shade(skin, 0.6))}</g></svg>')
 
 
 def wav_env(path, fps):
@@ -388,7 +453,11 @@ SEEK_JS = """(t) => {
     const el = document.getElementById(id); if (!el) continue;
     let e = 0, sh = 0, on = false;
     for (const g of segs) { if (t >= g[0] && t < g[1]) { on = true; const env = window.__env[g[2]] || []; const v = env[Math.floor((t - g[0]) * window.__fps)] || [0, 0]; e = v[0]; sh = v[1]; } }
-    const mo = el.querySelector('.mo'); mo.setAttribute('ry', (2 + e * (15 - Math.max(0, sh) * 6)).toFixed(1)); mo.setAttribute('rx', (11 + e * 2 + sh * e * 7).toFixed(1));
+    const ry = 2 + e * (14 - Math.max(0, sh) * 6), rx = 10 + e * 2 + sh * e * 6;
+    const mo = el.querySelector('.mo'); mo.setAttribute('ry', ry.toFixed(1)); mo.setAttribute('rx', rx.toFixed(1));
+    const tg = el.querySelector('.tg'); if (tg) { tg.setAttribute('ry', Math.max(0, ry * 0.45 - 1).toFixed(1)); tg.setAttribute('cy', (143 + ry * 0.45).toFixed(1)); tg.setAttribute('rx', (rx * 0.55).toFixed(1)); }
+    const th = el.querySelector('.th'); if (th) { const h = ry > 4 ? Math.min(3.5, ry * 0.25) : 0; th.setAttribute('height', h.toFixed(1)); th.setAttribute('y', (143 - ry + 0.6).toFixed(1)); th.setAttribute('width', (rx * 1.4).toFixed(1)); th.setAttribute('x', (100 - rx * 0.7).toFixed(1)); }
+    const lp = el.querySelector('.lp'); if (lp) lp.setAttribute('opacity', ry > 3 ? '0' : '1');
     const seed = id.length * 977 + id.charCodeAt(id.length - 1) * 131;
     const blink = ((t * 1000 + seed) % 3700) < 130;
     el.querySelector('.eyes').setAttribute('transform', blink ? 'translate(0,94) scale(1,.1) translate(0,-94)' : '');

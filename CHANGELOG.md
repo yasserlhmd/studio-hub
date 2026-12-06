@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.43.0: anime hosts that look the part
+
+- New shaded anime style for talking characters: soft gradients on skin, hair and clothes, layered hair with shine, detailed eyes (iris gradient, pupils, two highlights, lashes), nose and blush, and draped hijab and ghutra with agal. The flat cartoon style stays.
+- Fuller mouths: teeth, tongue and lips appear and change with the sound.
+- Script rule for talking characters: write each line in the profile's own dialect (for Kuwait: everyday Kuwaiti words such as وايد، شكثر، إي والله، طرشه), not formal Arabic; the voice reads what is written.
+
 ## 0.42.0: natural voices without Hugging Face, better mouths
 
 - Free natural voices even where Hugging Face is blocked: Piper voices now download from the sherpa-onnx GitHub mirror when huggingface.co is unreachable (same model files). Arabic Kareem, plus the English voices, run offline on CPU.
