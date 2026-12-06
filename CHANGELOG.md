@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.45.0: more natural lip sync and movement
+
+- Lip sync from phonemes: each line's sounds (from espeak-ng with MBROLA voices) are timed to the voice and turned into mouth shapes: lips closed on m/b/p, teeth on f/v, round on o/u/w, wide on e/i/s, open on a. Shapes blend into each other and open with loudness.
+- Body language from the voice: the head nods on stressed syllables, the hand moves on beats instead of swinging all the time, brows lift on emphasis and rise at the end of questions; listeners drift, nod now and then and blink.
+- Falls back to sound-based shapes when phonemes are unavailable.
+
 ## 0.44.1: characters of different ages
 
 - Cast members can be sized (`"scale": 0.8` for a child) so a father and son, or any pair of different heights, stand naturally in an anime scene. Grey hair and beards come from the cast colours.

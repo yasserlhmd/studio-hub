@@ -220,6 +220,92 @@ def wav_env(path, fps):
     return [[round(float(x), 2), round(float(y), 2)] for x, y in zip(env, shape)], len(a) / sr
 
 
+VISEME = {"rest": (10, 1.5, 0, 0), "M": (9, 0.8, 0, 0), "F": (10, 3, 1, 0), "O": (6.5, 8, 0, 0.2), "E": (13, 4.5, 1, 0),
+          "A": (11, 12, 0.6, 1), "L": (10, 5, 0.8, 1), "mid": (10, 4.5, 0.5, 0.3)}
+_PH = [("M", ("p", "b", "m")), ("F", ("f", "v")), ("O", ("O", "u", "U", "w", "Q", "o", "@U", "aU")),
+       ("E", ("i", "I", "e", "E", "j", "s", "z", "S", "Z", "T", "D", "tS", "dZ")), ("A", ("A", "a", "{", "V", "@", "3")),
+       ("L", ("l", "r", "t", "d", "n"))]
+
+
+def _viseme(ph):
+    if ph in ("_", ""):
+        return "rest"
+    for v, keys in _PH:
+        if ph.startswith(keys):
+            return v
+    return "mid"
+
+
+def phonemes(text):
+    """Phonemes with durations (ms) from espeak-ng with an MBROLA voice, for mouth shapes. Empty when unavailable."""
+    exe = shutil.which("espeak-ng")
+    if not exe:
+        return []
+    voice = "mb-ar1" if ARABIC.search(str(text)) else "mb-en1"
+    try:
+        r = subprocess.run([exe, "-v", voice, "-q", "--pho", str(text)], capture_output=True, text=True, timeout=30)
+    except Exception:
+        return []
+    out = []
+    for ln in r.stdout.splitlines():
+        parts = ln.split()
+        if len(parts) >= 2 and parts[1].isdigit():
+            out.append((parts[0], int(parts[1])))
+    return out
+
+
+def mouth_track(env, secs, fps, text):
+    """Per frame [rx, ry, teeth, tongue, nod, arm, brow]: phoneme-based mouth shapes timed to the voiced part of the audio,
+    opened by loudness and blended between shapes, plus head nods, hand beats and brow lifts on stressed syllables."""
+    import numpy as np
+    n = len(env)
+    e = np.array([f[0] for f in env], dtype=float)
+    sh = np.array([f[1] for f in env], dtype=float)
+    voiced = np.nonzero(e > 0)[0]
+    phs = phonemes(text)
+    vis = ["rest"] * n
+    if len(voiced) and phs:
+        a, b = voiced[0], voiced[-1] + 1
+        while phs and phs[0][0] == "_":
+            phs = phs[1:]
+        while phs and phs[-1][0] == "_":
+            phs = phs[:-1]
+        total = sum(d for _, d in phs) or 1
+        acc = 0.0
+        for ph, d in phs:
+            f0 = a + int(round(acc / total * (b - a)))
+            acc += d
+            f1 = a + int(round(acc / total * (b - a)))
+            for i in range(f0, max(f0 + 1, f1)):
+                if i < n:
+                    vis[i] = _viseme(ph)
+    else:  # no phonemes: shape from the sound itself
+        for i in range(n):
+            vis[i] = "rest" if e[i] == 0 else ("E" if sh[i] > 0.35 else ("O" if sh[i] < -0.35 else "A"))
+    p = np.array([VISEME[v] for v in vis], dtype=float)
+    open_ = 0.45 + 0.75 * e
+    p[:, 1] = np.where(np.array([v in ("M", "rest") for v in vis]), p[:, 1], p[:, 1] * open_)
+    k = np.array([0.15, 0.2, 0.3, 0.2, 0.15])
+    for j in range(4):
+        p[:, j] = np.convolve(np.pad(p[:, j], 2, mode="edge"), k, mode="valid")
+    onset = np.maximum(0, e - np.concatenate([[0, 0], e[:-2]]))
+    nod = np.zeros(n)
+    arm = np.zeros(n)
+    brow = np.zeros(n)
+    last_beat = -99
+    for i in range(n):
+        nod[i] = (nod[i - 1] * 0.82 if i else 0) + onset[i] * 7
+        brow[i] = (brow[i - 1] * 0.88 if i else 0) + (onset[i] * 2.2 if onset[i] > 0.3 else 0)
+        if onset[i] > 0.35 and i - last_beat > 0.7 * fps:
+            last_beat = i
+        dt = (i - last_beat) / fps
+        arm[i] = -8 - (26 * min(1, dt / 0.15) if dt < 0.15 else 26 * max(0, 1 - (dt - 0.15) / 0.6))
+    if str(text).strip().endswith(("?", "؟")):
+        ramp = np.clip((np.arange(n) - 0.6 * n) / (0.4 * n + 1e-9), 0, 1)
+        brow = brow + ramp * 3.5
+    return [[round(float(x), 1) for x in (p[i, 0], p[i, 1], p[i, 2], p[i, 3], nod[i], arm[i], min(brow[i], 6))] for i in range(n)]
+
+
 def speak(text, voice, out):
     """A line's audio from a free voice. voice = {"engine": "piper|espeak", "voice": "ar_JO-kareem-medium", "pitch": 1.0, "speed": 1.0}.
     Piper (natural, offline; fetched from Hugging Face or its GitHub mirror) first, espeak-ng draft voice as the fallback.
@@ -462,22 +548,26 @@ SEEK_JS = """(t) => {
   document.querySelectorAll('.drw svg *').forEach(e => { if (!e.getAttribute('pathLength')) e.setAttribute('pathLength', '1'); });
   for (const [id, segs] of Object.entries(window.__talk || {})) {
     const el = document.getElementById(id); if (!el) continue;
-    let e = 0, sh = 0, on = false;
-    for (const g of segs) { if (t >= g[0] && t < g[1]) { on = true; const env = window.__env[g[2]] || []; const v = env[Math.floor((t - g[0]) * window.__fps)] || [0, 0]; e = v[0]; sh = v[1]; } }
+    let f = null, on = false, fr = 0;
+    for (const g of segs) { if (t >= g[0] && t < g[1]) { on = true; const env = window.__env[g[2]] || []; fr = Math.floor((t - g[0]) * window.__fps); f = env[fr] || null; } }
     const mx = +(el.dataset.mx || 100), my = +(el.dataset.my || 143), ey = +(el.dataset.ey || 104);
-    const ry = 2 + e * (14 - Math.max(0, sh) * 6), rx = 10 + e * 2 + sh * e * 6;
+    const rx = f ? f[0] : 10, ry = f ? f[1] : 1.5, teeth = f ? f[2] : 0, tongue = f ? f[3] : 0;
+    const e = f ? Math.min(1, ry / 12) : 0;
     const mo = el.querySelector('.mo'); mo.setAttribute('ry', ry.toFixed(1)); mo.setAttribute('rx', rx.toFixed(1));
-    const tg = el.querySelector('.tg'); if (tg) { tg.setAttribute('ry', Math.max(0, ry * 0.45 - 1).toFixed(1)); tg.setAttribute('cy', (my + ry * 0.45).toFixed(1)); tg.setAttribute('rx', (rx * 0.55).toFixed(1)); }
-    const th = el.querySelector('.th'); if (th) { const h = ry > 4 ? Math.min(3.5, ry * 0.25) : 0; th.setAttribute('height', h.toFixed(1)); th.setAttribute('y', (my - ry + 0.6).toFixed(1)); th.setAttribute('width', (rx * 1.4).toFixed(1)); th.setAttribute('x', (mx - rx * 0.7).toFixed(1)); }
-    const lp = el.querySelector('.lp'); if (lp) lp.setAttribute('opacity', ry > 3 ? '0' : '1');
+    const tg = el.querySelector('.tg'); if (tg) { tg.setAttribute('ry', (tongue * ry * 0.42).toFixed(1)); tg.setAttribute('cy', (my + ry * 0.45).toFixed(1)); tg.setAttribute('rx', (rx * 0.55).toFixed(1)); }
+    const th = el.querySelector('.th'); if (th) { const h = ry > 2.5 ? Math.min(3.5, teeth * 3.5) : 0; th.setAttribute('height', h.toFixed(1)); th.setAttribute('y', (my - ry + 0.6).toFixed(1)); th.setAttribute('width', (rx * 1.4).toFixed(1)); th.setAttribute('x', (mx - rx * 0.7).toFixed(1)); }
+    const lp = el.querySelector('.lp'); if (lp) lp.setAttribute('opacity', ry > 2.2 ? '0' : '1');
+    const br = el.querySelector('.br'); if (br) br.setAttribute('transform', `translate(0,${(-(f ? f[6] : 0)).toFixed(1)})`);
     const seed = id.length * 977 + id.charCodeAt(id.length - 1) * 131;
     const blink = ((t * 1000 + seed) % 3700) < 130;
     el.querySelector('.eyes').setAttribute('transform', blink ? `translate(0,${ey}) scale(1,.1) translate(0,${-ey})` : '');
     const px = +(el.dataset.px || 100), py = +(el.dataset.py || 200);
-    const nod = on ? 0 : Math.sin(t * 2.2 + seed) * 1.6;
-    el.querySelector('.hd').setAttribute('transform', `translate(0,${(-e * 3 + Math.sin(t * 1.7 + seed) * 1.2).toFixed(2)}) rotate(${(Math.sin(t * 0.9 + seed) * 1.5 + e * 2 + nod).toFixed(2)} ${px} ${py})`);
+    const idle = Math.sin(t * 0.8 + seed) * 1.2 + Math.sin(t * 0.37 + seed * 2) * 0.8;
+    const listen = on ? 0 : Math.max(0, Math.sin(t * 1.1 + seed)) ** 6 * 4;
+    const nod = f ? f[4] : 0;
+    el.querySelector('.hd').setAttribute('transform', `translate(0,${(Math.sin(t * 1.3 + seed) * 0.8 + nod * 0.25).toFixed(2)}) rotate(${(idle + nod + listen).toFixed(2)} ${px} ${py})`);
     const arm = el.querySelector('.arm');
-    if (arm) { const ang = on ? (-8 - 18 * Math.abs(Math.sin(t * 2.6 + seed)) - e * 10) : 6; arm.setAttribute('transform', `rotate(${ang.toFixed(1)} ${el.dataset.ax} ${el.dataset.ay})`); }
+    if (arm) { const ang = f ? f[5] : 4 + Math.sin(t * 0.6 + seed) * 2; arm.setAttribute('transform', `rotate(${ang.toFixed(1)} ${el.dataset.ax} ${el.dataset.ay})`); }
     el.parentElement.classList.toggle('on', on);
   }
 """ + anime_scene.SEEK_JS + """
@@ -551,7 +641,7 @@ def build(story, timings=None):
                 if not wav:
                     wav = speak(ln.get("say") or ln.get("text", ""), (cast.get(sp) or {}).get("voice"), tmpdir / f"l{i}_{len(envs)}.wav")
                 env, secs = wav_env(wav, fps)
-                envs.append(env)
+                envs.append(mouth_track(env, secs, fps, ln.get("say") or ln.get("text", "")))
                 s["_lines"].append({**ln, "speaker": sp, "_t0": t, "_t1": t + secs, "_env": len(envs) - 1})
                 audio_items.append((str(wav), t))
                 talk.setdefault(f"c{i}_{who.index(sp) if who.index(sp) < 2 else 1}", []).append([round(t, 3), round(t + secs, 3), len(envs) - 1])

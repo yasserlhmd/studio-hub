@@ -82,7 +82,7 @@ def side_character_svg(c, cid):
             f'<circle cx="222" cy="146" r="2.6" fill="#fff"/>'
             f'<path d="M152 138 Q170 126 190 136 M206 136 Q218 128 228 136" fill="none" stroke="{LINE}" stroke-width="5" stroke-linecap="round"/>')
     brow_c = LINE if hs in ("hijab", "ghutra") else hair
-    brows = f'<path d="M150 118 Q170 110 190 116 M206 116 Q218 111 230 117" fill="none" stroke="{brow_c}" stroke-width="5" stroke-linecap="round"/>'
+    brows = f'<path class="br" d="M150 118 Q170 110 190 116 M206 116 Q218 111 230 117" fill="none" stroke="{brow_c}" stroke-width="5" stroke-linecap="round"/>'
     nose = f'<path d="M236 168 L244 180 L234 182" fill="none" stroke="{LINE}" stroke-width="2.4" stroke-linejoin="round"/>'
     blush = '<ellipse cx="180" cy="190" rx="13" ry="5" fill="#F07C7C" opacity=".45"/>' if not c.get("beard") else ""
     beard = (f'<path d="M126 214 Q140 250 178 252 Q214 248 226 214 Q216 236 196 240 Q176 230 160 238 Q140 236 126 214 Z" fill="{hair}" {o}/>'
