@@ -1,0 +1,167 @@
+{
+ "clones": {
+  "2026-11-22": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-23": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-24": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-25": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-26": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-27": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-28": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-29": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-30": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-01": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-02": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-03": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-04": {
+   "count": 54,
+   "uniques": 19
+  },
+  "2026-12-05": {
+   "count": 302,
+   "uniques": 95
+  }
+ },
+ "repo": "yasserlhmd/studio-hub",
+ "snapshots": [
+  {
+   "date": "2026-12-06",
+   "forks": 0,
+   "open_issues": 1,
+   "referrers": [
+    {
+     "count": 1,
+     "referrer": "github.com",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "referrer": "linkedin.com",
+     "uniques": 1
+    }
+   ],
+   "stars": 0,
+   "top_paths": [
+    {
+     "count": 5,
+     "path": "/yasserlhmd/studio-hub",
+     "uniques": 4
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/pull/1",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/pull/2",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/releases/tag/v0.21.1",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/releases/tag/v0.22.0",
+     "uniques": 1
+    }
+   ],
+   "watchers": 0
+  }
+ ],
+ "views": {
+  "2026-11-22": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-23": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-24": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-25": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-26": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-27": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-28": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-29": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-30": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-01": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-02": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-03": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-04": {
+   "count": 5,
+   "uniques": 1
+  },
+  "2026-12-05": {
+   "count": 27,
+   "uniques": 22
+  }
+ }
+}
