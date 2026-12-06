@@ -1,0 +1,1816 @@
+{
+ "checked": "2026-12-06",
+ "order": [
+  "paid",
+  "free_key",
+  "free"
+ ],
+ "rule": "For each job use the first candidate that is available and fits: paid (only when the user already has it or opted in), then free with a key or account, then free with nothing. Never buy or connect anything without the user's choice.",
+ "departments": {
+  "owner": "Owner: goals, money, approvals",
+  "operations": "Operations (Studio Director): records, tools desk, compute",
+  "strategy": "Strategy (Social Media Expert): research, planning",
+  "creative": "Creative: writing, design, motion, generative, audio, video, character",
+  "distribution": "Distribution (Accounts Manager): publishing, community, partnerships",
+  "growth": "Growth (Ad Buyer): analytics, ads",
+  "quality": "Quality (independent): QA gate"
+ },
+ "jobs": [
+  {
+   "id": "hub_records",
+   "department": "operations",
+   "section": "records",
+   "name": "Studio Hub records and dashboard",
+   "bpmn": "H1",
+   "raci": {
+    "R": "studio-hub",
+    "A": "director",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "hub_artifact",
+     "tier": "free",
+     "name": "Studio Hub artifact with its database",
+     "detect": {
+      "c": [
+       "claude-artifacts",
+       "claude_artifacts"
+      ]
+     }
+    },
+    {
+     "id": "chat_files",
+     "tier": "free",
+     "name": "Briefs kept in chat and as files",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "tool_routing",
+   "department": "operations",
+   "section": "tools_desk",
+   "name": "Tool inventory and chain of command",
+   "bpmn": "P25",
+   "raci": {
+    "R": "setup",
+    "A": "director",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "route_py",
+     "tier": "free",
+     "name": "install/route.py with the setup inventory",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "scheduling",
+   "department": "operations",
+   "section": "tools_desk",
+   "name": "Reminders and scheduled runs",
+   "bpmn": "P10",
+   "raci": {
+    "R": "publish",
+    "A": "accounts",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "phone_calendar",
+     "tier": "free",
+     "name": "Phone calendar tools in the Claude app",
+     "detect": {
+      "c": [
+       "claude-device"
+      ]
+     }
+    },
+    {
+     "id": "scheduled_tasks",
+     "tier": "free",
+     "name": "Claude scheduled tasks",
+     "detect": {
+      "c": [
+       "claude-code-remote"
+      ]
+     }
+    },
+    {
+     "id": "post_pack_time",
+     "tier": "free",
+     "name": "Time written in the post pack",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "gpu",
+   "department": "operations",
+   "section": "compute",
+   "name": "GPU time for open models",
+   "bpmn": "P38",
+   "raci": {
+    "R": "ai-media",
+    "A": "director",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "hf_pro_modal",
+     "tier": "paid",
+     "name": "Hugging Face PRO or Modal",
+     "detect": {
+      "e": [
+       "MODAL_TOKEN_ID",
+       "HF_PRO"
+      ]
+     }
+    },
+    {
+     "id": "kaggle",
+     "tier": "free_key",
+     "name": "Kaggle GPU (about 30 h a week)",
+     "detect": {
+      "t": [
+       "kaggle"
+      ],
+      "e": [
+       "KAGGLE_API_TOKEN",
+       "KAGGLE_USERNAME"
+      ]
+     }
+    },
+    {
+     "id": "hf_free",
+     "tier": "free_key",
+     "name": "Hugging Face Spaces (free account minutes)",
+     "detect": {
+      "c": [
+       "Hugging_Face",
+       "Huggingface"
+      ],
+      "e": [
+       "HF_TOKEN"
+      ]
+     }
+    },
+    {
+     "id": "cpu_local",
+     "tier": "free",
+     "name": "CPU in Claude's workspace or the user's computer",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "files_in",
+   "department": "operations",
+   "section": "records",
+   "name": "The user's own files and footage",
+   "bpmn": "P1",
+   "raci": {
+    "R": "intake",
+    "A": "accounts",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "cloud_drive",
+     "tier": "free_key",
+     "name": "Google Drive connector",
+     "detect": {
+      "c": [
+       "Google_Drive"
+      ],
+      "t": [
+       "googledrive"
+      ]
+     }
+    },
+    {
+     "id": "device_bridge",
+     "tier": "free",
+     "name": "Desktop app connected folders",
+     "detect": {
+      "c": [
+       "remote-devices"
+      ]
+     }
+    },
+    {
+     "id": "attach",
+     "tier": "free",
+     "name": "Attach in chat",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "web_research",
+   "department": "strategy",
+   "section": "research",
+   "name": "Live web research and facts",
+   "bpmn": "P4",
+   "raci": {
+    "R": "scripting",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "brightdata",
+     "tier": "paid",
+     "name": "Bright Data (scrape, search, datasets)",
+     "detect": {
+      "c": [
+       "brightdata",
+       "Bright_Data"
+      ],
+      "s": [
+       "brightdata-plugin"
+      ]
+     }
+    },
+    {
+     "id": "composio_search",
+     "tier": "paid",
+     "name": "Composio web and news search (wallet, fractions of a cent)",
+     "detect": {
+      "c": [
+       "Composio"
+      ]
+     },
+     "note": "billed per call to the user's Composio wallet"
+    },
+    {
+     "id": "research_papers",
+     "tier": "free_key",
+     "name": "Consensus, PubMed, Elicit, SciSpace for studies",
+     "detect": {
+      "c": [
+       "Consensus",
+       "PubMed",
+       "Elicit",
+       "SciSpace"
+      ]
+     },
+     "fits": "health, nutrition, science claims"
+    },
+    {
+     "id": "websearch",
+     "tier": "free",
+     "name": "Claude web search and fetch",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "trend_signals",
+   "department": "strategy",
+   "section": "research",
+   "name": "Trends and niche news",
+   "bpmn": "P16",
+   "raci": {
+    "R": "trend-radar",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "composio_search",
+     "tier": "paid",
+     "name": "Composio news and social search",
+     "detect": {
+      "c": [
+       "Composio"
+      ]
+     }
+    },
+    {
+     "id": "websearch",
+     "tier": "free",
+     "name": "Claude web search",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "screenshots",
+     "tier": "free",
+     "name": "The user's screenshots of trend pages",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "competitors",
+   "department": "strategy",
+   "section": "research",
+   "name": "Competitor study and ads",
+   "bpmn": "P17",
+   "raci": {
+    "R": "creator-watch",
+    "A": "expert",
+    "C": [
+     "ads"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "brightdata",
+     "tier": "paid",
+     "name": "Bright Data social and ad scrapers",
+     "detect": {
+      "c": [
+       "brightdata",
+       "Bright_Data"
+      ]
+     }
+    },
+    {
+     "id": "motion_inspo",
+     "tier": "free_key",
+     "name": "Motion Creative Analytics (competitor ad library)",
+     "detect": {
+      "c": [
+       "Motion_Creative"
+      ]
+     }
+    },
+    {
+     "id": "websearch",
+     "tier": "free",
+     "name": "Public pages, Meta Ad Library, web search",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "screenshots",
+     "tier": "free",
+     "name": "The user's screenshots",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "ideas_boards",
+   "department": "strategy",
+   "section": "planning",
+   "name": "Brainstorms, pillars, series and campaign plans",
+   "bpmn": "P2",
+   "raci": {
+    "R": "ideation",
+    "A": "expert",
+    "C": [
+     "director"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "whiteboard",
+     "tier": "free",
+     "name": "Whiteboard artifact type",
+     "detect": {
+      "a": [
+       "Whiteboard"
+      ]
+     }
+    },
+    {
+     "id": "ideas_tab",
+     "tier": "free",
+     "name": "Ideas tab on the hub",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "inspiration",
+   "department": "strategy",
+   "section": "planning",
+   "name": "Moodboards and references",
+   "bpmn": "P27",
+   "raci": {
+    "R": "inspiration",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "figma",
+     "tier": "free_key",
+     "name": "Figma connector (the user's files)",
+     "detect": {
+      "c": [
+       "Figma"
+      ]
+     }
+    },
+    {
+     "id": "canva",
+     "tier": "free_key",
+     "name": "Canva connector (the user's designs)",
+     "detect": {
+      "c": [
+       "Canva"
+      ]
+     }
+    },
+    {
+     "id": "public_boards",
+     "tier": "free",
+     "name": "Are.na, Behance, Dribbble, LottieFiles, screenshots",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "writing",
+   "department": "creative",
+   "section": "writing",
+   "name": "Scripts, captions, replies in the user's style",
+   "bpmn": "P4",
+   "raci": {
+    "R": "scripting",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "claude",
+     "tier": "free",
+     "name": "Claude itself, with the profile voice and reply style",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "stills",
+   "department": "creative",
+   "section": "design",
+   "name": "Posts, carousels, covers, stories for posting",
+   "bpmn": "P6",
+   "raci": {
+    "R": "production",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "canva_pro",
+     "tier": "paid",
+     "name": "Canva Pro with the user's brand kit",
+     "detect": {
+      "c": [
+       "Canva"
+      ],
+      "need": {
+       "paid": "canva"
+      }
+     },
+     "fits": "the user keeps designs in Canva"
+    },
+    {
+     "id": "figma",
+     "tier": "free_key",
+     "name": "Figma connector",
+     "detect": {
+      "c": [
+       "Figma"
+      ]
+     },
+     "fits": "the user keeps templates in Figma"
+    },
+    {
+     "id": "render_py",
+     "tier": "free",
+     "name": "Built-in renderer (render.py) with the brand kit",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "editable_design",
+   "department": "creative",
+   "section": "design",
+   "name": "Editable copy of a design for the user",
+   "bpmn": "P6",
+   "raci": {
+    "R": "production",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "canva_pro",
+     "tier": "paid",
+     "name": "Canva design in the user's account",
+     "detect": {
+      "c": [
+       "Canva"
+      ],
+      "need": {
+       "paid": "canva"
+      }
+     }
+    },
+    {
+     "id": "figma",
+     "tier": "free_key",
+     "name": "Figma file",
+     "detect": {
+      "c": [
+       "Figma"
+      ]
+     },
+     "fits": "the user keeps designs in Figma"
+    },
+    {
+     "id": "design_type",
+     "tier": "free",
+     "name": "Design artifact type",
+     "detect": {
+      "a": [
+       "Design"
+      ]
+     }
+    },
+    {
+     "id": "files",
+     "tier": "free",
+     "name": "Rendered PNGs only",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "brand_kit",
+   "department": "creative",
+   "section": "design",
+   "name": "Brand kit per profile",
+   "bpmn": "P0",
+   "raci": {
+    "R": "onboarding",
+    "A": "director",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "canva_kit",
+     "tier": "paid",
+     "name": "Canva brand kit",
+     "detect": {
+      "c": [
+       "Canva"
+      ],
+      "need": {
+       "paid": "canva"
+      }
+     }
+    },
+    {
+     "id": "design_system",
+     "tier": "free",
+     "name": "Design System artifact type",
+     "detect": {
+      "a": [
+       "Design System"
+      ]
+     }
+    },
+    {
+     "id": "profile",
+     "tier": "free",
+     "name": "Colours and fonts in brands/<id>",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "motion",
+   "department": "creative",
+   "section": "motion",
+   "name": "Animated video from code, motion graphics",
+   "bpmn": "P30",
+   "raci": {
+    "R": "production",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "hyperframes",
+     "tier": "free_key",
+     "name": "HyperFrames by HeyGen (cloud HTML video project)",
+     "detect": {
+      "c": [
+       "HyperFrames"
+      ]
+     },
+     "fits": "the user wants a shareable cloud project"
+    },
+    {
+     "id": "animate_py",
+     "tier": "free",
+     "name": "animate.py (kinetic text, counters, charts, drawings)",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "motion_py",
+     "tier": "free",
+     "name": "motion.py (Lottie, animated icons)",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "ai_image",
+   "department": "creative",
+   "section": "generative",
+   "name": "AI images and character pictures",
+   "bpmn": "P24",
+   "raci": {
+    "R": "ai-media",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "fal_nano",
+     "tier": "paid",
+     "name": "Nano Banana or FLUX on fal",
+     "detect": {
+      "e": [
+       "FAL_KEY"
+      ]
+     }
+    },
+    {
+     "id": "composio_gen",
+     "tier": "paid",
+     "name": "Composio image generation (wallet)",
+     "detect": {
+      "c": [
+       "Composio"
+      ],
+      "need": {
+       "paid": "composio_wallet"
+      }
+     }
+    },
+    {
+     "id": "hf_spaces",
+     "tier": "free_key",
+     "name": "Hugging Face Spaces (FLUX)",
+     "detect": {
+      "c": [
+       "Hugging_Face",
+       "Huggingface"
+      ],
+      "e": [
+       "HF_TOKEN"
+      ]
+     }
+    },
+    {
+     "id": "cloudflare",
+     "tier": "free_key",
+     "name": "Cloudflare Workers AI (about 150 a day)",
+     "detect": {
+      "e": [
+       "CF_API_TOKEN",
+       "CLOUDFLARE_API_TOKEN"
+      ]
+     }
+    },
+    {
+     "id": "kaggle_flux",
+     "tier": "free_key",
+     "name": "FLUX.2 klein on Kaggle",
+     "detect": {
+      "t": [
+       "kaggle"
+      ],
+      "e": [
+       "KAGGLE_API_TOKEN"
+      ]
+     }
+    },
+    {
+     "id": "pollinations",
+     "tier": "free",
+     "name": "Pollinations (no key)",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "stock",
+     "tier": "free",
+     "name": "Free stock and vector art",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "ai_video",
+   "department": "creative",
+   "section": "generative",
+   "name": "AI video clips",
+   "bpmn": "P24",
+   "raci": {
+    "R": "ai-media",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "fal_kling",
+     "tier": "paid",
+     "name": "Kling or Veo on fal",
+     "detect": {
+      "e": [
+       "FAL_KEY"
+      ]
+     }
+    },
+    {
+     "id": "hf_wan",
+     "tier": "free_key",
+     "name": "Wan on a Hugging Face Space",
+     "detect": {
+      "c": [
+       "Hugging_Face",
+       "Huggingface"
+      ],
+      "e": [
+       "HF_TOKEN"
+      ]
+     }
+    },
+    {
+     "id": "moving_stills",
+     "tier": "free",
+     "name": "Moving stills and animate.py",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "stock_media",
+   "department": "creative",
+   "section": "design",
+   "name": "Stock photos, video, icons",
+   "bpmn": "P28",
+   "raci": {
+    "R": "production",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "envato",
+     "tier": "paid",
+     "name": "Envato",
+     "detect": {
+      "paid": "envato"
+     }
+    },
+    {
+     "id": "pexels_pixabay",
+     "tier": "free_key",
+     "name": "Pexels and Pixabay (free keys)",
+     "detect": {
+      "e": [
+       "PEXELS_API_KEY",
+       "PIXABAY_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "openverse",
+     "tier": "free",
+     "name": "Openverse, Wikimedia, NASA, museums, Iconify",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "music",
+   "department": "creative",
+   "section": "audio",
+   "name": "Music and sound under the video",
+   "bpmn": "P28",
+   "raci": {
+    "R": "voiceover",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "epidemic",
+     "tier": "paid",
+     "name": "Epidemic Sound",
+     "detect": {
+      "paid": "epidemic"
+     }
+    },
+    {
+     "id": "freesound",
+     "tier": "free_key",
+     "name": "Freesound (free key)",
+     "detect": {
+      "e": [
+       "FREESOUND_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "openverse_audio",
+     "tier": "free",
+     "name": "Openverse audio, Wikimedia",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "beat",
+     "tier": "free",
+     "name": "animate.py procedural beat",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "voiceover",
+   "department": "creative",
+   "section": "audio",
+   "name": "Narration",
+   "bpmn": "P21",
+   "raci": {
+    "R": "voiceover",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "elevenlabs",
+     "tier": "paid",
+     "name": "ElevenLabs",
+     "detect": {
+      "e": [
+       "ELEVENLABS_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "hf_bayan",
+     "tier": "free_key",
+     "name": "Arabic narrator on Hugging Face (Bayan) then X-VC",
+     "detect": {
+      "c": [
+       "Hugging_Face",
+       "Huggingface"
+      ]
+     }
+    },
+    {
+     "id": "piper",
+     "tier": "free",
+     "name": "Piper voices offline",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "own_voice",
+     "tier": "free",
+     "name": "The user's own reading",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "voice_clone",
+   "department": "creative",
+   "section": "audio",
+   "name": "The user's cloned or changed voice (consent)",
+   "bpmn": "P32",
+   "raci": {
+    "R": "voice-lab",
+    "A": "director",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "elevenlabs",
+     "tier": "paid",
+     "name": "ElevenLabs instant clone",
+     "detect": {
+      "e": [
+       "ELEVENLABS_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "hf_xvc",
+     "tier": "free_key",
+     "name": "X-VC voice change on Hugging Face",
+     "detect": {
+      "c": [
+       "Hugging_Face",
+       "Huggingface"
+      ]
+     }
+    },
+    {
+     "id": "kaggle_chatterbox",
+     "tier": "free_key",
+     "name": "Chatterbox on Kaggle",
+     "detect": {
+      "t": [
+       "kaggle"
+      ],
+      "e": [
+       "KAGGLE_API_TOKEN"
+      ]
+     }
+    },
+    {
+     "id": "own_clean",
+     "tier": "free",
+     "name": "The user's own cleaned reading",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "captions",
+   "department": "creative",
+   "section": "video",
+   "name": "Captions from speech",
+   "bpmn": "P19",
+   "raci": {
+    "R": "captions",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "scribe",
+     "tier": "paid",
+     "name": "ElevenLabs Scribe",
+     "detect": {
+      "e": [
+       "ELEVENLABS_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "groq",
+     "tier": "free_key",
+     "name": "Groq large Whisper",
+     "detect": {
+      "t": [
+       "groqcloud"
+      ],
+      "e": [
+       "GROQ_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "whisper_local",
+     "tier": "free",
+     "name": "Local Whisper",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "script_typed",
+     "tier": "free",
+     "name": "Captions typed from the script",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "talking_character",
+   "department": "creative",
+   "section": "character",
+   "name": "Talking character and lip sync (consent)",
+   "bpmn": "P33",
+   "raci": {
+    "R": "character-lab",
+    "A": "director",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "heygen",
+     "tier": "paid",
+     "name": "HeyGen lip sync",
+     "detect": {
+      "e": [
+       "HEYGEN_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "hf_lipsync",
+     "tier": "free_key",
+     "name": "LeapTalk and LatentSync on Hugging Face",
+     "detect": {
+      "c": [
+       "Hugging_Face",
+       "Huggingface"
+      ]
+     }
+    },
+    {
+     "id": "kaggle_latentsync",
+     "tier": "free_key",
+     "name": "LatentSync on Kaggle",
+     "detect": {
+      "t": [
+       "kaggle"
+      ],
+      "e": [
+       "KAGGLE_API_TOKEN"
+      ]
+     }
+    },
+    {
+     "id": "moving_still",
+     "tier": "free",
+     "name": "Moving still with the voice",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "clipper",
+   "department": "creative",
+   "section": "video",
+   "name": "Long video to shorts",
+   "bpmn": "P20",
+   "raci": {
+    "R": "clipper",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "opusclip",
+     "tier": "paid",
+     "name": "OpusClip",
+     "detect": {
+      "paid": "opusclip"
+     }
+    },
+    {
+     "id": "descript",
+     "tier": "paid",
+     "name": "Descript social clips",
+     "detect": {
+      "c": [
+       "Descript"
+      ]
+     }
+    },
+    {
+     "id": "clip_py",
+     "tier": "free",
+     "name": "Built-in clipper with face following",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "video_edit",
+   "department": "creative",
+   "section": "video",
+   "name": "Edit, assemble and finish video",
+   "bpmn": "P29",
+   "raci": {
+    "R": "production",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "descript",
+     "tier": "paid",
+     "name": "Descript (edit by text)",
+     "detect": {
+      "c": [
+       "Descript"
+      ]
+     }
+    },
+    {
+     "id": "assemble_grade",
+     "tier": "free",
+     "name": "assemble.py and grade.py (FFmpeg)",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "documents",
+   "department": "creative",
+   "section": "writing",
+   "name": "Docs, reports, briefs to comment on",
+   "bpmn": "P5",
+   "raci": {
+    "R": "scripting",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "docs_type",
+     "tier": "free",
+     "name": "Docs artifact type",
+     "detect": {
+      "a": [
+       "Docs"
+      ]
+     }
+    },
+    {
+     "id": "docx_skill",
+     "tier": "free",
+     "name": "Word file (docx skill)",
+     "detect": {
+      "s": [
+       "docx"
+      ]
+     }
+    },
+    {
+     "id": "render_doc",
+     "tier": "free",
+     "name": "render_doc.py PDF",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "decks",
+   "department": "creative",
+   "section": "writing",
+   "name": "Decks and media kits",
+   "bpmn": "P22",
+   "raci": {
+    "R": "collab",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "slides_type",
+     "tier": "free",
+     "name": "Slides artifact type",
+     "detect": {
+      "a": [
+       "Slides"
+      ]
+     }
+    },
+    {
+     "id": "pptx_skill",
+     "tier": "free",
+     "name": "PowerPoint file (pptx skill)",
+     "detect": {
+      "s": [
+       "pptx"
+      ]
+     }
+    },
+    {
+     "id": "render_doc",
+     "tier": "free",
+     "name": "render_doc.py deck",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "translation",
+   "department": "creative",
+   "section": "video",
+   "name": "Translated version",
+   "bpmn": "P7",
+   "raci": {
+    "R": "repurpose",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "heygen_translate",
+     "tier": "paid",
+     "name": "HeyGen video translation",
+     "detect": {
+      "e": [
+       "HEYGEN_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "kaggle_chain",
+     "tier": "free_key",
+     "name": "Cloned voice on Kaggle plus LatentSync",
+     "detect": {
+      "t": [
+       "kaggle"
+      ]
+     }
+    },
+    {
+     "id": "subtitles",
+     "tier": "free",
+     "name": "Translated captions",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "posting",
+   "department": "distribution",
+   "section": "publishing",
+   "name": "Posting and scheduling",
+   "bpmn": "P10",
+   "raci": {
+    "R": "publish",
+    "A": "accounts",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "buffer",
+     "tier": "paid",
+     "name": "Buffer or Metricool",
+     "detect": {
+      "paid": "buffer"
+     }
+    },
+    {
+     "id": "composio_channels",
+     "tier": "free_key",
+     "name": "Connected channels through Composio",
+     "detect": {
+      "t": [
+       "instagram",
+       "facebook",
+       "threads",
+       "tiktok",
+       "youtube",
+       "linkedin",
+       "telegram"
+      ]
+     }
+    },
+    {
+     "id": "postiz",
+     "tier": "free_key",
+     "name": "Postiz (self-hosted)",
+     "detect": {
+      "e": [
+       "POSTIZ_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "post_pack",
+     "tier": "free",
+     "name": "Post pack and reminder",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "inbox_read",
+   "department": "distribution",
+   "section": "community",
+   "name": "Read comments, DMs, mentions",
+   "bpmn": "P11",
+   "raci": {
+    "R": "community",
+    "A": "accounts",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "composio_channels",
+     "tier": "free_key",
+     "name": "Connected channels through Composio",
+     "detect": {
+      "t": [
+       "instagram",
+       "facebook",
+       "threads",
+       "youtube",
+       "linkedin",
+       "telegram"
+      ]
+     }
+    },
+    {
+     "id": "windsor",
+     "tier": "free_key",
+     "name": "Windsor.ai social media (read only)",
+     "detect": {
+      "c": [
+       "Windsor"
+      ]
+     }
+    },
+    {
+     "id": "screenshots",
+     "tier": "free",
+     "name": "The user's screenshots",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "inbox_send",
+   "department": "distribution",
+   "section": "community",
+   "name": "Send approved replies",
+   "bpmn": "P11",
+   "raci": {
+    "R": "community",
+    "A": "accounts",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "hub_send_now",
+     "tier": "free_key",
+     "name": "Hub Send now through the user's connector",
+     "detect": {
+      "t": [
+       "instagram",
+       "facebook",
+       "threads",
+       "youtube",
+       "telegram"
+      ],
+      "need": {
+       "c": [
+        "claude-artifacts"
+       ]
+      }
+     }
+    },
+    {
+     "id": "chat_connector",
+     "tier": "free_key",
+     "name": "Claude sends through the connector in chat",
+     "detect": {
+      "t": [
+       "instagram",
+       "facebook",
+       "threads",
+       "youtube",
+       "telegram"
+      ]
+     }
+    },
+    {
+     "id": "copy_reply",
+     "tier": "free",
+     "name": "Copy reply and post in the app",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "outreach",
+   "department": "distribution",
+   "section": "partnerships",
+   "name": "Collab outreach drafts",
+   "bpmn": "P22",
+   "raci": {
+    "R": "collab",
+    "A": "ads",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "gmail",
+     "tier": "free_key",
+     "name": "Gmail drafts (never sent without approval)",
+     "detect": {
+      "c": [
+       "Gmail"
+      ],
+      "t": [
+       "gmail"
+      ]
+     }
+    },
+    {
+     "id": "chat_text",
+     "tier": "free",
+     "name": "Message text in chat",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "analytics",
+   "department": "growth",
+   "section": "analytics",
+   "name": "Results and insights",
+   "bpmn": "P12",
+   "raci": {
+    "R": "analytics",
+    "A": "expert",
+    "C": [
+     "ads"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "metricool",
+     "tier": "paid",
+     "name": "Metricool",
+     "detect": {
+      "paid": "metricool"
+     }
+    },
+    {
+     "id": "windsor",
+     "tier": "free_key",
+     "name": "Windsor.ai social media",
+     "detect": {
+      "c": [
+       "Windsor"
+      ]
+     }
+    },
+    {
+     "id": "composio_insights",
+     "tier": "free_key",
+     "name": "Insights through connected channels",
+     "detect": {
+      "t": [
+       "instagram",
+       "facebook",
+       "youtube",
+       "linkedin",
+       "tiktok"
+      ]
+     }
+    },
+    {
+     "id": "screenshots",
+     "tier": "free",
+     "name": "Insight screenshots",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "dashboards",
+   "department": "growth",
+   "section": "analytics",
+   "name": "Dashboards and reports",
+   "bpmn": "P12",
+   "raci": {
+    "R": "analytics",
+    "A": "expert",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "data_type",
+     "tier": "free",
+     "name": "Data artifact type",
+     "detect": {
+      "a": [
+       "Data"
+      ]
+     }
+    },
+    {
+     "id": "hub_team",
+     "tier": "free",
+     "name": "Hub Team tab and growth brief",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "ads_manage",
+   "department": "growth",
+   "section": "ads",
+   "name": "Ad drafts, launch on approval, results",
+   "bpmn": "P13",
+   "raci": {
+    "R": "ads",
+    "A": "ads",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "ad_managers",
+     "tier": "free_key",
+     "name": "Meta, TikTok, Google, Snapchat, LinkedIn ad managers through Composio",
+     "detect": {
+      "t": [
+       "metaads",
+       "tiktok_ads",
+       "googleads",
+       "snapchat",
+       "linkedin_ads"
+      ]
+     }
+    },
+    {
+     "id": "manual_steps",
+     "tier": "free",
+     "name": "Plan and step-by-step setup for the user",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "ad_creatives",
+   "department": "growth",
+   "section": "ads",
+   "name": "Which ad creatives win",
+   "bpmn": "P13",
+   "raci": {
+    "R": "ads",
+    "A": "ads",
+    "C": [],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "motion_analytics",
+     "tier": "free_key",
+     "name": "Motion Creative Analytics",
+     "detect": {
+      "c": [
+       "Motion_Creative"
+      ]
+     }
+    },
+    {
+     "id": "ad_numbers",
+     "tier": "free",
+     "name": "Ad manager numbers",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "quality",
+   "department": "quality",
+   "section": "qa",
+   "name": "Quality gate before posting",
+   "bpmn": "P8",
+   "raci": {
+    "R": "qa",
+    "A": "quality",
+    "C": [
+     "expert"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "qa_skill",
+     "tier": "free",
+     "name": "QA skill with visual checks",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  }
+ ]
+}

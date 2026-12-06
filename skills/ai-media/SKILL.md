@@ -46,3 +46,7 @@ Always use what the user already has first: their own photos and footage, then t
 If a Hugging Face connector can run Spaces (its dynamic_space tool with invoke allowed), use it before anything else: it runs on the user's own free account allowance with no token on a machine, also from a phone. If a call says invoke is disabled ("gradio=none"), the user has the gallery connector: give setup guide 7 once (add the custom connector `https://huggingface.co/mcp?login`).
 
 Connector tips (tested live): call Spaces through the connector's general Space tool (dynamic_space invoke) and pass files as public URLs, including URLs that an earlier Space returned; the per-Space tools reject file inputs. Image Spaces return the picture inline as base64, so ask for modest sizes (about 768 px) and save the result to a file. Chatterbox and Lahgtna voice Spaces fail through the connector; use the script route (HF_TOKEN or Kaggle) for them.
+
+## Tools: chain of command
+
+Jobs here: `gpu`, `ai_image`, `ai_video`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

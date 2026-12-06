@@ -72,3 +72,7 @@ A head reads anything; it writes only what it owns. Anything else is a memo to t
   "kpis": { "accounts": {}, "expert": {}, "ads": {} },
   "updated" }
 ```
+
+## The tool company under the team
+
+Each head runs a department of tools as well as skills: Operations under the Studio Director (records, tools desk, compute), Strategy under the Social Media Expert, Distribution under the Accounts Manager, Growth under the Ad Buyer, Creative shared by the Expert's briefs, Quality independent. The Studio Director's **tools desk** keeps the inventory and the chain of command for every job; heads use the saved doer and never run two tools on one job. Full org chart, RACI and chains: `../../setup/references/tool-org.md`.

@@ -64,3 +64,7 @@ When files come back:
 - Disclose every paid, gifted or barter collab. No exceptions, including for friends.
 - The partner's own voice is the point: guide, don't script word for word (except legal lines and product facts).
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `decks`, `outreach`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

@@ -15,3 +15,4 @@ Rules:
 - Never use the em-dash character.
 - Use Claude's own features before building our own: hub page capabilities, artifact types and connectors, as mapped in `skills/studio-hub/references/claude-features.md`. Each one is optional: detect it, fall back quietly, never block. Approval stays in chat or the hub; a comment is feedback, not approval.
 - Hub page features run only on the user's tap (Ask Claude, Send now, Listen, Export). Never auto-send, never resend after an unclear result.
+- Tools follow the chain of command in `install/tool_chain.json` (doc: `skills/setup/references/tool-org.md`): one doer per job, most capable available first (paid the user has, then free with a key, then free), a free fallback that always works last. Add any new tool, connector or script to a chain; `python3 install/route.py check` must pass.

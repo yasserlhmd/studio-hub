@@ -1,0 +1,79 @@
+"""Animate: storyboard JSON to video made from code (kinetic text, counters, charts, drawings)."""
+import json
+import subprocess
+
+import pytest
+from PIL import Image, ImageChops
+
+import animate as an
+from conftest import needs_ffmpeg
+
+pytest.importorskip("playwright")
+
+ALL = {"size": "540x960", "fps": 12, "background": "drift", "transition": "slide",
+       "scenes": [{"type": k, "seconds": 1.2, "text": "Hello motion", "to": 42, "items": [{"label": "A", "value": 3}, {"label": "B", "value": 5}],
+                   "name": "Brand", "before": "x", "after": "y", "band": "NEW", "button": "Go", "highlight": "motion"} for k in an.SCENES]}
+
+
+def test_every_scene_type_builds_and_escapes():
+    st = json.loads(json.dumps(ALL))
+    st["scenes"][0]["text"] = "<img src=x onerror=alert(1)> safe \u2014 text"
+    page, dur, (w, h) = an.build(st)
+    assert (w, h) == (540, 960) and abs(dur - 1.2 * len(an.SCENES)) < 0.01
+    assert "<img src=x" not in page and "&lt;img" in page and "\u2014" not in page
+    assert page.count('class="sc"') == len(an.SCENES)
+
+
+def test_arabic_scramble_falls_back_and_sets_rtl():
+    page, _, _ = an.build({"scenes": [{"type": "scramble", "text": "هلا والله"}]})
+    assert 'class="scr"' not in page and 'dir="rtl"' in page and "mask" in page
+
+
+def test_bad_values_are_ignored():
+    page, _, _ = an.build({"theme": {"bg": "red;}</style><script>", "accent": "#zzz"}, "background": "lava", "transition": "x",
+                           "scenes": [{"type": "kinetic", "text": "hi"}]})
+    assert "<script>alert" not in page and "#123A2C" in page and "#EDB44A" in page
+
+
+def test_timings_set_scene_lengths():
+    _, dur, _ = an.build({"scenes": [{"type": "kinetic", "text": "a"}, {"type": "kinetic", "text": "b"}]},
+                         timings=[{"start": 0, "end": 2.0}, {"start": 2.0, "end": 5.0}])
+    assert abs(dur - (2.3 + 3.3)) < 0.01
+
+
+def test_unknown_scene_stops():
+    with pytest.raises(SystemExit):
+        an.build({"scenes": [{"type": "nope"}]})
+
+
+def test_still_shows_counter_progress(tmp_path):
+    st = {"size": "540x960", "background": "solid", "transition": "none", "theme": {"bg": "#ffffff", "accent": "#b4501a"},
+          "scenes": [{"type": "counter", "seconds": 4, "from": 0, "to": 100}]}
+    a, b = tmp_path / "a.png", tmp_path / "b.png"
+    an.render(st, a, still=0.4)
+    an.render(st, b, still=3.5)
+    diff = ImageChops.difference(Image.open(a).convert("RGB"), Image.open(b).convert("RGB")).getbbox()
+    assert diff is not None
+
+
+@needs_ffmpeg
+def test_video_renders_moves_and_has_audio_track(tmp_path):
+    st = {"size": "360x640", "fps": 10, "scenes": [{"type": "kinetic", "seconds": 1.5, "text": "One two three", "style": "stamp"},
+                                                    {"type": "bars", "seconds": 1.5, "items": [{"label": "A", "value": 1}, {"label": "B", "value": 2}]}]}
+    out = tmp_path / "v.mp4"
+    res = an.render(st, out, html_out=tmp_path / "v.html")
+    assert res["frames"] == 30 and out.stat().st_size > 5000 and (tmp_path / "v.html").exists()
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout
+    assert "video" in probe and "audio" in probe
+    f = []
+    for t in (0.3, 2.4):
+        p = tmp_path / f"f{t}.png"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(t), "-i", str(out), "-frames:v", "1", str(p)], check=True)
+        f.append(Image.open(p).convert("RGB"))
+    assert ImageChops.difference(*f).getbbox() is not None
+
+
+def test_cli_lists_scenes(capsys):
+    an.main(["scenes"])
+    out = json.loads(capsys.readouterr().out)
+    assert set(out["scenes"]) == set(an.SCENES) and "drift" in out["backgrounds"]

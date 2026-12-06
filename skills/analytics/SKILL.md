@@ -66,3 +66,7 @@ If the user wants it, set up a weekly scheduled task (Saturday morning in the br
 - Numbers only from what the user showed or confirmed. Never fabricate, extrapolate, or quote industry benchmarks as if they were the user's.
 - Small samples: say so.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `analytics`, `dashboards`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

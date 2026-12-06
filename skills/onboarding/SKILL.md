@@ -75,3 +75,7 @@ When the user asks to change something ("make the bakery color green", "add TikT
 ## Importing from Content Engine v5
 
 If the user mentions an existing Content Engine creator profile, or one is in their memory or shared files, prefill everything from it, show the card, and ask only for what is missing. Never ask a question whose answer is already known.
+
+## Tools: chain of command
+
+Jobs here: `brand_kit`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

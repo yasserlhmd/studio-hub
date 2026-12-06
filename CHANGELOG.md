@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.0: a tool company and animation from code
+
+- Chain of command for tools: 37 jobs in 7 departments (Operations, Strategy, Creative, Distribution, Growth, Quality, under the Owner), each with a RACI and one ordered chain. The most capable tool you already have goes first: a paid plan you have or opted into, then a free tool with a key or account, then a free tool with nothing, which always works. One tool per job run; on failure it steps down the chain and tells you.
+- Setup routes every job once (`install/route.py`) and saves the doer and backups in the hub; every skill uses the saved doer. Re-routes when a connector, key or plan changes, after a failure, or weekly. Names only, never secret values.
+- New: animated videos from code (`production/scripts/animate.py`). 12 scene types (kinetic words, typewriter, decode, counter with Arabic digits, bar chart, self-drawing SVG, checklist, highlighter quote, before and after wipe, logo burst, ticker band, call to action), 5 moving backgrounds, 4 transitions, brand colours and fonts, correct Arabic right to left. Fast draft preview, cover frame, a self-contained HTML page, and scene lengths timed to narration. A soft procedural beat when there is no narration yet.
+- Org chart, RACI and chains: `setup/references/tool-org.md`. Tutorial 23 (English and Arabic).
+
 ## 0.38.0: more of Claude, built in
 
 - Studio Hub buttons that use Claude's own page features: **New version** redrafts an inbox reply in your style, **More hooks** writes fresh hooks for a script, **Listen** reads a reply or the teleprompter aloud, **Comment** on any brief, **Export** saves a full backup, **Install app** puts the hub on your desktop (Claude desktop app).

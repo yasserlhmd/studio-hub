@@ -14,3 +14,14 @@ Principles:
 3. **Quality is independent.** The team that makes a post never grades it.
 4. **No spending, posting or public replies without approval.** The Ad Buyer drafts paused campaigns; each launch or budget raise needs the Owner's yes to the exact amount, within the monthly cap.
 5. **Measured numbers only.**
+
+## The tool company
+
+Under the people sits a company of tools. Every job (37 of them, from captions to ad launches) belongs to a department and section, has a RACI, and has one **chain of command**: the most capable tool you already have goes first, then the next, down to a free tool that always works.
+
+- **Order:** a paid plan you have or chose, then a free tool with a key or account, then a free tool with nothing.
+- **One doer per job:** two tools that can do the same job never both run it; the second waits as a backup.
+- **Step down, tell you:** if the doer fails twice, the next one takes over and Claude tells you in one line.
+- **Nothing bought for you:** paid tools only come in by your choice.
+
+Full org chart, RACI and every chain: [`skills/setup/references/tool-org.md`](../skills/setup/references/tool-org.md).

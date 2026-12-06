@@ -68,6 +68,7 @@ Check the tool names already in the session; never install or connect without th
 
 ## 4. Other Claude features
 
+- **Animated video from code**: `production/scripts/animate.py` (CSS and SVG motion, seekable clock, headless Chromium, FFmpeg); its `--html` page can be published as an artifact for a live preview.
 - **Inline visuals in chat**: quick previews (a layout sketch, a results chart) while deciding; the kept version goes to an artifact.
 - **Scheduled tasks**: reminders, the weekly growth meeting, inbox checks, results checks (see `autopilot.md`).
 - **Memory**: Claude may remember the user's preferences across chats; the hub stays the source of truth for content data.

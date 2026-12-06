@@ -63,3 +63,7 @@ If the rights verdict is `avoid` (for example the user wants the exact video re-
 - Paraphrase everything you record; quote at most one short phrase from a third-party source.
 - Never download or re-host a third party's images, footage or music for reuse.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `web_research`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

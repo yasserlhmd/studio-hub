@@ -1,0 +1,405 @@
+#!/usr/bin/env python3
+"""Content Studio animate: storyboard JSON to an animated video made from code. Free, frame-exact.
+
+  animate.py render story.json --out reel.mp4 [--html reel.html] [--audio vo.wav] [--timings vo.timings.json] [--beat 100]
+                               [--still 1.5 --out cover.png] [--fps 30] [--draft]
+  animate.py scenes                      list scene types, styles, backgrounds and transitions
+  animate.py example --out story.json    write a starter storyboard
+
+Text, numbers, charts, lists and SVG drawings move with CSS keyframes and a seekable clock: every frame is
+set exactly in headless Chromium (Playwright), then FFmpeg encodes it. Arabic shapes and runs right to left
+correctly because the browser lays out the text. `--html` also saves the composition as one self-contained
+page: open it in a browser to preview, publish it as a page, or render it again later. No paid service,
+no account, no Node build step.
+
+Storyboard: {"size": "1080x1920", "fps": 30, "theme": {"bg", "ink", "accent", "accent2", "font"},
+             "background": "solid|drift|grid|dots|grain", "transition": "fade|slide|wipe|zoom|none",
+             "scenes": [{"type": "...", "seconds": 3, ...}]}
+"""
+import argparse
+import html
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+try:
+    from motion import _font_face, _ink_for, size_of
+except ImportError:  # imported as a module from elsewhere
+    from importlib import import_module
+    _m = import_module("skills.production.scripts.motion")
+    _font_face, _ink_for, size_of = _m._font_face, _m._ink_for, _m.size_of
+
+SCENES = {
+    "kinetic": "Words arrive one by one. Fields: text, style (pop|rise|mask|blur|stamp), emphasis (words to colour).",
+    "typewriter": "Text types itself with a blinking cursor. Fields: text, cps (characters per second).",
+    "scramble": "Letters decode from noise into the text (Latin and digits; Arabic falls back to mask). Fields: text.",
+    "counter": "A big number counts up. Fields: to, from, prefix, suffix, label, digits (latin|arabic).",
+    "bars": "A bar chart grows with values. Fields: title, items [{label, value}], unit.",
+    "draw": "An SVG drawing draws itself in, with a label. Fields: svg (file path or inline <svg>), shape (check|arrow|heart|star|circle|spark), label.",
+    "list": "Points tick in one after another. Fields: title, items [text].",
+    "quote": "A quote with a highlighter sweep behind a phrase. Fields: text, highlight, by.",
+    "split": "Before and after panels with a sliding wipe. Fields: before, after, before_label, after_label.",
+    "logo": "Circle burst reveals a name and a line. Fields: name, line.",
+    "ticker": "A moving band of repeated words over a headline. Fields: band, text.",
+    "cta": "Call to action with a pulsing button and a nudging arrow. Fields: text, button.",
+}
+STYLES = ["pop", "rise", "mask", "blur", "stamp"]
+BACKGROUNDS = ["solid", "drift", "grid", "dots", "grain"]
+TRANSITIONS = ["fade", "slide", "wipe", "zoom", "none"]
+SHAPES = {
+    "check": '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><path d="M28 52 L44 67 L73 35"/></svg>',
+    "arrow": '<svg viewBox="0 0 100 100"><path d="M14 50 H82"/><path d="M60 28 L84 50 L60 72"/></svg>',
+    "heart": '<svg viewBox="0 0 100 100"><path d="M50 84 C20 62 10 46 14 32 C18 18 38 14 50 30 C62 14 82 18 86 32 C90 46 80 62 50 84 Z"/></svg>',
+    "star": '<svg viewBox="0 0 100 100"><path d="M50 10 L61 38 L91 39 L67 58 L76 88 L50 70 L24 88 L33 58 L9 39 L39 38 Z"/></svg>',
+    "circle": '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="24"/></svg>',
+    "spark": '<svg viewBox="0 0 100 100"><path d="M50 8 V30 M50 70 V92 M8 50 H30 M70 50 H92 M20 20 L35 35 M65 65 L80 80 M80 20 L65 35 M35 65 L20 80"/></svg>',
+}
+HEX = re.compile(r"^#[0-9a-fA-F]{3,8}$")
+ARABIC = re.compile(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]")
+EMDASH = "\u2014"
+
+
+def _c(v, default):
+    return v if isinstance(v, str) and HEX.match(v) else default
+
+
+def _t(s):
+    """Escape outside text and drop the em-dash character."""
+    return html.escape(str(s or "").replace(EMDASH, ","))
+
+
+def _dir(s):
+    return "rtl" if ARABIC.search(str(s or "")) else "ltr"
+
+
+def _words(text, emphasis, base_delay, step, cls):
+    emph = {w.strip().lower() for w in (emphasis or [])}
+    out = []
+    for i, w in enumerate(str(text or "").split()):
+        e = " em" if w.strip(".,!?؟،").lower() in emph else ""
+        out.append(f'<span class="w {cls}{e}" style="animation-delay:{base_delay + i * step:.3f}s">{_t(w)}</span>')
+    return " ".join(out)
+
+
+def scene_html(sc, i, start, dur, W, H, th):
+    """One scene: markup with every animation delay counted from the start of the video."""
+    k = sc.get("type", "kinetic")
+    d0 = start + 0.15
+    big = int(W * 0.11)
+    if k == "kinetic":
+        style = sc.get("style", "pop") if sc.get("style") in STYLES else "pop"
+        n = max(1, len(str(sc.get("text", "")).split()))
+        step = min(0.35, max(0.12, (dur * 0.6) / n))
+        body = f'<h1 dir="{_dir(sc.get("text"))}" class="kin" style="font-size:{big}px">{_words(sc.get("text"), sc.get("emphasis"), d0, step, style)}</h1>'
+    elif k == "typewriter":
+        txt = str(sc.get("text", ""))
+        cps = float(sc.get("cps", 18))
+        tdur = max(0.3, len(txt) / cps)
+        body = (f'<div class="twr" dir="{_dir(txt)}"><h1 class="tw" style="font-size:{int(big * 0.8)}px;--n:{len(txt)};animation:tw {tdur:.2f}s steps({max(1, len(txt))}) {d0:.2f}s both">'
+                f'{_t(txt)}</h1><i class="cur" style="animation-delay:{d0:.2f}s"></i></div>')
+    elif k == "scramble":
+        txt = str(sc.get("text", ""))
+        if ARABIC.search(txt):
+            return scene_html({**sc, "type": "kinetic", "style": "mask"}, i, start, dur, W, H, th)
+        body = (f'<h1 class="scr" style="font-size:{big}px" data-text="{_t(txt)}" data-start="{d0:.3f}" data-dur="{min(1.6, dur * 0.6):.3f}">'
+                f'{_t(txt)}</h1>')
+    elif k == "counter":
+        to, fr = int(sc.get("to", 100)), int(sc.get("from", 0))
+        style = "arabic-indic" if sc.get("digits") == "arabic" else "decimal"
+        body = (f'<div class="cnt" style="font-size:{int(W * 0.22)}px"><span>{_t(sc.get("prefix", ""))}</span>'
+                f'<b style="--a:{fr};--b:{to};--st:{style};animation:cnt {min(2.2, dur * 0.7):.2f}s cubic-bezier(.2,.7,.2,1) {d0:.2f}s both"></b>'
+                f'<span>{_t(sc.get("suffix", ""))}</span></div>'
+                f'<p class="lab rise" style="animation-delay:{d0 + 0.3:.2f}s" dir="{_dir(sc.get("label"))}">{_t(sc.get("label", ""))}</p>')
+    elif k == "bars":
+        items = [x for x in sc.get("items", []) if isinstance(x, dict)][:6]
+        mx = max([float(x.get("value", 0) or 0) for x in items] + [1])
+        rows = "".join(
+            f'<div class="bar"><span dir="{_dir(x.get("label"))}">{_t(x.get("label", ""))}</span><i><u style="--w:{float(x.get("value", 0) or 0) / mx * 100:.1f}%;'
+            f'animation-delay:{d0 + 0.3 + j * 0.18:.2f}s"></u></i><b class="rise" style="animation-delay:{d0 + 0.8 + j * 0.18:.2f}s">'
+            f'{_t(x.get("value", ""))}{_t(sc.get("unit", ""))}</b></div>' for j, x in enumerate(items))
+        body = f'<h2 class="rise" style="animation-delay:{d0:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2><div class="bars">{rows}</div>'
+    elif k == "draw":
+        svg = sc.get("svg") or SHAPES.get(sc.get("shape", "check"), SHAPES["check"])
+        if not str(svg).lstrip().startswith("<") and Path(str(svg)).exists():
+            svg = Path(str(svg)).read_text(encoding="utf-8")
+        svg = re.sub(r"<script.*?</script>", "", str(svg), flags=re.S | re.I)
+        body = (f'<div class="drw" style="width:{int(W * 0.5)}px;height:{int(W * 0.5)}px;--d0:{d0:.2f}s">{svg}</div>'
+                f'<p class="lab rise" style="animation-delay:{d0 + 1.1:.2f}s" dir="{_dir(sc.get("label"))}">{_t(sc.get("label", ""))}</p>')
+    elif k == "list":
+        items = [str(x) for x in sc.get("items", [])][:6]
+        step = min(0.6, max(0.25, (dur * 0.6) / max(1, len(items))))
+        rows = "".join(f'<li class="rise" style="animation-delay:{d0 + 0.4 + j * step:.2f}s" dir="{_dir(x)}"><i class="tick" style="animation-delay:{d0 + 0.55 + j * step:.2f}s"></i>{_t(x)}</li>'
+                       for j, x in enumerate(items))
+        body = f'<h2 class="rise" style="animation-delay:{d0:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2><ul class="lst">{rows}</ul>'
+    elif k == "quote":
+        txt, hl = str(sc.get("text", "")), str(sc.get("highlight", ""))
+        q = _t(txt)
+        if hl and hl in txt:
+            q = q.replace(_t(hl), f'<mark style="animation-delay:{d0 + 0.7:.2f}s">{_t(hl)}</mark>', 1)
+        body = (f'<blockquote class="rise" style="animation-delay:{d0:.2f}s;font-size:{int(big * 0.7)}px" dir="{_dir(txt)}">{q}</blockquote>'
+                f'<p class="lab rise" style="animation-delay:{d0 + 1.2:.2f}s">{_t(sc.get("by", ""))}</p>')
+    elif k == "split":
+        body = (f'<div class="spl"><div class="pa"><small>{_t(sc.get("before_label", "Before"))}</small><p dir="{_dir(sc.get("before"))}">{_t(sc.get("before", ""))}</p></div>'
+                f'<div class="pb" style="animation-delay:{d0 + 0.6:.2f}s"><small>{_t(sc.get("after_label", "After"))}</small><p dir="{_dir(sc.get("after"))}">{_t(sc.get("after", ""))}</p></div></div>')
+    elif k == "logo":
+        body = (f'<div class="burst" style="animation-delay:{d0:.2f}s"></div><h1 class="logo" style="font-size:{int(big * 1.1)}px;animation-delay:{d0 + 0.35:.2f}s" dir="{_dir(sc.get("name"))}">{_t(sc.get("name", ""))}</h1>'
+                f'<p class="lab rise" style="animation-delay:{d0 + 0.8:.2f}s" dir="{_dir(sc.get("line"))}">{_t(sc.get("line", ""))}</p>')
+    elif k == "ticker":
+        band = (" " + _t(sc.get("band", "")) + " ✦") * 8
+        body = (f'<div class="tk"><div class="tkin" style="animation-duration:{max(4.0, dur * 1.6):.2f}s;animation-delay:{start:.2f}s">{band}{band}</div></div>'
+                f'<h1 class="kin" style="font-size:{big}px" dir="{_dir(sc.get("text"))}">{_words(sc.get("text"), [], d0 + 0.2, 0.18, "rise")}</h1>')
+    elif k == "cta":
+        body = (f'<h1 class="kin" style="font-size:{int(big * 0.85)}px" dir="{_dir(sc.get("text"))}">{_words(sc.get("text"), [], d0, 0.16, "rise")}</h1>'
+                f'<div class="btn" style="animation-delay:{d0 + 0.6:.2f}s,{d0 + 1.2:.2f}s" dir="{_dir(sc.get("button"))}">{_t(sc.get("button", ""))}<span class="arw">→</span></div>')
+    else:
+        raise SystemExit(f"unknown scene type {k}; choose from {', '.join(SCENES)}")
+    return f'<section class="sc" style="animation-delay:{start:.3f}s;animation-duration:{dur:.3f}s">{body}</section>'
+
+
+def css(W, H, th, bg_mode, trans):
+    ink, acc, acc2, bg = th["ink"], th["accent"], th["accent2"], th["bg"]
+    pad = int(W * 0.08)
+    lab = int(W * 0.054)
+    t_in = {"fade": "opacity:0", "slide": "opacity:0;transform:translateX(12%)", "wipe": "clip-path:inset(0 100% 0 0)",
+            "zoom": "opacity:0;transform:scale(1.15)", "none": ""}[trans]
+    t_out = {"fade": "opacity:0", "slide": "opacity:0;transform:translateX(-12%)", "wipe": "clip-path:inset(0 0 0 100%)",
+             "zoom": "opacity:0;transform:scale(.9)", "none": ""}[trans]
+    bgs = {
+        "solid": "",
+        "drift": f".bg::before,.bg::after{{content:'';position:absolute;width:70%;aspect-ratio:1;border-radius:50%;filter:blur({int(W * 0.08)}px);opacity:.55}}"
+                 f".bg::before{{background:{acc};left:-20%;top:-10%;animation:drift 9s ease-in-out infinite alternate}}"
+                 f".bg::after{{background:{acc2};right:-25%;bottom:-15%;animation:drift 11s ease-in-out infinite alternate-reverse}}",
+        "grid": f".bg{{background-image:linear-gradient({ink}14 1px,transparent 1px),linear-gradient(90deg,{ink}14 1px,transparent 1px);background-size:{int(W / 12)}px {int(W / 12)}px;animation:pan 8s linear infinite}}",
+        "dots": f".bg{{background-image:radial-gradient({ink}22 2px,transparent 2.5px);background-size:{int(W / 16)}px {int(W / 16)}px;animation:pan 10s linear infinite}}",
+        "grain": ".bg{background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'>"
+                 "<feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.22'/></svg>\")}",
+    }[bg_mode]
+    return f"""{_font_face()}
+@property --n{{syntax:'<integer>';inherits:false;initial-value:0}}
+*{{box-sizing:border-box;margin:0}}
+html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{bg};color:{ink};font-family:{th['font']},'Readex Pro','IBM Plex Sans Arabic','Noto Sans Arabic',system-ui,sans-serif}}
+.bg{{position:absolute;inset:-10%;overflow:hidden}}{bgs}
+.sc{{position:absolute;inset:0;padding:{pad}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:{int(H * 0.025)}px;
+  opacity:0;animation-name:scene;animation-timing-function:linear;animation-fill-mode:both}}
+@keyframes scene{{0%{{{t_in}}}8%,92%{{opacity:1;transform:none;clip-path:inset(0)}}100%{{{t_out}}}}}
+h1{{font-weight:700;line-height:1.12;letter-spacing:-.01em}}h2{{font-size:{int(W * 0.065)}px;font-weight:700}}
+.lab{{font-size:{lab}px;opacity:.85;max-width:90%}}
+.w{{display:inline-block;animation-duration:.55s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1)}}
+.em{{color:{acc}}}
+.pop{{animation-name:pop}}@keyframes pop{{0%{{opacity:0;transform:scale(.3)}}60%{{opacity:1;transform:scale(1.12)}}100%{{transform:scale(1)}}}}
+.rise{{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}}@keyframes rise{{from{{opacity:0;transform:translateY(40%)}}to{{opacity:1;transform:none}}}}
+.mask{{animation-name:mask}}@keyframes mask{{from{{clip-path:inset(0 0 100% 0);transform:translateY(30%)}}to{{clip-path:inset(0);transform:none}}}}
+.blur{{animation-name:blur;animation-duration:.8s}}@keyframes blur{{from{{opacity:0;filter:blur(18px);transform:scale(1.3)}}to{{opacity:1;filter:none;transform:none}}}}
+.stamp{{animation-name:stamp;animation-duration:.4s}}@keyframes stamp{{0%{{opacity:0;transform:scale(2.4) rotate(-8deg)}}70%{{opacity:1;transform:scale(.94)}}100%{{transform:none}}}}
+.twr{{display:flex;align-items:center;gap:.1em;max-width:100%}}.tw{{overflow:hidden;white-space:nowrap;max-width:100%;display:inline-block;interpolate-size:allow-keywords;width:0}}
+@keyframes tw{{from{{width:0}}to{{width:auto}}}}
+.cur{{display:inline-block;width:.08em;height:{int(W * 0.08)}px;background:{acc};animation:blink .8s steps(1) infinite}}@keyframes blink{{50%{{opacity:0}}}}
+.scr{{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}}
+.cnt{{font-weight:700;color:{acc};display:flex;align-items:baseline;gap:.05em;line-height:1}}.cnt span{{font-size:.45em;color:{ink}}}
+.cnt b{{counter-reset:n var(--n)}}.cnt b::after{{content:counter(n,var(--st))}}
+@keyframes cnt{{from{{--n:var(--a)}}to{{--n:var(--b)}}}}
+.bars{{width:100%;display:grid;gap:{int(H * 0.02)}px}}.bar{{display:grid;grid-template-columns:28% 1fr 18%;align-items:center;gap:12px;font-size:{lab}px;text-align:start}}
+.bar i{{height:{int(H * 0.03)}px;background:{ink}18;border-radius:99px;overflow:hidden}}
+.bar u{{display:block;height:100%;width:var(--w);background:{acc};border-radius:99px;transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes grow{{from{{transform:scaleX(0)}}to{{transform:none}}}}
+.drw svg{{width:100%;height:100%;fill:none;stroke:{acc};stroke-width:6;stroke-linecap:round;stroke-linejoin:round}}
+.drw svg *{{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s ease-out var(--d0) both}}
+@keyframes draw{{to{{stroke-dashoffset:0}}}}
+.lst{{list-style:none;padding:0;display:grid;gap:{int(H * 0.022)}px;font-size:{int(lab * 1.15)}px;text-align:start;width:100%}}
+.lst li{{display:flex;align-items:center;gap:.6em}}
+.tick{{flex:none;width:1.1em;height:1.1em;border-radius:50%;background:{acc};animation:pop .5s cubic-bezier(.2,.8,.2,1) both}}
+blockquote{{font-weight:700;line-height:1.3}}
+mark{{color:inherit;background:linear-gradient({acc2},{acc2}) no-repeat 0 85%/0% 40%;animation:hl .8s ease-out both}}
+[dir=rtl] mark{{background-position:100% 85%}}
+@keyframes hl{{to{{background-size:100% 40%}}}}
+.spl{{position:relative;width:100%;height:60%;border-radius:{int(W * 0.04)}px;overflow:hidden}}
+.spl>div{{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:{pad}px;font-size:{int(lab * 1.3)}px;font-weight:600}}
+.spl small{{font-size:.6em;opacity:.7;text-transform:uppercase;letter-spacing:.1em}}
+.pa{{background:{ink}14}}.pb{{background:{acc};color:{_ink_for(acc)};clip-path:inset(0 100% 0 0);animation:wipe 1s cubic-bezier(.7,0,.2,1) both}}
+@keyframes wipe{{to{{clip-path:inset(0)}}}}
+.burst{{position:absolute;width:{int(W * 0.7)}px;aspect-ratio:1;border-radius:50%;background:{acc};animation:burst 1.1s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes burst{{0%{{transform:scale(0)}}60%{{transform:scale(1);opacity:1}}100%{{transform:scale(1.4);opacity:0}}}}
+.logo{{position:relative;animation:stamp .5s both}}
+.tk{{position:absolute;top:18%;left:0;right:0;transform:rotate(-6deg);background:{acc};color:{_ink_for(acc)};font-size:{lab}px;font-weight:700;white-space:nowrap;overflow:hidden;padding:.4em 0}}
+.tkin{{display:inline-block;animation:tick linear infinite both}}@keyframes tick{{to{{transform:translateX(-50%)}}}}
+.btn{{font-size:{int(lab * 1.2)}px;font-weight:700;background:{acc};color:{_ink_for(acc)};padding:.7em 1.4em;border-radius:99px;display:inline-flex;gap:.5em;
+  animation:pop .6s cubic-bezier(.2,.8,.2,1) both,pulse 1.2s ease-in-out infinite}}
+@keyframes pulse{{50%{{transform:scale(1.06)}}}}.arw{{display:inline-block;animation:nudge 1s ease-in-out infinite}}[dir=rtl] .arw{{transform:scaleX(-1)}}
+@keyframes nudge{{50%{{translate:.25em 0}}}}
+@keyframes drift{{to{{transform:translate(18%,22%) scale(1.2)}}}}@keyframes pan{{to{{background-position:{int(W / 6)}px {int(W / 6)}px}}}}
+"""
+
+
+SEEK_JS = """(t) => {
+  const ms = t * 1000;
+  for (const a of document.getAnimations()) { a.pause(); a.currentTime = ms; }
+  for (const el of document.querySelectorAll('.scr')) {
+    const s = +el.dataset.start, d = +el.dataset.dur, txt = el.dataset.text, p = Math.max(0, Math.min(1, (t - s) / d));
+    const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+';
+    let out = '';
+    for (let i = 0; i < txt.length; i++) {
+      const c = txt[i];
+      if (c === ' ' || i < Math.floor(p * txt.length)) { out += c; continue; }
+      out += p <= 0 ? ' ' : pool[(i * 7 + Math.floor(t * 30) * 13) % pool.length];
+    }
+    el.textContent = out;
+  }
+  document.querySelectorAll('.drw svg *').forEach(e => { if (!e.getAttribute('pathLength')) e.setAttribute('pathLength', '1'); });
+}"""
+
+
+def beat_wav(path, seconds, cuts, bpm=100, sr=22050):
+    """A soft procedural beat: kick on every beat, light hat off-beat, a whoosh at each scene change. Free, no files."""
+    import math
+    import random
+    import struct
+    import wave
+    n = int(seconds * sr)
+    buf = [0.0] * n
+    rnd = random.Random(7)
+
+    def add(at, length, fn):
+        s0 = int(at * sr)
+        for i in range(min(int(length * sr), max(0, n - s0))):
+            buf[s0 + i] += fn(i / sr)
+    step = 60.0 / max(60, min(180, bpm))
+    t = 0.0
+    while t < seconds:
+        add(t, 0.25, lambda x: 0.55 * math.sin(2 * math.pi * (50 + 90 * math.exp(-x * 30)) * x) * math.exp(-x * 14))
+        add(t + step / 2, 0.05, lambda x: 0.08 * (rnd.random() * 2 - 1) * math.exp(-x * 90))
+        t += step
+    for c in cuts:
+        add(max(0.0, c - 0.25), 0.4, lambda x: 0.12 * (rnd.random() * 2 - 1) * math.sin(math.pi * x / 0.4))
+    peak = max(1e-6, max(abs(v) for v in buf))
+    fade = int(0.6 * sr)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(b"".join(struct.pack("<h", int(32000 * 0.8 * v / peak * min(1.0, (n - i) / fade))) for i, v in enumerate(buf)))
+    return path
+
+
+def build(story, timings=None):
+    W, H = size_of(story.get("size", "1080x1920"))
+    t = story.get("theme") or {}
+    th = {"bg": _c(t.get("bg"), "#123A2C"), "ink": _c(t.get("ink"), ""), "accent": _c(t.get("accent"), "#EDB44A"),
+          "accent2": _c(t.get("accent2"), "#D4651F"), "font": "'" + re.sub(r"[^\w \-]", "", str(t.get("font") or "Readex Pro")) + "'"}
+    th["ink"] = th["ink"] or _ink_for(th["bg"])
+    bg_mode = story.get("background", "drift") if story.get("background") in BACKGROUNDS else "drift"
+    trans = story.get("transition", "fade") if story.get("transition") in TRANSITIONS else "fade"
+    scenes = [s for s in story.get("scenes", []) if isinstance(s, dict)]
+    if not scenes:
+        raise SystemExit("the storyboard has no scenes")
+    if timings and len(timings) == len(scenes):
+        for s, tm in zip(scenes, timings):
+            s["seconds"] = max(1.0, float(tm.get("end", 0)) - float(tm.get("start", 0)) + 0.3)
+    parts, start = [], 0.0
+    for i, s in enumerate(scenes):
+        dur = max(0.8, float(s.get("seconds", 3)))
+        parts.append(scene_html(s, i, start, dur, W, H, th))
+        start += dur
+    page = (f'<!doctype html><html><head><meta charset="utf-8"><title>{_t(story.get("title", "Content Studio animation"))}</title>'
+            f'<style>{css(W, H, th, bg_mode, trans)}</style></head><body><div class="bg"></div>{"".join(parts)}'
+            f'<script>window.__duration={start:.3f};window.__seek={SEEK_JS};'
+            f'if(!navigator.webdriver){{const t0=performance.now();(function f(){{window.__seek(((performance.now()-t0)/1000)%window.__duration);requestAnimationFrame(f)}})()}}'
+            f'window.__ready=true;</script></body></html>')
+    return page, start, (W, H)
+
+
+def render(story, out, html_out=None, audio=None, timings=None, still=None, fps=None, draft=False, beat=None):
+    page, dur, (W, H) = build(story, timings)
+    fps = int(fps or story.get("fps", 30))
+    if draft:
+        fps = min(fps, 15)
+    if html_out:
+        Path(html_out).write_text(page, encoding="utf-8")
+    from playwright.sync_api import sync_playwright
+    out = Path(out)
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
+        b = p.chromium.launch()
+        scale = 0.5 if draft else 1
+        pg = b.new_page(viewport={"width": W, "height": H}, device_scale_factor=scale)
+        pg.set_content(page)
+        pg.wait_for_function("window.__ready === true", timeout=20000)
+        pg.evaluate("document.fonts.ready")
+        if still is not None:
+            pg.evaluate("t => window.__seek(t)", float(still))
+            pg.screenshot(path=str(out))
+            b.close()
+            return {"out": str(out), "still_at": float(still), "seconds": round(dur, 2)}
+        n = max(1, int(round(dur * fps)))
+        for i in range(n):
+            pg.evaluate("t => window.__seek(t)", i / fps)
+            pg.screenshot(path=str(Path(tmp) / f"f{i:05d}.jpg"), type="jpeg", quality=93)
+        b.close()
+        if beat and not audio:
+            cuts, acc = [], 0.0
+            for sc in [x for x in story.get("scenes", []) if isinstance(x, dict)][:-1]:
+                acc += max(0.8, float(sc.get("seconds", 3)))
+                cuts.append(acc)
+            audio = beat_wav(Path(tmp) / "beat.wav", dur, cuts, int(beat))
+        cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-i", str(Path(tmp) / "f%05d.jpg")]
+        cmd += ["-i", str(audio)] if audio else ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+        vf = ["-vf", f"scale={W}:{H}:flags=lanczos"] if draft else []
+        cmd += vf + ["-map", "0:v", "-map", "1:a", "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", str(out)]
+        subprocess.run(cmd, check=True)
+    return {"out": str(out), "seconds": round(dur, 2), "frames": n, "fps": fps, "size": f"{W}x{H}",
+            "scenes": len(story.get("scenes", [])), "audio": "beat" if beat and audio and str(audio).endswith("beat.wav") else bool(audio), "html": html_out}
+
+
+EXAMPLE = {
+    "title": "Plant protein in 15 seconds", "size": "1080x1920", "fps": 30,
+    "theme": {"bg": "#123A2C", "accent": "#EDB44A", "accent2": "#D4651F", "font": "Readex Pro"},
+    "background": "drift", "transition": "slide",
+    "scenes": [
+        {"type": "kinetic", "seconds": 2.6, "text": "وين البروتين؟ في كل مكان", "style": "pop", "emphasis": ["مكان"]},
+        {"type": "counter", "seconds": 2.6, "from": 0, "to": 18, "suffix": "g", "label": "protein in one cup of cooked lentils"},
+        {"type": "bars", "seconds": 3, "title": "Protein per 100 g", "unit": "g",
+         "items": [{"label": "Lentils", "value": 9}, {"label": "Chickpeas", "value": 9}, {"label": "Tofu", "value": 8}]},
+        {"type": "list", "seconds": 3, "title": "Easy wins", "items": ["Lentil soup", "Hummus snack", "Tofu wrap"]},
+        {"type": "cta", "seconds": 2.5, "text": "Save this for your next shop", "button": "Save"},
+    ],
+}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("scenes")
+    ex = sub.add_parser("example")
+    ex.add_argument("--out", required=True)
+    r = sub.add_parser("render")
+    r.add_argument("story")
+    r.add_argument("--out", required=True)
+    r.add_argument("--html")
+    r.add_argument("--audio")
+    r.add_argument("--timings")
+    r.add_argument("--still", type=float)
+    r.add_argument("--fps", type=int)
+    r.add_argument("--draft", action="store_true", help="half size, 15 fps: a fast preview")
+    r.add_argument("--beat", type=int, nargs="?", const=100, help="add a soft procedural beat at this BPM (default 100) when there is no --audio")
+    a = ap.parse_args(argv)
+    if a.cmd == "scenes":
+        print(json.dumps({"scenes": SCENES, "styles": STYLES, "backgrounds": BACKGROUNDS, "transitions": TRANSITIONS,
+                          "shapes": list(SHAPES)}, ensure_ascii=False, indent=1))
+        return
+    if a.cmd == "example":
+        Path(a.out).write_text(json.dumps(EXAMPLE, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps({"out": a.out}))
+        return
+    if a.still is None and not shutil.which("ffmpeg"):
+        raise SystemExit("FFmpeg is needed: see install/check.py")
+    story = json.loads(Path(a.story).read_text(encoding="utf-8"))
+    tm = json.loads(Path(a.timings).read_text(encoding="utf-8")) if a.timings else None
+    if isinstance(tm, dict):
+        tm = tm.get("lines") or tm.get("timings")
+    print(json.dumps(render(story, a.out, a.html, a.audio, tm, a.still, a.fps, a.draft, a.beat), ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -72,3 +72,7 @@ After the first successful send on a channel, set `settings/studio.send_routes` 
 - Never argue, never disclose private details, never reply to a minor about anything beyond the content itself.
 - Never put a token, key or password in chat or in the hub.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `inbox_read`, `inbox_send`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

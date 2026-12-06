@@ -34,6 +34,7 @@ Skip this step if `settings/studio.setup.checked_at` is within 7 days and the us
 For each job in `references/requirements.md`, pick exactly one provider:
 - If one that fits is already connected, use it. If two are connected (for example Composio and Windsor can both read Instagram results), use the first in the table's order and leave the other alone: never read or post the same thing twice.
 - If none is connected, the job uses its free fallback (post pack, screenshots, offline tools) until the user adds one.
+- Route every job with the chain of command: write the inventory (names only) to a temp file and run `python3 install/route.py --inventory inv.json --all` from the plugin folder; save `providers` in `settings/studio.setup.providers`, the backups in `settings/studio.setup.chain`, and the inventory in `settings/studio.setup.inventory`. Re-route when a connector, key or paid plan changes, after a doer fails twice, or when the last routing is older than 7 days (`references/tool-org.md`).
 - Save the choices in `settings/studio.setup.providers` (for example `{"posting": "composio", "results": "composio", "ai_media_free": "hugging_face", "ai_media_paid": "composio"}`), so later steps never pick again.
 
 ## Step 3: Offer only what is missing, one tap each
@@ -87,3 +88,7 @@ Free routes come first in every process. Read `references/paid-options.md` befor
 - Never install, connect or pay for anything without the user's tap or yes, except free packages in Claude's own workspace.
 - Paid services are never required. When one is the only route (for example X posting through its API costs money per post), say so plainly and keep the free post pack as the default.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `tool_routing`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `references/tool-org.md`.

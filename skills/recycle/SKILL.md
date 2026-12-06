@@ -31,3 +31,7 @@ Tell the user which approval setting the task got.
 - Never repost identical content; always a new hook or format.
 - Re-verify facts older than 6 months.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `motion`, `stills`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

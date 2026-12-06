@@ -12,6 +12,7 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | Reading results and comments | Optional | The same connector that posts > a read-only analytics connector (for example Windsor.ai) | Insight screenshots |
 | Editable designs, brand kits, dashboards, docs, decks, boards | Recommended | Claude artifact types (Design, Design System, Data, Docs, Slides, Whiteboard), listed with the artifact tool; nothing to install | Rendered files and the hub |
 | Ad creative analysis | Optional | Motion Creative Analytics connector (Meta ads) | Ad manager numbers only |
+| Animated videos from code (kinetic text, counters, charts, drawings) | Built in | `production/scripts/animate.py`: Playwright Chromium and FFmpeg, already used for rendering | Slideshow MP4 |
 | Cloud video projects | Optional | HyperFrames by HeyGen connector, Descript connector | Local render scripts |
 | Designs kept in a design tool | Optional | Canva or Figma connector | Rendered files |
 | Hub buttons: Send now, New version, Listen, Comment, Export, Install app | Automatic | Built into the hub page (Claude page features); Send now needs a connector that posts | Do it in chat |
@@ -75,7 +76,7 @@ A computer is optional at every step: it adds heavy local video work and environ
 
 ## No duplicates
 
-- One provider per job, saved in `settings/studio.setup.providers`.
+- One provider per job, chosen by the chain of command (`tool-org.md`, `install/route.py`) and saved in `settings/studio.setup.providers`.
 - A second connector that can do the same job is left connected but unused for that job (it may serve another job).
 - Never suggest installing Content Studio again; if two versions are installed, tell the user which one to remove (keep the newer).
 - Built-in Claude skills (Word, PowerPoint, Excel, PDF) are used for exports when present; nothing to install.

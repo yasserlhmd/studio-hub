@@ -42,3 +42,7 @@ When the type is listed, the season plan may also go on a **Whiteboard** (one co
 - Same name, same look, same structure every time: that is what makes a series recognizable.
 - A series never overrides crisis mode or brand safety (see the `trend-radar` skill).
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `ideas_boards`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

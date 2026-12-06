@@ -91,3 +91,7 @@ When the user says they posted, or taps "Mark as posted" on the studio page:
 - Never change approved content after approval; any change means a new approval.
 - Never post anything the user has not reviewed and approved in its final form, ahead of time (Step 3). This holds for autopilot, scheduled tasks, occasions, series and every team member.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `scheduling`, `posting`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

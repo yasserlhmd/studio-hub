@@ -94,3 +94,7 @@ For long scripts, reports or anything the user wants to mark up, also put the sc
 }
 ```
 Shapes inside `slides`, `beats`, `frames`, `posts` and `outline` are defined in `references/structures.md`. Use only the arrays the subtype needs.
+
+## Tools: chain of command
+
+Jobs here: `web_research`, `writing`, `documents`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

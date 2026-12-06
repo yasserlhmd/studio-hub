@@ -38,6 +38,7 @@ Rules: one idea per hook, under 12 words on screen, no clickbait the body does n
 - `talking_head`: write how the user would say it, short sentences, contractions and dialect.
 - `product_ad`: show the product within the first 2 s; price or offer on screen at least 3 s.
 - Set `hero.duration_s`.
+- `text_only` beats (kinetic text, animated explainer): add `"motion": { "type": "kinetic|typewriter|counter|bars|list|quote|split|draw|logo|ticker|cta", ...fields }` so production can build the `animate.py` storyboard directly; numbers and chart values come only from verified claims.
 
 ## story (3 to 6 frames)
 

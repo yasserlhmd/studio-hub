@@ -1,6 +1,6 @@
 ---
 name: production
-description: Content Studio files from an approved script: slides, stories, posts, quote cards, videos, PDFs and decks in brand style. "make the slides", "design it", "render it", "صمم السلايدات", "كمّل".
+description: Content Studio files from an approved script: slides, stories, posts, animations, videos, PDFs and decks in brand style. "make the slides", "design it", "render it", "صمم السلايدات", "كمّل".
 ---
 
 # Production: approved script to finished files
@@ -24,7 +24,7 @@ If `format.source` is `real` or `mixed`, require `blocks.footage` with every req
 Supported in this version:
 - Designed stills: `multi_image/carousel`, `story/*`, `image/*` (single post, quote card, cover, product shot). The user's photos can be slide backgrounds (`photo` in the design spec).
 - Video from the user's footage: `short_video/*` (talking head, voiceover with B-roll, product ad, how-to, before/after) with `scripts/assemble.py`.
-- Animated video: `short_video/kinetic_text` as a slideshow MP4 (`render.py --video`).
+- Animated video: `short_video/kinetic_text` and animated explainers with `scripts/animate.py` (Step 2e); `render.py --video` only for a plain slideshow of finished slides.
 - `text/*` as text files.
 - Documents: `document/pdf_guide`, `pdf_report`, `one_pager` and `deck` with `scripts/render_doc.py` (see Step 2h).
 
@@ -70,6 +70,11 @@ Every video and photo set from the user's camera gets a finish before QA, with `
 For animated explainers, faceless reels and story stickers, add motion with `scripts/motion.py` (free; every frame is set exactly, so nothing stutters):
 - **Animated icons:** find an icon with `media_find.py --kind icon`, then `motion.py icon icon.svg --out step1.mp4 --preset pop|draw|float|pulse|spin|bounce --bg <brand background> --color <brand accent> --label "<short text>"`. Use `draw` for line icons and `pop` for filled ones. One preset per video.
 - **Lottie animations:** a LottieFiles public animation (Lottie Simple License) or the user's own export: `motion.py lottie anim.json --out clip.mp4 --size 1080x1920 --bg <brand background>`; `--alpha` writes a transparent overlay to place over footage with `assemble.py`.
+- **Animated video from code** (no camera, no AI, free): turn the approved script into a storyboard and run `animate.py render story.json --out reel.mp4 --html reel.html`. Scene types: `kinetic` (word by word: pop, rise, mask, blur, stamp; `emphasis` words in the accent), `typewriter`, `scramble` (Latin and digits), `counter` (Arabic or Latin digits), `bars`, `draw` (any SVG or a built-in shape draws itself in), `list`, `quote` (highlighter sweep), `split` (before and after wipe), `logo`, `ticker`, `cta`. Backgrounds: `drift`, `grid`, `dots`, `grain`, `solid`; transitions: `fade`, `slide`, `wipe`, `zoom`. Take colours and font from the profile (or its brand kit). Arabic shapes and runs right to left correctly. `animate.py scenes` lists everything; `animate.py example` writes a starter.
+  - One beat per scene, 2 to 3.5 seconds, the hook readable within the first second; at most 6 words per kinetic line.
+  - Preview first with `--draft` (half size, fast) or a single frame with `--still <seconds> --out cover.png` (also the cover).
+  - Sound: videos get narration or music before posting. Make the narration with `voiceover` (one line per scene), then `--audio vo.wav --timings vo.timings.json` sets each scene to its line. Without audio the render is a silent preview only.
+  - `--html` saves the composition as one page: publish it as an artifact for a live preview, or hand it to HyperFrames if the user wants a cloud project.
 - Keep motion short (1 to 3 seconds per element), and never animate the main headline so much that it cannot be read in the first second.
 
 ## Step 2f: No photo or footage? Generate it
@@ -134,3 +139,7 @@ When a free route hits a limit or the job is client work, run `scripts/advisor.p
 - Never use the em-dash character in any rendered text or file.
 - Never put a real person's photo, a logo of another company, or copyrighted artwork in a design.
 - Stock photos are not used in this version; designs are typographic with simple vector art.
+
+## Tools: chain of command
+
+Jobs here: `stills`, `editable_design`, `motion`, `stock_media`, `video_edit`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

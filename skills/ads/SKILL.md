@@ -60,3 +60,7 @@ At every check-in while a campaign is live, and when asked ("ad results", "how a
 - Local advertising law: some regions license social media advertising (see the `collab` skill's rules, for example Kuwait's 2026 Digital Commerce and Media Regulation laws). Before a paid campaign, remind the user once to check what their region requires; not legal advice.
 - Never promise results.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `ads_manage`, `ad_creatives`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

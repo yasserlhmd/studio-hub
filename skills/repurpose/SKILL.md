@@ -40,3 +40,7 @@ Run the `qa` skill on the new files (its checker handles reel frames and MP4s). 
 - Never crop text-bearing designs to a new ratio; always re-render.
 - Keep the same words, claims and sources as the approved hero. Shortening is fine; adding is a new script.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `captions`, `motion`, `stills`, `translation`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

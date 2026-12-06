@@ -45,3 +45,7 @@ When the **Design** type is listed, lay the ad slides out as an editable Design 
 - Never invent a feature, spec, price, discount or review.
 - Comparisons with competitors only with sources, and never disparaging.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `editable_design`, `stills`, `web_research`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

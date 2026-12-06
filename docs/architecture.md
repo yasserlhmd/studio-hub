@@ -16,10 +16,11 @@ Pools:
 - **Studio Hub:** the dashboard and database (Team, Inbox, Calendar, Trends tabs), with Claude page features: Ask Claude (New version, More hooks), Send now through the owner's connector, Listen, Comment, Export, Install app.
 - **Claude artifacts:** Design, Design System, Data, Docs, Slides and Whiteboard, for outputs the owner keeps and edits.
 - **Content engine:** the skills.
+- **Tool company:** every job has one chain of command (`install/tool_chain.json`): the most capable available tool first (paid the user has, then free with a key, then free), one doer per run, step down on failure. The Studio Director's tools desk keeps the inventory and routes (`install/route.py`).
 - **Platforms and tools:** social apps, ad managers, trend sources, free engines.
 
 ```
-0 Setup (inventory, one provider per job; skipped if checked < 7 days) -> 0b Profile (pick or create)
+0 Setup (inventory of names, route every job by its chain of command, save doers and backups; re-route on change, failure or weekly) -> 0b Profile (pick or create)
 -> 0b2 Brand kit (Design System artifact per profile, if the type is listed)
 -> 0c Growth team setup (goal, ads cap, weekly meeting)
 Owner intention -> 1 Intake -> Route?
@@ -29,7 +30,7 @@ Owner intention -> 1 Intake -> Route?
    defined
 -> 4 Research + scripting (long scripts also as a Docs artifact for comments) -> owner approves -> Real footage?
    yes -> 5 Shot list + footage check -> owner films (long recordings -> 20 Clipper)
--> 6 Production (+ cutouts, 23 free stock, 24 AI media; editable Design / Slides artifact beside the rendered files) -> 6d Cinema finish -> 6e Motion graphics
+-> 6 Production (+ animate.py motion from code: kinetic text, counters, charts, drawings; cutouts, 23 free stock, 24 AI media; editable Design / Slides artifact beside the rendered files) -> 6d Cinema finish -> 6e Motion graphics
    -> speech? 19 Captions | narrated? 21 Voiceover (32 Voice lab) -> 19 | on screen? 33 Character lab (consent)
 -> 7 Repurpose -> 8 QA gate (fix loop to 6)
 -> 9 Review ahead of time (final version to the owner >= review lead before the slot, default 24 h; feedback loop; not approved 1 h before -> move slot)
@@ -43,6 +44,7 @@ Owner intention -> 1 Intake -> Route?
 Memos: heads <-> heads; to owner only for money, going public, risk, real choices, owner-only facts, goal off track
 Weekly growth meeting -> reports from each head -> growth brief (Data or Slides artifact) -> owner decisions -> heads act
 Brainstorms, pillars, series and campaign plans -> Whiteboard artifact (optional) -> picks to ideas/
+Any job -> read saved doer -> run -> fails twice? step down the chain, tell the owner, re-route
 Release -> version guard -> GitHub -> marketplace sync -> hub republishes only if hub-version changed -> "What's new"
 ```
 

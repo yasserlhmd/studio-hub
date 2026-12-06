@@ -45,3 +45,7 @@ If the clips have not arrived the profile's `autopilot.filming_fallback_days` (e
 - Never ask the user to film other people without their consent, or children, or inside places where filming is not allowed.
 - Product prices and offers shown on screen come from the approved script only.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `writing`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

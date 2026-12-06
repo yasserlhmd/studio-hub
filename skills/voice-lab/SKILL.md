@@ -70,3 +70,6 @@ Connector tips (tested live): call Spaces through the connector's general Space 
 
 Phone route for a cloned Arabic voice (tested live 5 December 2026): 1) the connector's Space tool on `anwar-dev/bayan-arabic-tts` turns the script into Arabic speech (a fixed narrator voice; model licence: NVIDIA open model terms, see its card); 2) `hugging-apps/x-vc-voice-conversion` with that audio as source and the user's own consented voice sample (a public link) as reference gives the same words in the user's voice. Short lines work best (under 20 seconds each). Check the result by ear before use; label it as an AI voice.
 
+## Tools: chain of command
+
+Jobs here: `voice_clone`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

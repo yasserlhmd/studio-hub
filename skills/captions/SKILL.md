@@ -36,3 +36,7 @@ Free routes first. Suggest the paid option only on a real trigger, with the pric
 ## Phone route (no computer, no key on a machine)
 
 If the user connected Groq in a connector (for example Composio's groqcloud), transcribe there: upload the audio, call the transcription tool with model `whisper-large-v3`, `response_format` verbose_json and word plus segment timestamps, save the response as a file, then `scripts/captions.py import response.json --out words.json` and continue as usual (script step, ass, burn). Free, large model, no download.
+
+## Tools: chain of command
+
+Jobs here: `captions`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

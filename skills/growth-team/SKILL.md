@@ -44,3 +44,7 @@ The weekly growth meeting can go out as a **Data** artifact (numbers) or a **Sli
 - The team never claims results it did not measure; numbers come from `stats`, `blocks.metrics` and the platforms.
 - The user never sees paths, ids or JSON. Talk about "the team", "your Ad Buyer", "a note from your Expert".
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `ads_manage`, `dashboards`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

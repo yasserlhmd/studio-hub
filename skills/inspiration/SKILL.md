@@ -52,3 +52,7 @@ Ask once: "Use this look for the next pieces?" On yes, set `status: applied`, ad
 - Never download images from Pinterest, Behance, Dribbble or Are.na into a post. Usable pictures come only from free sources with a recorded licence, the user's own files, or AI media.
 - Credit is not needed for patterns. If the user wants to thank a designer publicly, link their profile; never present their work as the brand's.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `inspiration`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

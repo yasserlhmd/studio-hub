@@ -53,3 +53,7 @@ It writes `qa-report.json` into the pack folder and exits 1 if anything failed.
 - A check that cannot run (missing file, unknown channel) is a `warn`, never a silent pass.
 - Never mark a visual check `pass` without having looked at the frames in this session.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `quality`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

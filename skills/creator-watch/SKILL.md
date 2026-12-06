@@ -54,3 +54,7 @@ Save the competitor fields from section 5 of `references/competitor-study.md` to
 - Public information only. Never track private accounts or individuals who are not public creators or businesses.
 - Label every number with its source and date; screenshots beat secondhand numbers.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `competitors`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

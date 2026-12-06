@@ -102,3 +102,7 @@ If one message asks for several pieces ("3 posts for next week", "a reel and a d
 
 - Card and messages follow the user's language. Arabic uses the brand's dialect for CTAs and examples.
 - Never use the em-dash character in anything shown to the user or saved in a brief.
+
+## Tools: chain of command
+
+Jobs here: `files_in`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

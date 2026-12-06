@@ -26,3 +26,7 @@ Script: `scripts/voiceover.py` in this skill's folder. Engine: Piper (`pip insta
 - Disclose a synthetic voice when the platform or the brand's audience expects it (for example a label in the caption "AI voice"), and never imitate a real person's voice.
 - Voice licences: the default voices' model cards point to their training datasets (Kareem: "see URL"; Lessac: a research dataset licence) and do not clearly allow commercial use. For business brands (shops, restaurants, companies, paid promotions) recommend the user's own voice; use synthetic voices for personal accounts and drafts, and record the voice and its model card in `blocks.assets.licenses`.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `music`, `voiceover`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

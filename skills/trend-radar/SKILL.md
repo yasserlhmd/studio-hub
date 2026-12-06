@@ -63,3 +63,7 @@ When the user wants it, set up a weekly scheduled task (Sunday morning in the br
 - Brand safety beats reach: anything involving death, war, attacks, disasters, crime victims, politics or religion is `avoid` for humor or trend-jacking; at most a respectful, factual post if the brand normally covers it.
 - Label every number and claim with its source; aggregator claims are "reported" until verified.
 - Never use the em-dash character.
+
+## Tools: chain of command
+
+Jobs here: `trend_signals`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.
