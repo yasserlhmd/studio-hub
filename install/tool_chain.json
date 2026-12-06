@@ -1176,7 +1176,7 @@
    "id": "talking_character",
    "department": "creative",
    "section": "character",
-   "name": "Talking character and lip sync (consent)",
+   "name": "Talking character, presenter or podcast (consent for real people)",
    "bpmn": "P33",
    "raci": {
     "R": "character-lab",
@@ -1222,6 +1222,15 @@
        "KAGGLE_API_TOKEN"
       ]
      }
+    },
+    {
+     "id": "code_puppet",
+     "tier": "free",
+     "name": "animate.py cartoon or anime presenter and dialogue with lip sync",
+     "detect": {
+      "b": true
+     },
+     "fits": "an original cartoon or anime character"
     },
     {
      "id": "moving_still",

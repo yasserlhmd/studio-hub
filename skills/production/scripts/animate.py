@@ -45,7 +45,11 @@ SCENES = {
     "logo": "Circle burst reveals a name and a line. Fields: name, line.",
     "ticker": "A moving band of repeated words over a headline. Fields: band, text.",
     "cta": "Call to action with a pulsing button and a nudging arrow. Fields: text, button.",
+    "presenter": "A cartoon or anime presenter from the cast speaks to camera with lip sync, name tag and captions. Fields: speaker, text, audio (wav) or say (spoken text), title.",
+    "dialogue": "Two cast members talk like a podcast or chat, lip-synced, active speaker highlighted, captions with names. Fields: lines [{speaker, text, audio or say}], title.",
 }
+CAST_STYLES = ["cartoon", "anime"]
+HAIR = ["short", "long", "curly", "bald", "hijab", "ghutra"]
 STYLES = ["pop", "rise", "mask", "blur", "stamp"]
 BACKGROUNDS = ["solid", "drift", "grid", "dots", "grain"]
 TRANSITIONS = ["fade", "slide", "wipe", "zoom", "none"]
@@ -82,6 +86,90 @@ def _words(text, emphasis, base_delay, step, cls):
         e = " em" if w.strip(".,!?؟،").lower() in emph else ""
         out.append(f'<span class="w {cls}{e}" style="animation-delay:{base_delay + i * step:.3f}s">{_t(w)}</span>')
     return " ".join(out)
+
+
+def character_svg(c, cid):
+    """A friendly flat character drawn in SVG. The mouth, eyes and head move from the audio at render time."""
+    skin, hair, shirt = _c(c.get("skin"), "#E0B48A"), _c(c.get("hair"), "#2B1D14"), _c(c.get("shirt"), "#3E7A5C")
+    style = c.get("style") if c.get("style") in CAST_STYLES else "cartoon"
+    hs = c.get("hair_style") if c.get("hair_style") in HAIR else "short"
+    back = {"long": f'<path d="M48 92 Q40 180 60 200 L140 200 Q160 180 152 92 Z" fill="{hair}"/>',
+            "hijab": f'<path d="M38 104 Q36 40 100 34 Q164 40 162 104 L168 210 Q100 236 32 210 Z" fill="{hair}"/>',
+            "ghutra": '<path d="M36 100 Q40 36 100 32 Q160 36 164 100 L172 214 Q100 226 28 214 Z" fill="#F4F1EA"/>'}.get(hs, "")
+    front = {"short": f'<path d="M56 84 Q58 42 100 40 Q142 42 144 84 Q128 62 100 64 Q74 62 56 84 Z" fill="{hair}"/>',
+             "long": f'<path d="M54 92 Q54 40 100 38 Q146 40 146 92 Q132 60 100 62 Q70 60 54 92 Z" fill="{hair}"/>',
+             "curly": "".join(f'<circle cx="{x}" cy="{y}" r="15" fill="{hair}"/>' for x, y in ((62, 66), (80, 50), (100, 45), (120, 50), (138, 66))),
+             "bald": "",
+             "hijab": f'<path d="M50 96 Q52 44 100 42 Q148 44 150 96 Q140 66 100 64 Q60 66 50 96 Z" fill="{hair}"/>',
+             "ghutra": '<path d="M46 96 Q50 40 100 38 Q150 40 154 96 Q140 62 100 60 Q60 62 46 96 Z" fill="#F4F1EA"/><rect x="58" y="52" width="84" height="9" rx="4" fill="#1d1d1d"/>'}[hs]
+    if style == "anime":
+        eyes = ("".join(f'<ellipse cx="{x}" cy="104" rx="11" ry="14" fill="#fff"/><ellipse cx="{x}" cy="106" rx="8" ry="11" fill="{_c(c.get("eyes"), "#3B2A6E")}"/>'
+                        f'<circle cx="{x + 3}" cy="100" r="3.2" fill="#fff"/>' for x in (80, 120)))
+        extra = '<ellipse cx="70" cy="124" rx="7" ry="3.5" fill="#F29C9C" opacity=".55"/><ellipse cx="130" cy="124" rx="7" ry="3.5" fill="#F29C9C" opacity=".55"/>'
+    else:
+        eyes = "".join(f'<ellipse cx="{x}" cy="104" rx="5.5" ry="6.5" fill="#1d1d1d"/><circle cx="{x + 2}" cy="102" r="1.6" fill="#fff"/>' for x in (82, 118))
+        extra = ""
+    beard = '<path d="M68 122 Q100 168 132 122 Q130 150 100 156 Q70 150 68 122 Z" fill="%s" opacity=".9"/>' % hair if c.get("beard") else ""
+    return (f'<svg class="chr" id="{cid}" viewBox="0 0 200 260" role="img" aria-label="{_t(c.get("name", ""))}">'
+            f'<g class="hd">{back}<path d="M30 260 Q34 206 100 200 Q166 206 170 260 Z" fill="{shirt}"/><rect x="88" y="168" width="24" height="30" rx="8" fill="{skin}"/>'
+            f'<ellipse cx="100" cy="108" rx="48" ry="56" fill="{skin}"/>{front}'
+            f'<path d="M70 86 Q80 80 90 86 M110 86 Q120 80 130 86" stroke="{hair if hs not in ("hijab", "ghutra") else "#2B1D14"}" stroke-width="4" fill="none" stroke-linecap="round"/>'
+            f'<g class="eyes">{eyes}</g>{extra}{beard}<ellipse class="mo" cx="100" cy="142" rx="11" ry="2" fill="#5B1E1E"/></g></svg>')
+
+
+def wav_env(path, fps):
+    """Mouth openness per video frame (0 to 1) from a WAV file, and its length in seconds."""
+    import wave
+    import numpy as np
+    with wave.open(str(path), "rb") as w:
+        sr, ch, sw, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
+        raw = w.readframes(n)
+    dt = {1: np.uint8, 2: np.int16, 4: np.int32}[sw]
+    a = np.frombuffer(raw, dtype=dt).astype(np.float32)
+    if sw == 1:
+        a -= 128
+    if ch > 1:
+        a = a.reshape(-1, ch).mean(axis=1)
+    hop = max(1, int(sr / fps))
+    frames = max(1, len(a) // hop)
+    rms = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) for i in range(frames)])
+    ref = np.percentile(rms, 95) or 1.0
+    env = np.clip(rms / ref, 0, 1)
+    env = np.convolve(env, [0.25, 0.5, 0.25], mode="same")
+    env[env < 0.12] = 0
+    return [round(float(x), 2) for x in env], len(a) / sr
+
+
+def speak(text, voice, out):
+    """Make a line's audio with a free offline voice: {"engine": "espeak", "voice": "mb-ar1", "pitch": 50, "speed": 150}."""
+    v = voice or {}
+    exe = shutil.which("espeak-ng") or shutil.which("espeak")
+    if not exe:
+        raise SystemExit("no voice engine: give each line an audio file, or install espeak-ng (and mbrola voices)")
+    cmd = [exe, "-v", str(v.get("voice", "ar")), "-s", str(int(v.get("speed", 150))), "-p", str(int(v.get("pitch", 50))), "-w", str(out), str(text)]
+    subprocess.run(cmd, check=True, capture_output=True)
+    return out
+
+
+def talk_html(sc, start, W, H, th, cast):
+    """Presenter or dialogue scene. Lines carry _t0, _t1 and _env (index into window.__env) set by build()."""
+    lines = sc["_lines"]
+    who = []
+    for ln in lines:
+        if ln["speaker"] not in who:
+            who.append(ln["speaker"])
+    who = who[:2]
+    chars = []
+    for j, sp in enumerate(who):
+        c = cast.get(sp, {})
+        cls = "solo" if len(who) == 1 else ("left" if j == 0 else "right")
+        chars.append(f'<div class="seat {cls}">{character_svg(c, f"c{sc["_idx"]}_{j}")}<span class="tag" style="background:{_c(c.get("color"), th["accent"])}">{_t(c.get("name", sp))}</span></div>')
+    caps = "".join(
+        f'<div class="cap" style="animation-delay:{ln["_t0"]:.3f}s;animation-duration:{max(0.1, ln["_t1"] - ln["_t0"]):.3f}s" dir="{_dir(ln.get("text"))}">'
+        + (f'<b style="color:{_c(cast.get(ln["speaker"], {}).get("color"), th["accent"])}">{_t(cast.get(ln["speaker"], {}).get("name", ln["speaker"]))}</b>' if len(who) > 1 else "")
+        + f'{_t(ln.get("text", ""))}</div>' for ln in lines)
+    title = f'<h2 class="ttl rise" style="animation-delay:{start + 0.1:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2>' if sc.get("title") else ""
+    return f'{title}<div class="caps">{caps}</div><div class="stage">{"".join(chars)}</div>', who
 
 
 def scene_html(sc, i, start, dur, W, H, th):
@@ -154,6 +242,8 @@ def scene_html(sc, i, start, dur, W, H, th):
     elif k == "cta":
         body = (f'<h1 class="kin" style="font-size:{int(big * 0.85)}px" dir="{_dir(sc.get("text"))}">{_words(sc.get("text"), [], d0, 0.16, "rise")}</h1>'
                 f'<div class="btn" style="animation-delay:{d0 + 0.6:.2f}s,{d0 + 1.2:.2f}s" dir="{_dir(sc.get("button"))}">{_t(sc.get("button", ""))}<span class="arw">→</span></div>')
+    elif k in ("presenter", "dialogue"):
+        body, _ = talk_html(sc, start, W, H, th, sc.get("_cast") or {})
     else:
         raise SystemExit(f"unknown scene type {k}; choose from {', '.join(SCENES)}")
     return f'<section class="sc" style="animation-delay:{start:.3f}s;animation-duration:{dur:.3f}s">{body}</section>'
@@ -229,6 +319,14 @@ mark{{color:inherit;background:linear-gradient({acc2},{acc2}) no-repeat 0 85%/0%
   animation:pop .6s cubic-bezier(.2,.8,.2,1) both,pulse 1.2s ease-in-out infinite}}
 @keyframes pulse{{50%{{transform:scale(1.06)}}}}.arw{{display:inline-block;animation:nudge 1s ease-in-out infinite}}[dir=rtl] .arw{{transform:scaleX(-1)}}
 @keyframes nudge{{50%{{translate:.25em 0}}}}
+.sc .stage{{position:absolute;left:0;right:0;bottom:0;height:58%;display:flex;justify-content:center;align-items:flex-end;gap:2%}}
+.seat{{position:relative;display:flex;flex-direction:column;align-items:center;transition:none}}.seat.solo{{width:78%}}.seat.left,.seat.right{{width:47%}}
+.seat .chr{{width:100%;height:auto;display:block}}.seat.on .chr{{filter:drop-shadow(0 0 {int(W * 0.02)}px {acc}aa)}}
+.tag{{position:absolute;bottom:6%;font-size:{int(lab * 0.8)}px;font-weight:700;color:#fff;padding:.2em .7em;border-radius:99px}}
+.caps{{position:absolute;top:24%;left:6%;right:6%;min-height:20%;display:flex;align-items:center;justify-content:center}}
+.cap{{position:absolute;opacity:0;font-size:{int(lab * 1.15)}px;font-weight:700;line-height:1.35;background:{ink}12;border-radius:{int(W * 0.03)}px;padding:.6em .9em;animation-name:capv;animation-timing-function:linear;animation-fill-mode:none}}
+.cap b{{display:block;font-size:.7em;margin-bottom:.2em}}@keyframes capv{{from{{opacity:1}}to{{opacity:1}}}}
+.ttl{{position:absolute;top:8%;left:6%;right:6%}}
 @keyframes drift{{to{{transform:translate(18%,22%) scale(1.2)}}}}@keyframes pan{{to{{background-position:{int(W / 6)}px {int(W / 6)}px}}}}
 """
 
@@ -248,6 +346,17 @@ SEEK_JS = """(t) => {
     el.textContent = out;
   }
   document.querySelectorAll('.drw svg *').forEach(e => { if (!e.getAttribute('pathLength')) e.setAttribute('pathLength', '1'); });
+  for (const [id, segs] of Object.entries(window.__talk || {})) {
+    const el = document.getElementById(id); if (!el) continue;
+    let e = 0, on = false;
+    for (const g of segs) { if (t >= g[0] && t < g[1]) { on = true; const env = window.__env[g[2]] || []; e = env[Math.floor((t - g[0]) * window.__fps)] || 0; } }
+    const mo = el.querySelector('.mo'); mo.setAttribute('ry', (2 + e * 15).toFixed(1)); mo.setAttribute('rx', (11 + e * 3).toFixed(1));
+    const seed = id.length * 977 + id.charCodeAt(id.length - 1) * 131;
+    const blink = ((t * 1000 + seed) % 3700) < 130;
+    el.querySelector('.eyes').setAttribute('transform', blink ? 'translate(0,94) scale(1,.1) translate(0,-94)' : '');
+    el.querySelector('.hd').setAttribute('transform', `translate(0,${(-e * 3 + Math.sin(t * 1.7 + seed) * 1.2).toFixed(2)}) rotate(${(Math.sin(t * 0.9 + seed) * 1.5).toFixed(2)} 100 200)`);
+    el.parentElement.classList.toggle('on', on);
+  }
 }"""
 
 
@@ -298,17 +407,55 @@ def build(story, timings=None):
         for s, tm in zip(scenes, timings):
             end = tm.get("slot_end", float(tm.get("end", 0)) + 0.3)
             s["seconds"] = max(1.0, float(end) - float(tm.get("start", 0)))
+    cast = {str(k): v for k, v in (story.get("cast") or {}).items() if isinstance(v, dict)}
+    fps = int(story.get("fps", 30))
+    envs, talk, audio_items = [], {}, []
+    tmpdir = Path(tempfile.mkdtemp(prefix="cs_talk_"))
     parts, start = [], 0.0
     for i, s in enumerate(scenes):
+        if s.get("type") in ("presenter", "dialogue"):
+            lines = [s] if s.get("type") == "presenter" else [x for x in s.get("lines", []) if isinstance(x, dict)]
+            if not lines:
+                raise SystemExit("a dialogue scene needs lines")
+            t = start + 0.5
+            s["_lines"], s["_cast"], s["_idx"] = [], cast, i
+            who = []
+            for ln in lines:
+                sp = str(ln.get("speaker") or next(iter(cast), "host"))
+                if sp not in who:
+                    who.append(sp)
+                wav = ln.get("audio")
+                if not wav:
+                    wav = speak(ln.get("say") or ln.get("text", ""), (cast.get(sp) or {}).get("voice"), tmpdir / f"l{i}_{len(envs)}.wav")
+                env, secs = wav_env(wav, fps)
+                envs.append(env)
+                s["_lines"].append({**ln, "speaker": sp, "_t0": t, "_t1": t + secs, "_env": len(envs) - 1})
+                audio_items.append((str(wav), t))
+                talk.setdefault(f"c{i}_{who.index(sp) if who.index(sp) < 2 else 1}", []).append([round(t, 3), round(t + secs, 3), len(envs) - 1])
+                t += secs + float(ln.get("pause", 0.35))
+            s["seconds"] = max(float(s.get("seconds", 0) or 0), t - start + 0.5)
         dur = max(0.8, float(s.get("seconds", 3)))
         parts.append(scene_html(s, i, start, dur, W, H, th))
         start += dur
     page = (f'<!doctype html><html><head><meta charset="utf-8"><title>{_t(story.get("title", "Content Studio animation"))}</title>'
             f'<style>{css(W, H, th, bg_mode, trans)}</style></head><body><div class="bg"></div>{"".join(parts)}'
-            f'<script>window.__duration={start:.3f};window.__seek={SEEK_JS};'
+            f'<script>window.__duration={start:.3f};window.__fps={fps};window.__env={json.dumps(envs)};window.__talk={json.dumps(talk)};window.__seek={SEEK_JS};'
             f'if(!navigator.webdriver){{const t0=performance.now();(function f(){{window.__seek(((performance.now()-t0)/1000)%window.__duration);requestAnimationFrame(f)}})()}}'
             f'window.__ready=true;</script></body></html>')
+    build.audio_items = audio_items
     return page, start, (W, H)
+
+
+def mix_audio(items, seconds, out):
+    """Place each line's audio at its start time on one track."""
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-t", f"{seconds:.3f}", "-i", "anullsrc=r=44100:cl=stereo"]
+    for p, _ in items:
+        cmd += ["-i", p]
+    chains = [f"[{k + 1}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(t * 1000)}|{int(t * 1000)}[a{k}]" for k, (_, t) in enumerate(items)]
+    mix = "".join(f"[a{k}]" for k in range(len(items)))
+    cmd += ["-filter_complex", ";".join(chains) + f";[0:a]{mix}amix=inputs={len(items) + 1}:normalize=0:duration=first[m]", "-map", "[m]", str(out)]
+    subprocess.run(cmd, check=True)
+    return out
 
 
 def render(story, out, html_out=None, audio=None, timings=None, still=None, fps=None, draft=False, beat=None):
@@ -337,6 +484,15 @@ def render(story, out, html_out=None, audio=None, timings=None, still=None, fps=
             pg.evaluate("t => window.__seek(t)", i / fps)
             pg.screenshot(path=str(Path(tmp) / f"f{i:05d}.jpg"), type="jpeg", quality=93)
         b.close()
+        items = getattr(build, "audio_items", [])
+        if items and not audio:
+            audio = mix_audio(items, dur, Path(tmp) / "voices.wav")
+            if beat:
+                bw = beat_wav(Path(tmp) / "bed.wav", dur, [], int(beat))
+                mixed = Path(tmp) / "voices_beat.wav"
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), "-i", str(bw), "-filter_complex",
+                                "[1:a]volume=0.18[b];[0:a][b]amix=inputs=2:normalize=0:duration=first", str(mixed)], check=True)
+                audio = mixed
         if beat and not audio:
             cuts, acc = [], 0.0
             for sc in [x for x in story.get("scenes", []) if isinstance(x, dict)][:-1]:
@@ -350,7 +506,7 @@ def render(story, out, html_out=None, audio=None, timings=None, still=None, fps=
                      "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", str(out)]
         subprocess.run(cmd, check=True)
     return {"out": str(out), "seconds": round(dur, 2), "frames": n, "fps": fps, "size": f"{W}x{H}",
-            "scenes": len(story.get("scenes", [])), "audio": "beat" if beat and audio and str(audio).endswith("beat.wav") else bool(audio), "html": html_out}
+            "scenes": len(story.get("scenes", [])), "audio": Path(str(audio)).stem if audio else False, "html": html_out}
 
 
 EXAMPLE = {

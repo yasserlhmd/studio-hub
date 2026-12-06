@@ -12,16 +12,16 @@ pytest.importorskip("playwright")
 
 ALL = {"size": "540x960", "fps": 12, "background": "drift", "transition": "slide",
        "scenes": [{"type": k, "seconds": 1.2, "text": "Hello motion", "to": 42, "items": [{"label": "A", "value": 3}, {"label": "B", "value": 5}],
-                   "name": "Brand", "before": "x", "after": "y", "band": "NEW", "button": "Go", "highlight": "motion"} for k in an.SCENES]}
+                   "name": "Brand", "before": "x", "after": "y", "band": "NEW", "button": "Go", "highlight": "motion"} for k in an.SCENES if k not in ("presenter", "dialogue")]}
 
 
 def test_every_scene_type_builds_and_escapes():
     st = json.loads(json.dumps(ALL))
     st["scenes"][0]["text"] = "<img src=x onerror=alert(1)> safe \u2014 text"
     page, dur, (w, h) = an.build(st)
-    assert (w, h) == (540, 960) and abs(dur - 1.2 * len(an.SCENES)) < 0.01
+    assert (w, h) == (540, 960) and abs(dur - 1.2 * (len(an.SCENES) - 2)) < 0.01
     assert "<img src=x" not in page and "&lt;img" in page and "\u2014" not in page
-    assert page.count('class="sc"') == len(an.SCENES)
+    assert page.count('class="sc"') == len(an.SCENES) - 2
 
 
 def test_arabic_scramble_falls_back_and_sets_rtl():
@@ -77,3 +77,43 @@ def test_cli_lists_scenes(capsys):
     an.main(["scenes"])
     out = json.loads(capsys.readouterr().out)
     assert set(out["scenes"]) == set(an.SCENES) and "drift" in out["backgrounds"]
+
+
+def _tone(path, secs=1.0, sr=16000):
+    import math
+    import struct
+    import wave
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(b"".join(struct.pack("<h", int(12000 * math.sin(2 * math.pi * 220 * i / sr) * (0.5 + 0.5 * math.sin(2 * math.pi * 3 * i / sr)))) for i in range(int(secs * sr))))
+    return str(path)
+
+
+def test_dialogue_builds_lipsync_timeline(tmp_path):
+    a, b = _tone(tmp_path / "a.wav", 1.0), _tone(tmp_path / "b.wav", 0.6)
+    st = {"size": "540x960", "fps": 12, "cast": {"x": {"name": "<b>X</b>", "style": "anime", "hair_style": "hijab"}, "y": {"name": "Y", "hair_style": "ghutra", "beard": True}},
+          "scenes": [{"type": "dialogue", "lines": [{"speaker": "x", "text": "hi", "audio": a}, {"speaker": "y", "text": "هلا", "audio": b}]}]}
+    page, dur, _ = an.build(st)
+    assert dur > 1.6 + 0.35 and len(an.build.audio_items) == 2
+    assert 'class="chr"' in page and "&lt;b&gt;X" in page and "<b>X</b>" not in page
+    assert '"c0_0"' in page and '"c0_1"' in page and 'dir="rtl"' in page
+
+
+def test_presenter_still_moves_mouth(tmp_path):
+    a = _tone(tmp_path / "a.wav", 1.5)
+    st = {"size": "360x640", "fps": 12, "background": "solid", "transition": "none", "cast": {"h": {"name": "H"}},
+          "scenes": [{"type": "presenter", "speaker": "h", "text": "hello", "audio": a}]}
+    p1, p2 = tmp_path / "1.png", tmp_path / "2.png"
+    an.render(st, p1, still=0.2)
+    an.render(st, p2, still=1.1)
+    assert ImageChops.difference(Image.open(p1).convert("RGB"), Image.open(p2).convert("RGB")).getbbox() is not None
+
+
+@needs_ffmpeg
+def test_presenter_video_has_voice_track(tmp_path):
+    a = _tone(tmp_path / "a.wav", 1.0)
+    st = {"size": "360x640", "fps": 8, "cast": {"h": {"name": "H"}}, "scenes": [{"type": "presenter", "speaker": "h", "text": "hi", "audio": a}]}
+    res = an.render(st, tmp_path / "p.mp4")
+    assert res["audio"] == "voices"

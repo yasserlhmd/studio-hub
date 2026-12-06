@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.41.0: talking characters, presenters and podcasts
+
+- Cartoon and anime characters that speak: `presenter` (one host to camera) and `dialogue` (two hosts talking like a podcast or chat) scenes in `animate.py`. Original characters drawn in code (hair styles include hijab and ghutra), with lip sync from each line's audio, blinking, a slight head move, the active speaker highlighted, and captions with names. Mix them with kinetic text, counters, charts and lists. Free, no GPU, no account.
+- Voices per character from the voiceover chain: the user's own or cloned voice (consent), a free narrator, or the offline draft voice (espeak-ng with MBROLA). A quiet music bed can sit under the voices.
+- Real or photoreal AI people still go through character-lab's GPU routes (talking photo, lip sync); two real people can be lip-synced line by line and cut together.
+- Chain of command: `talking_character` gains the free cartoon route. Tutorial 24.
+
 ## 0.40.1: the radar serves your content, and crisis mode is yours
 
 - Trend radar now focuses on your world: your own results, competitors, niche trends, upcoming occasions and events, and questions from your comments. General news appears only as an **idea spark** when it gives your pillars a helpful angle (for example practical tips or a calm mindset), never as a headline list.

@@ -33,6 +33,17 @@ Voice for `talk` comes from the voice lab: the user's cleaned reading, another v
 
 Look at every result before showing it: the face matches the references, no extra fingers or warped text, the mouth moves with the words (for `talk`). Make it again with a new seed or another reference if not.
 
+## Cartoon and anime presenters, podcasts and chats (free, no GPU)
+
+For an original cartoon or anime host, or two characters talking like a podcast or chat, use `../production/scripts/animate.py` (runs anywhere, no GPU, no account):
+1. **Cast** in the storyboard: `"cast": {"<id>": {"name", "style": "cartoon|anime", "hair_style": "short|long|curly|bald|hijab|ghutra", "hair", "skin", "shirt", "eyes", "beard", "color", "voice": {...} }}`. Original characters only: never draw a known character, a real person's likeness, or a brand mascot.
+2. **Scenes:** `presenter` (one host speaks to camera: speaker, text, title) and `dialogue` (two hosts take turns: `lines` of speaker and text). Mix freely with kinetic text, counters, charts and lists for the visuals.
+3. **Voices:** each line uses the saved `voiceover` doer: the user's own recording or cloned voice (consent), a free narrator, or as a last resort the offline draft voice (`voice: {"voice": "mb-ar1", "pitch": 50, "speed": 150}`, espeak-ng with MBROLA). Give a line `audio` to use a finished WAV.
+4. Lip sync, blinking, a slight head move, the active speaker's highlight and captions with names come from each line's audio automatically. `--beat` adds a quiet music bed under the voices.
+5. Render a `--draft` or a `--still` for the user's OK on the look, then the full video; QA as usual.
+
+For a **real or photoreal AI person** (the user, a consenting person, or a new AI face), use Step 2 instead: a picture, then a talking photo or lip sync on a GPU route (Hugging Face Spaces, then Kaggle). Two real people in a podcast: lip-sync each line separately, then place them side by side or cut between them with `assemble.py`.
+
 ## Rules
 
 - No consent record, nothing is made. The script refuses, and so do you.

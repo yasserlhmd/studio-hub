@@ -13,6 +13,7 @@ Checked December 2026. "Fallback" always works with nothing installed.
 | Editable designs, brand kits, dashboards, docs, decks, boards | Recommended | Claude artifact types (Design, Design System, Data, Docs, Slides, Whiteboard), listed with the artifact tool; nothing to install | Rendered files and the hub |
 | Ad creative analysis | Optional | Motion Creative Analytics connector (Meta ads) | Ad manager numbers only |
 | Animated videos from code (kinetic text, counters, charts, drawings) | Built in | `production/scripts/animate.py`: Playwright Chromium and FFmpeg, already used for rendering | Slideshow MP4 |
+| Talking cartoon or anime presenters and podcasts | Built in | `animate.py` presenter and dialogue scenes; draft voices from espeak-ng with MBROLA (`apt-get install espeak-ng mbrola mbrola-ar1 mbrola-ar2`, free) when no better voice is set | Captions only |
 | Cloud video projects | Optional | HyperFrames by HeyGen connector, Descript connector | Local render scripts |
 | Designs kept in a design tool | Optional | Canva or Figma connector | Rendered files |
 | Hub buttons: Send now, New version, Listen, Comment, Export, Install app | Automatic | Built into the hub page (Claude page features); Send now needs a connector that posts | Do it in chat |
