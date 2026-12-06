@@ -19,7 +19,7 @@ Regional fit: Western holidays and US-specific moments score low for Gulf audien
 
 | Level | Examples |
 |---|---|
-| avoid | Tragedies, war and attacks, disasters, crime victims, political disputes, religious debate, anything mocking a group |
+| avoid | Tragedies, war and attacks, disasters, crime victims, political disputes, religious debate, anything mocking a group (as a trend to ride; a respectful idea spark through the brand's own pillars is allowed, see the skill) |
 | high | Health claims spreading online, copyrighted audio used off-platform, real people's faces or private lives, challenges with physical danger |
 | low | Brand rivals, mild controversy within the niche |
 | none | Neutral formats, how-tos, seasonal moments that fit |

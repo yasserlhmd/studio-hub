@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.40.1: content first
+
+- The trend radar no longer turns on crisis mode or holds posts. Pausing posting is only your call (Pause posting on the page, or say "pause posting").
+- Serious news now shows up only as an idea spark: a respectful, useful post through your own pillars and lifestyle, and only when it fits. Otherwise it is left out.
+- The radar also looks at your own recent results and your watch list, next to niche trends and upcoming moments.
+
 ## 0.40.0: morning brief
 
 - New daily morning brief (Studio Director, `growth-team` `references/morning-brief.md`, `scripts/morning_brief.py`): yesterday's top 3 numbers against your 7-day average, your best post, today's posts, reviews, inbox and decisions, one highlight and one watch-out, a trend, a competitor move, the next occasion, ads spend when ads run, and one recommended action. A quiet day is two lines. Every number has its source.

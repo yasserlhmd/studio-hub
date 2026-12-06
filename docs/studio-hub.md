@@ -99,7 +99,7 @@ After each update, the page shows a short note once. Tap **Got it** to hide it.
 
 When something tragic happens in your country, light, sales and engagement posts should wait.
 
-- **How it turns on:** the trend radar switches crisis mode on when it finds such news, or you tap **Pause posting**.
+- **How it turns on:** only you turn it on: tap **Pause posting**, or tell Claude "pause posting". The trend radar never does; it treats news only as a possible idea for a post.
 - **While it's on:** affected posts show **On hold**, and no reminders are set for them.
 - **Your options:** tap **Resume this post** for one post, or **Turn off crisis mode** when it's time.
 
