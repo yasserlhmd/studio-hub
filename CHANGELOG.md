@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.44.1: characters of different ages
+
+- Cast members can be sized (`"scale": 0.8` for a child) so a father and son, or any pair of different heights, stand naturally in an anime scene. Grey hair and beards come from the cast colours.
+
 ## 0.44.0: real anime scenes, not puppets
 
 - New `"view": "scene"` for dialogue: the two characters face each other in a drawn setting (kitchen, diwaniya, studio or street), in three-quarter view with bold outlines and cel shading, upper bodies, and a gesturing arm while they speak. The listener nods.

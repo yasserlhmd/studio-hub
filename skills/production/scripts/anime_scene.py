@@ -155,7 +155,8 @@ def scene_markup(sc, start, W, H, th, cast, who, char_ids):
     for j, sp in enumerate(who):
         c = cast.get(sp, {})
         side = "L" if j == 0 else "R"
-        chars.append(f'<div class="act act{side}">{side_character_svg(c, char_ids[j])}</div>')
+        sc_ = max(0.6, min(1.2, float(c.get("scale", 1) or 1)))
+        chars.append(f'<div class="act act{side}" style="width:{int(W * 0.52 * sc_)}px">{side_character_svg(c, char_ids[j])}</div>')
     fxs = []
     for ln in sc["_lines"]:
         k = ln.get("fx")
