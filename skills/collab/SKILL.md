@@ -67,4 +67,4 @@ When files come back:
 
 ## Tools: chain of command
 
-Jobs here: `decks`, `outreach`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run; on two failures step down the chain and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.
+Jobs here: `decks`, `outreach`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run, recorded in `blocks.<step>.tools` as `{job, doer, tier, why}`; on two failures step down the chain (`why: "stepped_down: <error>"`) and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.

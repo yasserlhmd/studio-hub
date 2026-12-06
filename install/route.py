@@ -4,6 +4,8 @@
   route.py --inventory inv.json [--job captions] [--all] [--explain]
   route.py jobs                       list departments, sections and jobs with their RACI
   route.py check                      validate install/tool_chain.json
+  route.py audit --brief brief.json --providers providers.json
+                                      check that every tool a brief used follows the chain of command
 
 Rule (first principles): for each job, use the first candidate in its chain that is available and fits.
 Chains run from the most capable to the least: paid (only when the user already has it or opted in),
@@ -107,9 +109,29 @@ def check(data):
     return errs
 
 
+def audit(brief, providers, data=None):
+    """Every `blocks.<step>.tools[]` entry {job, doer, tier, why} must use the saved doer for its job,
+    or say why it differs (stepped_down: <error>, fits: <reason>, user_asked). Unknown jobs or doers fail."""
+    data = data or load()
+    jobs = {j["id"]: {c["id"] for c in j["chain"]} for j in data["jobs"]}
+    out = []
+    for step, blk in (brief.get("blocks") or {}).items():
+        for t in (blk or {}).get("tools", []) if isinstance(blk, dict) else []:
+            job, doer, why = t.get("job"), t.get("doer"), str(t.get("why") or "")
+            if job not in jobs:
+                out.append(f"{step}: unknown job {job}")
+            elif doer not in jobs[job]:
+                out.append(f"{step}: {doer} is not in the chain for {job}")
+            elif providers.get(job) and doer != providers[job] and not why.startswith(("stepped_down", "fits", "user_asked")):
+                out.append(f"{step}: {job} used {doer} instead of {providers[job]} with no reason")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", nargs="?", choices=["route", "jobs", "check"], default="route")
+    ap.add_argument("cmd", nargs="?", choices=["route", "jobs", "check", "audit"], default="route")
+    ap.add_argument("--brief")
+    ap.add_argument("--providers")
     ap.add_argument("--inventory")
     ap.add_argument("--job")
     ap.add_argument("--all", action="store_true")
@@ -119,6 +141,12 @@ def main(argv=None):
     if a.cmd == "check":
         errs = check(data)
         print(json.dumps({"ok": not errs, "jobs": len(data["jobs"]), "errors": errs}, indent=1))
+        return 1 if errs else 0
+    if a.cmd == "audit":
+        prov = json.loads(Path(a.providers).read_text(encoding="utf-8")) if a.providers else {}
+        prov = prov.get("providers", prov)
+        errs = audit(json.loads(Path(a.brief).read_text(encoding="utf-8")), prov, data)
+        print(json.dumps({"ok": not errs, "problems": errs}, ensure_ascii=False, indent=1))
         return 1 if errs else 0
     if a.cmd == "jobs":
         out = {}

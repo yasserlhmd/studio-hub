@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.1: keeping order
+
+- Every job run records its doer in the brief (`blocks.<step>.tools`: job, doer, tier, why). Only three reasons may change the doer: it failed twice, it does not fit this piece, or the user asked.
+- The QA gate checks it (`install/route.py audit`) and fails the piece until it is fixed or explained, along with RACI owners and the Owner's approvals.
+- Animated videos time each scene to its narration line, pauses included.
+
 ## 0.39.0: a tool company and animation from code
 
 - Chain of command for tools: 37 jobs in 7 departments (Operations, Strategy, Creative, Distribution, Growth, Quality, under the Owner), each with a RACI and one ordered chain. The most capable tool you already have goes first: a paid plan you have or opted into, then a free tool with a key or account, then a free tool with nothing, which always works. One tool per job run; on failure it steps down the chain and tells you.

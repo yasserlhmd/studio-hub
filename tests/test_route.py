@@ -76,3 +76,14 @@ def test_tool_org_doc_lists_every_job():
     doc = (ROOT / "skills/setup/references/tool-org.md").read_text(encoding="utf-8")
     for j in DATA["jobs"]:
         assert f"`{j['id']}`" in doc
+
+
+def test_audit_catches_out_of_order_tools():
+    prov = {"captions": "groq", "stills": "render_py"}
+    ok = {"blocks": {"captions": {"tools": [{"job": "captions", "doer": "groq", "tier": "free_key"}]},
+                     "production": {"tools": [{"job": "stills", "doer": "canva_pro", "why": "fits: the user asked for Canva files"}]}}}
+    assert rt.audit(ok, prov, DATA) == []
+    bad = {"blocks": {"captions": {"tools": [{"job": "captions", "doer": "whisper_local"}]},
+                      "x": {"tools": [{"job": "nope", "doer": "a"}, {"job": "stills", "doer": "photoshop"}]}}}
+    errs = rt.audit(bad, prov, DATA)
+    assert len(errs) == 3 and any("no reason" in e for e in errs)

@@ -18,6 +18,14 @@ Content Studio runs like a small company. People (the Owner and the growth team)
 3. Every skill reads `settings/studio.setup.providers.<job>` before a job and uses that doer. Re-run routing when a connector, key or plan changes, after a doer fails, or every 7 days.
 4. Paid with `paid_mode` `ask`: ask once per job with the price (the advisor), then remember the answer.
 
+## Keeping order (strict)
+
+- **Record every doer.** Each job run adds `{ "job", "doer", "tier", "why" }` to `blocks.<step>.tools` in the brief (`why` is empty when the saved doer was used).
+- **Only three reasons to differ** from the saved doer: `stepped_down: <error>` (it failed twice), `fits: <reason>` (the saved doer does not fit this piece), `user_asked`. Anything else is out of order.
+- **The QA gate checks it** with `python3 install/route.py audit --brief brief.json --providers providers.json` and fails the piece until it is fixed or explained.
+- **Roles keep their lanes:** the RACI's R does the job, A answers for it, only the Owner approves public, paid or personal steps; a head never runs another department's job without a memo (`../../growth-team/references/memos.md`).
+- **Weekly:** the growth meeting lists step-downs and failures, and the tools desk re-routes.
+
 ## Org chart
 
 ```

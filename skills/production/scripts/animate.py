@@ -296,7 +296,8 @@ def build(story, timings=None):
         raise SystemExit("the storyboard has no scenes")
     if timings and len(timings) == len(scenes):
         for s, tm in zip(scenes, timings):
-            s["seconds"] = max(1.0, float(tm.get("end", 0)) - float(tm.get("start", 0)) + 0.3)
+            end = tm.get("slot_end", float(tm.get("end", 0)) + 0.3)
+            s["seconds"] = max(1.0, float(end) - float(tm.get("start", 0)))
     parts, start = [], 0.0
     for i, s in enumerate(scenes):
         dur = max(0.8, float(s.get("seconds", 3)))
