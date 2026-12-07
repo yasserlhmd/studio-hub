@@ -71,6 +71,17 @@
    },
    "chain": [
     {
+     "id": "claude_library",
+     "tier": "free_key",
+     "name": "Claude's Library: stage folders, one artifact per video, index page",
+     "detect": {
+      "c": [
+       "claude-artifacts",
+       "claude_artifacts"
+      ]
+     }
+    },
+    {
      "id": "computer_folder",
      "tier": "free_key",
      "name": "library.py in a connected folder on the user's computer",

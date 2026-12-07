@@ -10,6 +10,8 @@
   library.py --root LIB move SLUG --to approval|scheduled|published|production [--when 2026-12-08T07:30+03:00]
   library.py --root LIB archive SLUG
   library.py --root LIB index
+  library.py --root LIB page SLUG          (index.html for the video's page in Claude's Library)
+  library.py --root LIB index --html       (also LIBRARY.html, the library's own index page)
 
 Layout under LIB:
   1-in-production/  2-awaiting-approval/  3-approved-scheduled/  4-published/  archive/  LIBRARY.md
@@ -22,6 +24,7 @@ slopaganda-x-threads-telegram-64s.mp4 and slopaganda-snapchat-whatsapp-59s.mp4. 
 different size or length get their own file (`plan` lists them).
 """
 import argparse
+import html
 import json
 import re
 import shutil
@@ -222,6 +225,8 @@ class Library:
                 vids = [f["name"] for f in m.get("files", []) if f.get("kind") == "video"]
                 cell = "<br>".join(vids) if vids else "-"
                 title = str(m.get("title") or p.name).replace("|", "/")
+                if str(m.get("artifact_url", "")).startswith("https://"):
+                    title = f"[{title}]({m['artifact_url']})"
                 lines.append(f"| {title} | {when} | {cell} | `{d}/{p.name}/` |")
             lines.append("")
         out = self.root / "LIBRARY.md"
@@ -230,13 +235,89 @@ class Library:
         return out
 
 
+PAGE_CSS = ("body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#FFFBF3;color:#14231D}main{max-width:720px;margin:0 auto;padding:20px}"
+            "h1{font-size:26px;margin:0 0 4px}.st{display:inline-block;padding:2px 10px;border-radius:999px;background:#123A2C;color:#fff;font-size:13px}"
+            ".card{background:#F6EFE1;border-radius:14px;padding:14px;margin:14px 0}video{width:100%;max-height:70vh;border-radius:10px;background:#000}"
+            "pre{white-space:pre-wrap;font:inherit;margin:8px 0}button{border:0;border-radius:8px;padding:6px 12px;background:#D4651F;color:#fff}"
+            "table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #E4D9C3;text-align:start}"
+            "@media (prefers-color-scheme:dark){body{background:#0D1A15;color:#EAF1EC}.card{background:#15281F}}")
+COPY_JS = ("<script>document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.copy).innerText;"
+           "try{navigator.clipboard.writeText(t);b.textContent='\u2713'}catch(e){}})</script>")
+
+
+def _e(s):
+    return html.escape(str(s or ""), quote=True)
+
+
+def page(lib, slug):
+    """The video's own page: every platform file with a player, each caption and the alt text with a copy button, how to post."""
+    stage, folder = lib.find(slug)
+    if not folder:
+        raise SystemExit(f"no video {slug} in the library")
+    lab = LABELS.get(lib.cfg.get("lang"), LABELS["en"])
+    m = lib.meta(folder)
+    rtl = lib.cfg.get("lang") == "ar"
+    parts = [f'<!DOCTYPE html><html lang="{"ar" if rtl else "en"}" dir="{"rtl" if rtl else "ltr"}"><head><meta charset="utf-8">'
+             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(m.get("title") or slug)}</title>'
+             f'<style>{PAGE_CSS}</style></head><body><main><h1>{_e(m.get("title") or slug)}</h1><span class="st">{_e(lab[stage])}</span>']
+    when = m.get("posted") or m.get("scheduled")
+    if when:
+        parts.append(f"<p>{_e(when)}</p>")
+    for i, f in enumerate(m.get("files", [])):
+        name, kind = f.get("name", ""), f.get("kind")
+        if kind == "video":
+            parts.append(f'<div class="card"><b>{_e(", ".join(f.get("platforms", [])))}</b><video controls preload="metadata" src="{_e(name)}"></video>'
+                         f'<p><a href="{_e(name)}" download>{_e(name)}</a></p></div>')
+        elif kind in ("caption", "alt", "howto"):
+            txt = (folder / name).read_text(encoding="utf-8") if (folder / name).exists() else ""
+            head = {"caption": " ".join(f.get("platforms", [])) or "caption", "alt": "alt text", "howto": "how to post"}[kind]
+            parts.append(f'<div class="card"><b>{_e(head)}</b> <button data-copy="t{i}">copy</button><pre id="t{i}">{_e(txt)}</pre></div>')
+    parts.append(f"</main>{COPY_JS}</body></html>")
+    out = folder / "index.html"
+    out.write_text("".join(parts), encoding="utf-8")
+    return out
+
+
+def index_html(lib):
+    lab = LABELS.get(lib.cfg.get("lang"), LABELS["en"])
+    rtl = lib.cfg.get("lang") == "ar"
+    rows = [f'<!DOCTYPE html><html lang="{"ar" if rtl else "en"}" dir="{"rtl" if rtl else "ltr"}"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(lab["title"])}</title><style>{PAGE_CSS}</style></head>'
+            f'<body><main><h1>{_e(lab["title"])}</h1><p>{_e(lab["updated"])}: {time.strftime("%Y-%m-%d %H:%M")}</p>']
+    for stage, d in STAGES.items():
+        items = sorted(p for p in (lib.root / d).glob("*") if p.is_dir()) if (lib.root / d).exists() else []
+        rows.append(f"<h2>{_e(lab[stage])} ({len(items)})</h2>")
+        if not items:
+            rows.append(f"<p>{_e(lab['none'])}</p>")
+            continue
+        rows.append("<table><tr>" + "".join(f"<th>{_e(c)}</th>" for c in lab["cols"][:3]) + "</tr>")
+        for p in items:
+            m = lib.meta(p)
+            title = _e(m.get("title") or p.name)
+            link = f'<a href="{_e(m["artifact_url"])}">{title}</a>' if str(m.get("artifact_url", "")).startswith("https://") else title
+            vids = "<br>".join(_e(f["name"]) for f in m.get("files", []) if f.get("kind") == "video") or "-"
+            rows.append(f"<tr><td>{link}</td><td>{_e(m.get('posted') or m.get('scheduled') or '')}</td><td>{vids}</td></tr>")
+        rows.append("</table>")
+    rows.append("</main></body></html>")
+    out = lib.root / "LIBRARY.html"
+    out.write_text("".join(rows), encoding="utf-8")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", required=True, help="the library folder (settings/studio.library.root)")
     ap.add_argument("--lang", choices=sorted(LABELS))
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")
-    sub.add_parser("index")
+    ix = sub.add_parser("index")
+    ix.add_argument("--html", action="store_true")
+    pg = sub.add_parser("page")
+    pg.add_argument("slug")
+    lk = sub.add_parser("link", help="save the video's Claude Library page")
+    lk.add_argument("slug")
+    lk.add_argument("--url", required=True)
+    lk.add_argument("--artifact")
     a1 = sub.add_parser("add")
     a1.add_argument("slug")
     a1.add_argument("--title")
@@ -266,6 +347,19 @@ def main(argv=None):
         out = {"index": str(lib.init())}
     elif a.cmd == "index":
         out = {"index": str(lib.index())}
+        if a.html:
+            out["html"] = str(index_html(lib))
+    elif a.cmd == "page":
+        out = {"page": str(page(lib, a.slug))}
+    elif a.cmd == "link":
+        stage, folder = lib.find(a.slug)
+        if not folder:
+            raise SystemExit(f"no video {a.slug} in the library")
+        m = lib.meta(folder)
+        m.update({"artifact_url": a.url, "artifact": a.artifact or m.get("artifact")})
+        lib.save_meta(folder, m)
+        lib.index()
+        out = {"linked": a.url}
     elif a.cmd == "add":
         out = {"folder": str(lib.add(a.slug, a.title, a.brief))}
     elif a.cmd == "plan":

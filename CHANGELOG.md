@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.53.0: the library lives in Claude's Library
+
+- When the artifact tools are present, the content library uses Claude's own Library on the Artifacts page:
+  - folders: Content Studio, then 1 In production, 2 Awaiting approval, 3 Approved and scheduled, 4 Published, Archive;
+  - one artifact per video, with a player for each platform file and copy buttons for each caption and the alt text;
+  - a stage change moves the artifact to the next folder, and a new cut republishes it, keeping earlier versions in its history;
+  - a Content Library index page.
+- `library.py page`, `index --html` and `link` build those pages. The hub mirrors each video's record as `library/<slug>` so every chat sees the same library.
+- Without artifact tools, the folder library on the computer or in the workspace works as before.
+
 ## 0.52.0: the content library
 
 - New `studio-hub/scripts/library.py`: every chat files videos the same way.

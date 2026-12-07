@@ -118,5 +118,5 @@ Your videos are kept in one library folder, in the same order in every chat:
 - File names say the platforms, for example `slopaganda-x-threads-telegram-64s.mp4`.
 - `LIBRARY.md` at the top lists every video with its stage, time and folder.
 
-Claude asks once where to keep it, usually a folder on your computer linked through the Claude desktop app.
+It lives in Claude's own Library (the Artifacts page), in a Content Studio folder: one page per video with its files, captions and alt text, moved from folder to folder as it moves through the stages. Without artifacts, it uses a folder on your computer.
 

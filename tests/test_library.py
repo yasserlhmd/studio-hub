@@ -49,3 +49,23 @@ def test_cli(tmp_path, capsys):
     L.main(["--root", root, "plan", "tips", "--duration", "95", "--platforms", "instagram,facebook,tiktok"])
     out = json.loads(capsys.readouterr().out.split("\n}\n", 1)[-1] or "[]")
     assert {g["file"] for g in out} == {"tips-instagram-tiktok-95s.mp4", "tips-facebook-89s.mp4"}
+
+
+def test_page_and_index_html_escape_and_link(tmp_path):
+    lib = L.Library(tmp_path / "lib", "ar")
+    lib.add("tips", "<script>x</script> نصايح")
+    v = tmp_path / "v.mp4"
+    v.write_bytes(b"v")
+    lib.put("tips", v, "instagram,tiktok", seconds=30)
+    c = tmp_path / "c.txt"
+    c.write_text("كابشن <b>")
+    lib.put("tips", c, caption="instagram")
+    page = L.page(lib, "tips").read_text(encoding="utf-8")
+    assert 'dir="rtl"' in page and "tips-instagram-tiktok-30s.mp4" in page and "<script>x</script>" not in page
+    assert "&lt;b&gt;" in page and 'data-copy="t1"' in page
+    L.main(["--root", str(tmp_path / "lib"), "link", "tips", "--url", "https://claude.ai/artifact/abc"])
+    L.main(["--root", str(tmp_path / "lib"), "index", "--html"])
+    idx = (tmp_path / "lib" / "LIBRARY.html").read_text(encoding="utf-8")
+    assert 'href="https://claude.ai/artifact/abc"' in idx and "قيد الإنتاج (1)" in idx
+    assert "(https://claude.ai/artifact/abc)" in (tmp_path / "lib" / "LIBRARY.md").read_text(encoding="utf-8")
+    assert chr(0x2014) not in page + idx
