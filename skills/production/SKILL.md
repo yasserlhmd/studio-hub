@@ -7,7 +7,7 @@ description: Content Studio files from an approved script: slides, stories, post
 
 Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write only what changed, no big files as text, parallel calls).
 
-Output: PNG (and optionally MP4) files in the brand look, a preview sheet, a zip pack with captions and posting steps, the files attached to the brief on the Studio Hub, and `blocks.assets` saved. Everything used is free and open: Chromium through Playwright, Fontsource fonts (SIL OFL), Pillow, FFmpeg.
+Output: PNG or MP4 files in the brand look, a preview sheet, the files filed in the library and on the brief, and `blocks.assets` saved. Everything used is free and open: Chromium through Playwright, Fontsource fonts (SIL OFL), Pillow, FFmpeg.
 
 In this skill's folder:
 - `scripts/render.py`: the renderer. Run with Python 3.
@@ -128,7 +128,7 @@ Open the preview sheet(s) and at least the densest slide at full size. Check: Ar
 
 1. Upload the PNGs and MP4s to the Studio Hub as assets, 10 files per call. If the hub does not support assets yet, re-declare its capabilities with `assets` added (keep `db` and `user` exactly as they are), then upload.
 2. Save `blocks.assets = { "rendered_at", "engine", "ready": true, "files": [ { "name", "set", "w", "h", "asset_id" } ], "pack", "notes" }` and set `status` to `producing`.
-3. Send the user the preview sheet and the zip pack as files.
+3. File each final in the library (`../studio-hub/scripts/library.py put`, named by platform); send the preview sheet.
 4. Say in two lines: what is in the pack, and that the files are also on their studio page. Then, if the brief has derivatives in other formats that this run did not render (for example a reel from a carousel), run the `repurpose` skill; then go into the `qa` skill. Keep the production folder (design spec, renders, text files) for both.
 
 ## Paid boosts

@@ -108,3 +108,15 @@ Claude never turns it off by itself.
 ## Teleprompter
 
 On a brief's shot list, tap **Teleprompter**. You can set the speed and text size, mirror the text, and press Space to start or pause. Put your phone on a stand behind the camera.
+
+## The content library
+
+Your videos are kept in one library folder, in the same order in every chat:
+
+- `1-in-production`, `2-awaiting-approval`, `3-approved-scheduled`, `4-published`, and `archive` (nothing is ever deleted).
+- One folder per video, with the final files, the caption for each platform, the alt text and how to post.
+- File names say the platforms, for example `slopaganda-x-threads-telegram-64s.mp4`.
+- `LIBRARY.md` at the top lists every video with its stage, time and folder.
+
+Claude asks once where to keep it, usually a folder on your computer linked through the Claude desktop app.
+

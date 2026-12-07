@@ -53,6 +53,58 @@
    ]
   },
   {
+   "id": "library",
+   "department": "operations",
+   "section": "records",
+   "name": "Content library: stage folders, platform file names, archive, LIBRARY.md",
+   "bpmn": "H1",
+   "raci": {
+    "R": "studio-hub",
+    "A": "director",
+    "C": [
+     "production",
+     "publish"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "computer_folder",
+     "tier": "free_key",
+     "name": "library.py in a connected folder on the user's computer",
+     "detect": {
+      "c": [
+       "remote-devices",
+       "remote_devices"
+      ]
+     }
+    },
+    {
+     "id": "drive_copy",
+     "tier": "free_key",
+     "name": "library.py in the workspace, copied to Google Drive",
+     "detect": {
+      "c": [
+       "Google_Drive"
+      ],
+      "t": [
+       "googledrive"
+      ]
+     }
+    },
+    {
+     "id": "workspace",
+     "tier": "free",
+     "name": "library.py in the workspace, files sent in the chat",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
    "id": "daily_brief",
    "department": "operations",
    "section": "records",

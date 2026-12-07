@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.52.0: the content library
+
+- New `studio-hub/scripts/library.py`: every chat files videos the same way.
+  - Stage folders: in production, awaiting approval, approved and scheduled, published.
+  - One folder per video, holding the final files, captions per platform, alt text, how to post and `item.json`.
+  - Nothing is deleted: replaced files and retired videos move to `archive`.
+  - `LIBRARY.md` lists every video with its stage, time and folder, and is rebuilt on every change (English or Arabic headings).
+- File names say the platforms each file is made for: `<slug>-<platforms>-<seconds>s.mp4`, for example `slopaganda-x-threads-telegram-64s.mp4` and `slopaganda-snapchat-whatsapp-59s.mp4`. `library.py plan` lists which platforms need their own size or length.
+- Production files finals in the library, and publish moves them through the stages at approval, scheduling and posting. The library lives in a connected folder on the user's computer when linked, otherwise in the workspace and is copied to Drive or the computer.
+
 ## 0.51.0: the Director, and fewer silent mistakes
 
 - New `director` skill: one owner for the picture and sound of every video. It turns the brief into a treatment (intent, quality bar, pacing, look, motion and sound plan, pronunciations and bans learned before, one small experiment), gives the workers their orders, and reviews the finished video before the user sees it.

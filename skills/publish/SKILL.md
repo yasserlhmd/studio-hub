@@ -82,6 +82,7 @@ If the account is connected, never ask the user whether they posted: look at the
 
 When the user says they posted, or taps "Mark as posted" on the studio page:
 - Ask once for the post links (optional; they help analytics later).
+- Library: `library.py move <slug> --to approval` when the post pack is ready, `--to scheduled --when <slot>` on approval, `--to published --when <posted_at>` once live; captions, alt text and how-to-post go in with `put`.
 - Set `status: published`, `blocks.publish.posted_at`, `blocks.publish.links = { "<channel>": "<url>" }`.
 - Mark the idea in the backlog as used if it came from one.
 - Set two check-ins at 24 hours and 7 days after `posted_at` (or after the slot, if the user has not marked it posted yet), using the same reminder method as step 4. The event notes say which insights screens to screenshot per channel. Save them in `blocks.publish.checkins`.
