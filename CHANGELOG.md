@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.56.0: built to be watched, sent and saved
+
+- Research pass across platform ranking signals (Instagram, TikTok), hook data, emotion and virality (Berger and Milkman), curiosity (Loewenstein), the peak-end rule, editing and attention (Smith, Cutting), music and emotion, sound on TikTok, faces and gaze, carousels and habit design. The summary lives in `director/references/viral-science.md`.
+- New `director/scripts/viral.py` scorecard on the script's beat map. It checks:
+  - the hook: opener, length, "you" or something concrete, speech and a face in the first 3 seconds;
+  - re-hooks every 8 seconds, a high-arousal target feeling, at least one emotional turn, and the peak in the last third;
+  - a looping end, a named share reason (who would send it and why), a reason to save, the carousel slide count and slide 1, a specific comment question, and captions or a sound plan by platform.
+- The Director's treatment now carries the target feeling with a music, motion, colour and sound palette, the six-step arc, a varied rhythm and the cover gaze rule. Its review warns on an even cutting beat and fails a weak scorecard.
+- Scripting writes the beat map and passes the scorecard before showing a script. Series build an honest habit loop: fixed slot, a varied surprise, and the audience shaping the next episode. Publishing plans the first hour (pinned specific question, quick replies for approval) and suggests trial reels for risky experiments.
+
 ## 0.55.0: the Director studies references and learns taste
 
 - Before planning, the Director gathers 3 to 5 comparable videos (the user's best posts, competitors, inspiration boards, top posts of the format) and works out the conventions: the usual length, pace, hook, look, music and structure (`director.py treatment --refs`).

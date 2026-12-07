@@ -47,6 +47,13 @@ Write in the brand's language, dialect and tone, following `references/dialect.m
 - Alt text for every image or slide, in the content's language, describing what is shown and any text on it.
 - A sources line when any claim is used: on the last slide or frame for carousels and videos, and in the first comment or caption for posts. Short form: publication, year.
 - Respect `guardrails.must_include` and `must_avoid`.
+- **Built to be watched, sent and saved** (`../director/references/viral-science.md`). Write the piece as a beat map in `beats.json`:
+  - the hook: the point or the problem in 12 words or fewer, toward "you", no greeting, nothing answered yet;
+  - a re-hook every 5 to 8 seconds;
+  - one emotional turn, and the strongest moment in the last third;
+  - an ending that leads back to the start.
+  - Fill `share` (who a viewer would send it to, and why), `save` for carousels and teaching pieces, a specific `comment` question, and a high-arousal `emotion` (awe, amusement, surprise, curiosity, inspiration).
+  - Run `../director/scripts/viral.py beats.json --platform <channel> --format <reel|carousel|post> --out viral.json` and rewrite until it says `strong` or `ok`. Every hook is paid off: no clickbait.
 - Never use the em-dash character.
 
 ## Step 5: Self-check (silent)

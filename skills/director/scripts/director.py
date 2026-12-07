@@ -42,6 +42,27 @@ LOOKS = {  # tone -> look, motion and sound vocabulary the workers pick from
     "serious": {"motion": "steady, documentary, clean cuts", "music": "minimal, low",
                 "sfx": "none", "avoid": "jokes in sound, cartoon pops, bright flashing"},
 }
+# Feeling -> picture and sound. Tempo mostly moves arousal; major or minor mostly moves valence (music research).
+EMOTION = {
+    "awe": {"music": "slow build, wide reverb, major, swelling to a peak", "motion": "slow reveal, scale, wide to close",
+            "color": "deep contrast, one warm light", "sfx": "a low riser into the reveal"},
+    "amusement": {"music": "bouncy, staccato, major, 100 to 120 bpm", "motion": "snap zooms, timing pauses before the punchline",
+                  "color": "bright, saturated", "sfx": "small pops on actions, a beat of silence before the joke lands"},
+    "surprise": {"music": "steady groove that drops out at the reveal", "motion": "hold, then a hard cut or whip on the reveal",
+                 "color": "neutral then one pop colour", "sfx": "silence for half a second, then a hit"},
+    "curiosity": {"music": "pulsing, unresolved, minor-leaning, mid tempo", "motion": "partial reveals, masks, counters",
+                  "color": "darker frame, light on the subject", "sfx": "ticks or a soft pulse under the open question"},
+    "inspiration": {"music": "rising, major, building drums", "motion": "forward moves, before and after, push-ins",
+                    "color": "warm, golden", "sfx": "a lift into the final line"},
+    "calm": {"music": "soft, slow, major", "motion": "gentle drift, long holds", "color": "soft, low contrast", "sfx": "none"},
+}
+ARC = ["hook (0 to 2 s): the promise or the problem, high arousal, nothing answered yet",
+       "open loop: say what is coming and what is at stake",
+       "turns: a re-hook every 5 to 8 s (a 'but', a reveal, a new image or sound)",
+       "one emotional turn: tension before relief, doubt before proof",
+       "peak in the last third: the biggest reveal or feeling",
+       "end: the payoff plus one easy action, ideally leading back into the first second"]
+
 WORKER = {"picture": "production", "motion": "production", "sound": "voiceover", "voice": "voice-lab",
           "text": "production", "story": "scripting", "brand": "production", "lessons": "production"}
 
@@ -144,7 +165,7 @@ def treatment(brief, lessons=(), bar=None, refs=None):
     ask = [x for x in devs if x["big"] and app != "bold"]
     experiment = d.get("experiment") or ("none: this user prefers the expected result" if app == "expected" and not d.get("experiment")
                                          else "one small new touch in a safe place (an opening line style or a transition), never the core")
-    return {
+    out = {
         "made": time.strftime("%Y-%m-%dT%H:%M:%S"), "bar": bar, "tone": tone,
         "intent": why.get("goal") or why.get("motive_primary") or brief.get("idea") or "",
         "audience": (brief.get("audience") or {}).get("who") if isinstance(brief.get("audience"), dict) else brief.get("audience"),
@@ -157,12 +178,20 @@ def treatment(brief, lessons=(), bar=None, refs=None):
                   "loudness_lufs": list(b["lufs"]), "true_peak_max": -1.0, "max_silent_gap_s": b["gap_s"],
                   "rule": "every effect is tied to something on screen; no effect twice in a row"},
         "pronunciations": prons, "bans": bans + [a.strip() for a in look["avoid"].split(",")], "prefer": prefs,
+        "emotion": {"target": d.get("emotion") or ("awe" if tone == "premium" else "amusement" if tone == "playful" else
+                                                   "inspiration" if tone == "energetic" else "calm" if tone == "serious" else "curiosity"),
+                    "palette": EMOTION.get(d.get("emotion") or "", None)},
+        "arc": ARC,
+        "rhythm": "vary shot lengths (long, short, short, long) instead of an even beat; cut on movement and on the beat",
+        "cover": "a face looking toward the headline or product guides the eye to it; looking at the camera holds the eye on the face",
         "conventions": conv, "appetite": app, "deviations": devs,
         "ask_before_production": [f"Most videos like this use {x['usual']} for the {x['area']}; the plan is {x['plan']}. Keep the usual, or try it?" for x in ask],
         "experiment": experiment,
         "checks": ["speech check passed", "QA passed", "director review approved"],
         "ask_user_only_for": ["taste choices the brief leaves open", "anything still failing after two fix rounds"],
     }
+    out["emotion"]["palette"] = out["emotion"]["palette"] or EMOTION.get(out["emotion"]["target"])
+    return out
 
 
 # ---------------- review: measure ----------------
@@ -208,7 +237,7 @@ def measure(video, bar):
 
 
 # ---------------- review: judge ----------------
-def judge(m, direction, story=None, speech=None, qa=None, lessons=()):
+def judge(m, direction, story=None, speech=None, qa=None, lessons=(), viral=None):
     bar = BARS.get(direction.get("bar"), BARS["hollywood"])
     issues = []
 
@@ -230,6 +259,13 @@ def judge(m, direction, story=None, speech=None, qa=None, lessons=()):
             "add cuts, punch-ins or a new scene type every few seconds")
     elif avg_shot < lo * 0.6:
         add("motion", "warn", f"average shot {avg_shot:.1f}s is frantic", "hold key shots longer; cut on the beat, not on every word")
+    if len(cuts) >= 5:
+        shots = [b - a for a, b in zip([0.0] + cuts, cuts + [dur])]
+        mean = sum(shots) / len(shots)
+        cv = (sum((x - mean) ** 2 for x in shots) / len(shots)) ** 0.5 / mean if mean else 0
+        if cv < 0.2:
+            add("motion", "warn", f"every shot is about the same length ({mean:.1f}s); an even beat lulls",
+                "vary the rhythm: hold the key shot, quicken the build, then a long final shot")
     if m["freezes"]:
         add("picture", "fail" if max(m["freezes"]) > bar["freeze_s"] * 1.5 else "warn",
             f"picture frozen for {max(m['freezes']):.1f}s", "add slow motion (push-in, parallax, moving background) to still parts")
@@ -287,6 +323,12 @@ def judge(m, direction, story=None, speech=None, qa=None, lessons=()):
         if x.get("big") and x["area"] not in approved and direction.get("appetite") != "bold":
             add("story", "fail", f"the {x['area']} departs from what most people expect ({x['usual']}) and the user has not agreed",
                 "ask the user once, or switch to the usual")
+    if viral:
+        if viral.get("score", 100) < 60:
+            add("story", "fail", f"viral scorecard {viral.get('score')}/100: " + "; ".join(f["fix"] for f in viral.get("fixes", [])[:3]),
+                "fix the script's hook, share reason and arc (viral.py) before the edit")
+        elif viral.get("score", 100) < 80:
+            add("story", "warn", f"viral scorecard {viral.get('score')}/100", "; ".join(f["fix"] for f in viral.get("fixes", [])[:2]) or "tighten the script")
     if qa:
         fails = [c for c in qa.get("checks", []) if c.get("status") == "fail" and c.get("id") != "DIR-1"]
         if fails:
@@ -329,7 +371,7 @@ def main(argv=None):
     r = sub.add_parser("review")
     r.add_argument("video")
     r.add_argument("--direction", required=True)
-    for k in ("story", "speech", "qa", "lessons"):
+    for k in ("story", "speech", "qa", "lessons", "viral"):
         r.add_argument(f"--{k}")
     r.add_argument("--round", type=int, default=1)
     le = sub.add_parser("lesson")
@@ -349,7 +391,7 @@ def main(argv=None):
         direction.setdefault("pronunciations", []).extend(
             {k: x.get(k) for k in ("wrong", "right", "respell")} for x in lessons if x.get("kind") == "pronunciation")
         m = measure(a.video, BARS.get(direction.get("bar"), BARS["hollywood"]))
-        out = verdict(judge(m, direction, rd(a.story), rd(a.speech), rd(a.qa), lessons), direction, a.round)
+        out = verdict(judge(m, direction, rd(a.story), rd(a.speech), rd(a.qa), lessons, rd(a.viral)), direction, a.round)
         out["measured"] = {"duration": round(m["duration"], 2), "cuts": len(m["cuts"]), "freezes": m["freezes"],
                            "lufs": m["audio"]["lufs"], "peak": m["audio"]["peak"]}
         Path(a.video).with_suffix(".direction.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

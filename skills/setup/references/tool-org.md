@@ -113,7 +113,7 @@ RACI: **R** responsible (the skill that does it), **A** accountable (the role th
 | Job | R | A | C | I | Chain of command (first available that fits) |
 |---|---|---|---|---|---|
 | Quality gate before posting (`quality`) | `qa` | Quality | Social Media Expert | Owner | QA skill with visual checks (Free) |
-| Video direction: treatment, orders, picture and sound review, lessons (`video_direction`) | `director` | Owner | Production, Voice lab, `qa` | Owner | director.py treatment and review with ffmpeg (Free) > The Director looks at frames and listens with the checklist (Free) |
+| Video direction: treatment, orders, picture and sound review, lessons (`video_direction`) | `director` | Owner | Production, Voice lab, `qa` | Owner | director.py treatment and review with ffmpeg, viral.py scorecard (Free) > The Director looks at frames and listens with the checklist (Free) |
 | Speech check: every sentence heard and compared with the script before it goes on the video (`speech_check`) | `captions` | Quality | Voice lab, Production | Owner | Groq large Whisper (speech_check.py) (Free (key)) > Local Whisper (speech_check.py) (Free) > The user listens line by line with the script (Free) |
 
 Source of truth: `install/tool_chain.json` (`route.py check` validates the order and the free fallback). Keep this page in step when a chain changes.

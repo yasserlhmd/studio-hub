@@ -28,6 +28,16 @@ Before planning, find 3 to 5 videos comparable to this request: the user's own b
 
 `director.py treatment --brief brief.json --lessons lessons.json --refs refs.json --out direction.json`, then adjust by hand where the brief needs it. Save it as `blocks.direction`. If `ask_before_production` is not empty, ask those questions now, as tap choices ("Keep the usual" / "Try it"), before any work starts. Record the answers: an agreed departure goes into `approved_deviations`, and each answer becomes a taste lesson (below). It holds the intent, pacing, look and motion vocabulary, the sound plan (music mood, which effects and how many, voice first with music ducked, loudness), the pronunciations and bans learned before, and one small experiment.
 
+## Step 2b: Feeling, arc and rhythm
+
+The treatment also carries:
+- the target feeling with its picture-and-sound palette (music, motion, colour, sound effects);
+- the arc: hook, open loop, re-hooks, one turn, peak in the last third, an ending that loops back;
+- the rhythm: varied shot lengths, not an even beat;
+- the cover rule: a face looking toward the headline or product.
+
+The script's beat map must pass `scripts/viral.py` (hook, share reason, arc, saves, comment question) before production. The research behind every rule: `references/viral-science.md`.
+
 ## Step 3: Orders to the workers
 
 Give each worker its part of the treatment, in this order:
@@ -37,7 +47,7 @@ Give each worker its part of the treatment, in this order:
 
 ## Step 4: Review before anyone sees it
 
-Run `qa` first, then `director.py review final.mp4 --direction direction.json --story story.json --speech vo.speech.json --qa qa.json --lessons lessons.json --round N`.
+Run `qa` first, then `director.py review final.mp4 --direction direction.json --story story.json --speech vo.speech.json --qa qa.json --viral viral.json --lessons lessons.json --round N`.
 
 It watches and listens:
 - scene changes and average shot length against the bar

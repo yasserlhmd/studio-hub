@@ -19,6 +19,8 @@ From the request and the brand profile, settle (ask only what is unclear, tap ch
 - `look`: the fixed design choices (cover layout, a series tag on slide 1 or the first frame, accent color from the brand palette). Production reads these so every episode looks the same.
 - `length`: open-ended, or a fixed number of episodes.
 
+**Make it a habit, honestly:** a fixed day and time (the reminder), an episode that is easy to watch, a different surprise in each episode (a new fact, guest, twist or result, so the reward varies), and a small way for the audience to shape the next one (vote, question, challenge), so they come back to see their input. Value first: no fake cliffhangers or withheld answers.
+
 ## Step 2: Plan episodes
 
 List 8 episode topics that fit the pillar (use the latest trend radar, the creator watch and past results when present). Order them strongest first. Write the next 4 to the idea backlog with `series: { "id", "episode": n }`, the series name in the title ("Myth Monday #3: ..."), and `expires` null unless the topic is timely.

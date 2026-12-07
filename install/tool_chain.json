@@ -2165,7 +2165,7 @@
     {
      "id": "director_script",
      "tier": "free",
-     "name": "director.py treatment and review with ffmpeg",
+     "name": "director.py treatment and review with ffmpeg, viral.py scorecard",
      "detect": {
       "b": true
      }

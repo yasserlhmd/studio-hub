@@ -47,6 +47,8 @@ External approver (`guardrails.approval_required` with `who.approver`): before t
 
 Images and videos for connectors that need a public link (for example Telegram): never send files as text; render or copy the file in the connector platform's workbench and pass its upload link, or use a link an earlier connector step returned.
 
+**The first hour:** comments are part of the post. Pin the post's specific question as the first comment, and remind the user to answer the first replies within the hour (or draft the replies with `community`, never sent without approval). A two-way conversation is a signal the platforms reward. For a risky experiment on Instagram, suggest a trial reel first (shown to non-followers before followers).
+
 **Connection check a day ahead:** at the review-ahead step (24 hours before the slot), make one read call per channel (for example the account's latest post). If a connection is expired, send the reconnect card then, not at posting time.
 
 **Never post twice:** right before posting, if `blocks.publish.links` already has this channel, or the account's latest posts show this caption or media, record that post and stop. After an unclear result, check the account before any retry.
