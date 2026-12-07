@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.48.0: speech check on every post
+
+- New `captions/scripts/speech_check.py`: after recording or generating a voice, Whisper hears every sentence and compares it word by word with the script before it goes on the video. Each line is ok, listen (spelling-level, often Whisper's own dialect spelling) or fix (a word said differently, missing or wrong), with what was written, what was heard and the time.
+- Works for narration made line by line (`--timings`), one recorded read (`--script`) and per-line audio such as dialogues (`--lines`). The user can accept a line after listening.
+- QA gate SPK-1: a post with scripted speech fails without the check, or while a line still needs a fix.
+- Voiceover, production, voice lab, character lab and captions now run it before building the video. New job in the chain of command (Quality): Groq large Whisper, then local Whisper, then the user listening line by line.
+
 ## 0.47.0: Fish Audio, Google Flow and app hand-offs
 
 - Fish Audio voice (free key, optional): the user's own clone from about 10 seconds of audio, on Fish Audio's free developer model (`voicelab.py say --route fish`). It is first for narration and cloned voices when `FISH_API_KEY` is set. Free output is personal use only, so QA blocks it on brand, sales or client posts unless the user is on a paid Fish plan (`FISH_PLAN=paid`).

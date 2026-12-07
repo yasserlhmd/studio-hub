@@ -218,3 +218,20 @@ def test_qa_cloned_voice_and_character_need_consent(pack, tmp_path):
     for f in (pack / "vo").iterdir():
         f.unlink()
     (pack / "vo").rmdir()
+
+
+@needs_ffmpeg
+def test_qa_speech_check_gate(pack, tmp_path):
+    d = json.loads((FX / "design.json").read_text())
+    b = json.loads((FX / "brief.json").read_text())
+    b.setdefault("blocks", {})["voiceover"] = {"engine": "piper"}
+    (pack / "vo.wav").write_bytes(b"RIFF")
+    assert _qa(tmp_path, pack, d, b)["SPK-1"] == "fail"  # narration with no check
+    rep = {"lines": [{"n": 1, "status": "ok"}, {"n": 2, "status": "mismatch"}]}
+    (pack / "vo.speech.json").write_text(json.dumps(rep))
+    assert _qa(tmp_path, pack, d, b)["SPK-1"] == "fail"
+    rep["lines"][1]["accepted"] = True
+    (pack / "vo.speech.json").write_text(json.dumps(rep))
+    assert _qa(tmp_path, pack, d, b)["SPK-1"] == "pass"
+    (pack / "vo.wav").unlink()
+    (pack / "vo.speech.json").unlink()

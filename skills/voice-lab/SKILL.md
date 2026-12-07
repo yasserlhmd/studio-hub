@@ -33,6 +33,9 @@ Never clone a public figure, a celebrity, a voice actor's work, or anyone who ha
 
 ## Step 3: choose the voice (say these three options plainly)
 
+Whatever the route, every generated or recorded voice gets the speech check before it goes on a video: `../captions/scripts/speech_check.py check vo.wav --script new-script.txt`. Wrong words go back into the pronunciation notes as respellings, and the line is made again.
+
+
 | Option | Command | When |
 |---|---|---|
 | **Keep my voice** (recommended for dialect) | `clean take.m4a --out vo.wav` | Best pronunciation; nothing is generated, so no AI label for the voice |

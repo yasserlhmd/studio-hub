@@ -255,6 +255,29 @@ def main():
     if v.get("draft_voice"):
         add("LIC-3", "licenses", "fail", "Narration uses the espeak draft voice", "regenerate with a Piper voice or the user's own recording")
 
+    # SPK-1: every scripted line was heard and compared with the script before it went on the video
+    scripted = bool(blocks.get("voiceover")) or bool(blocks.get("script")) and speech
+    reps = []
+    for rf in sorted(pack.rglob("*.speech.json")):
+        try:
+            reps.append(json.loads(rf.read_text(encoding="utf-8")))
+        except ValueError:
+            continue
+    if reps:
+        bad = [f"line {ln['n']}" for r in reps for ln in r.get("lines", []) if ln.get("status") == "mismatch" and not ln.get("accepted")]
+        lis = [f"line {ln['n']}" for r in reps for ln in r.get("lines", []) if ln.get("status") == "listen" and not ln.get("accepted")]
+        if bad:
+            add("SPK-1", "text", "fail", "Spoken words differ from the script: " + ", ".join(bad),
+                "re-record or regenerate those lines (respell hard words), run speech_check.py again, or accept after listening")
+        elif lis:
+            add("SPK-1", "text", "warn", "Lines with spelling-level differences to listen to: " + ", ".join(lis),
+                "listen once; if fine, speech_check.py accept <report> --lines ...")
+        else:
+            add("SPK-1", "text", "pass", f"Every spoken line matches the script ({sum(len(r.get('lines', [])) for r in reps)} lines)")
+    elif scripted and (vids or list(pack.glob("*.wav")) or list(pack.glob("*.mp3"))):
+        add("SPK-1", "text", "fail", "Speech was not checked against the script",
+            "run captions/scripts/speech_check.py check <audio> --timings <file> (or --script script.txt) before building the video")
+
     # ---------- CLAIMS ----------
     used = [c for c in claims if c.get("status") in ("verified", "corrected", "user_supplied")]
     bad_status = [c for c in claims if c.get("status") == "unverified"]

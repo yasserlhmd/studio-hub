@@ -109,5 +109,6 @@ RACI: **R** responsible (the skill that does it), **A** accountable (the role th
 | Job | R | A | C | I | Chain of command (first available that fits) |
 |---|---|---|---|---|---|
 | Quality gate before posting (`quality`) | `qa` | Quality | Social Media Expert | Owner | QA skill with visual checks (Free) |
+| Speech check: every sentence heard and compared with the script before it goes on the video (`speech_check`) | `captions` | Quality | Voice lab, Production | Owner | Groq large Whisper (speech_check.py) (Free (key)) > Local Whisper (speech_check.py) (Free) > The user listens line by line with the script (Free) |
 
 Source of truth: `install/tool_chain.json` (`route.py check` validates the order and the free fallback). Keep this page in step when a chain changes.

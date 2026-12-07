@@ -1987,6 +1987,55 @@
      }
     }
    ]
+  },
+  {
+   "id": "speech_check",
+   "department": "quality",
+   "section": "qa",
+   "name": "Speech check: every sentence heard and compared with the script before it goes on the video",
+   "bpmn": "P34",
+   "raci": {
+    "R": "captions",
+    "A": "qa",
+    "C": [
+     "voice-lab",
+     "production"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "groq",
+     "tier": "free_key",
+     "name": "Groq large Whisper (speech_check.py)",
+     "detect": {
+      "t": [
+       "groqcloud"
+      ],
+      "e": [
+       "GROQ_API_KEY"
+      ]
+     }
+    },
+    {
+     "id": "whisper_local",
+     "tier": "free",
+     "name": "Local Whisper (speech_check.py)",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "listen",
+     "tier": "free",
+     "name": "The user listens line by line with the script",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
   }
  ]
 }
