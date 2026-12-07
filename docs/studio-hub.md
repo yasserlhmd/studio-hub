@@ -120,3 +120,14 @@ Your videos are kept in one library folder, in the same order in every chat:
 
 It lives in Claude's own Library (the Artifacts page), in a Content Studio folder: one page per video with its files, captions and alt text, moved from folder to folder as it moves through the stages. Without artifacts, it uses a folder on your computer.
 
+
+### The library on the board
+
+The Briefs tab shows the library under Today:
+
+- **Today and tomorrow:** what goes out, at what time, on which platform, with a check once it is posted.
+- **Reserve:** videos approved or scheduled but not yet out, against your target (10 unless you set another).
+- **The four stages:** in production, awaiting your approval, approved and scheduled, published. Each card shows its platforms and, once out, its views, likes, shares and saves.
+- **Plan the dates:** videos without a date get the next free slots (your weekly goal, your posting time, no Fridays). One tap approves them; then tell Claude "continue".
+
+Claude updates the board on every stage change. If it looks empty or old, say "sync the library" in your project chat.

@@ -12,6 +12,9 @@
   library.py --root LIB index
   library.py --root LIB page SLUG          (index.html for the video's page in Claude's Library)
   library.py --root LIB index --html       (also LIBRARY.html, the library's own index page)
+  library.py --root LIB time SLUG --platform instagram --at 2026-12-09T07:30+03:00   (each platform's own time)
+  library.py --root LIB results SLUG --platform instagram --views 1200 --likes 80 --shares 12 --saves 30
+  library.py --root LIB export [SLUG]      (records for the Studio Hub dashboard: write each to library/<slug>)
 
 Layout under LIB:
   1-in-production/  2-awaiting-approval/  3-approved-scheduled/  4-published/  archive/  LIBRARY.md
@@ -131,6 +134,7 @@ class Library:
             folder.mkdir(parents=True)
         m = self.meta(folder)
         m.update({k: v for k, v in {"slug": slugify(slug), "title": title or m.get("title") or slug, "brief": brief}.items() if v})
+        m.setdefault("brand", None)
         m.setdefault("created", time.strftime("%Y-%m-%dT%H:%M:%S"))
         m.setdefault("history", []).append({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "stage": stage or "production"})
         self.save_meta(folder, m)
@@ -304,6 +308,27 @@ def index_html(lib):
     return out
 
 
+def export(lib, slug=None):
+    """Hub records (library/<slug>): stage, dates, platforms, per-platform times, results, page link."""
+    out = []
+    for stage, d in STAGES.items():
+        for p in sorted((lib.root / d).glob("*")) if (lib.root / d).exists() else []:
+            if not p.is_dir() or (slug and p.name != slugify(slug)):
+                continue
+            m = lib.meta(p)
+            plats = []
+            for f in m.get("files", []):
+                for x in f.get("platforms", []):
+                    if x not in plats and f.get("kind") == "video":
+                        plats.append(x)
+            out.append({"id": p.name, "slug": p.name, "title": m.get("title") or p.name, "stage": stage,
+                        "brand": m.get("brand"), "scheduled": m.get("scheduled"), "posted": m.get("posted"),
+                        "platforms": platforms(",".join(plats)), "times": m.get("times") or {}, "results": m.get("results") or {},
+                        "files": [f.get("name") for f in m.get("files", []) if f.get("kind") == "video"],
+                        "artifact_url": m.get("artifact_url"), "brief": m.get("brief"), "updated": m.get("updated")})
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", required=True, help="the library folder (settings/studio.library.root)")
@@ -312,6 +337,18 @@ def main(argv=None):
     sub.add_parser("init")
     ix = sub.add_parser("index")
     ix.add_argument("--html", action="store_true")
+    tm = sub.add_parser("time")
+    tm.add_argument("slug")
+    tm.add_argument("--platform", required=True)
+    tm.add_argument("--at", required=True)
+    rs = sub.add_parser("results")
+    rs.add_argument("slug")
+    rs.add_argument("--platform", required=True)
+    for k in ("views", "likes", "comments", "shares", "saves"):
+        rs.add_argument(f"--{k}", type=int)
+    ex = sub.add_parser("export")
+    ex.add_argument("slug", nargs="?")
+    ex.add_argument("--brand")
     pg = sub.add_parser("page")
     pg.add_argument("slug")
     lk = sub.add_parser("link", help="save the video's Claude Library page")
@@ -349,6 +386,25 @@ def main(argv=None):
         out = {"index": str(lib.index())}
         if a.html:
             out["html"] = str(index_html(lib))
+    elif a.cmd in ("time", "results"):
+        stage, folder = lib.find(a.slug)
+        if not folder:
+            raise SystemExit(f"no video {a.slug} in the library")
+        m = lib.meta(folder)
+        p = platforms(a.platform)[0]
+        if a.cmd == "time":
+            m.setdefault("times", {})[p] = a.at
+        else:
+            r = {k: getattr(a, k) for k in ("views", "likes", "comments", "shares", "saves") if getattr(a, k) is not None}
+            m.setdefault("results", {})[p] = dict(m.get("results", {}).get(p, {}), **r, at=time.strftime("%Y-%m-%dT%H:%M:%S"))
+        lib.save_meta(folder, m)
+        lib.index()
+        out = {"saved": a.cmd, "platform": p}
+    elif a.cmd == "export":
+        out = export(lib, a.slug)
+        if a.brand:
+            for o in out:
+                o["brand"] = o.get("brand") or a.brand
     elif a.cmd == "page":
         out = {"page": str(page(lib, a.slug))}
     elif a.cmd == "link":

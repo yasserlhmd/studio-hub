@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.57.0: the board follows the library
+
+- The Studio Hub board now reads the video library: every stage change in any chat updates it.
+- New on the board: Today and tomorrow (what posts, when, on which platform, and a check once it is out), a reserve counter (videos approved or scheduled but not yet out, against a target of 10), the four stages with each video's platforms and its numbers, and a date plan for videos without a date with one tap to approve.
+- `library.py time`, `results` and `export`: per-platform times, per-platform numbers and the hub records. Say "sync the library" once to fill the board.
+
 ## 0.56.0: built to be watched, sent and saved
 
 - Research pass across platform ranking signals (Instagram, TikTok), hook data, emotion and virality (Berger and Milkman), curiosity (Loewenstein), the peak-end rule, editing and attention (Smith, Cutting), music and emotion, sound on TikTok, faces and gaze, carousels and habit design. The summary lives in `director/references/viral-science.md`.

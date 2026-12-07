@@ -69,3 +69,21 @@ def test_page_and_index_html_escape_and_link(tmp_path):
     assert 'href="https://claude.ai/artifact/abc"' in idx and "قيد الإنتاج (1)" in idx
     assert "(https://claude.ai/artifact/abc)" in (tmp_path / "lib" / "LIBRARY.md").read_text(encoding="utf-8")
     assert chr(0x2014) not in page + idx
+
+
+def test_time_results_export(tmp_path, capsys):
+    root = str(tmp_path / "lib")
+    lib = L.Library(tmp_path / "lib", "en")
+    lib.add("tips", "Tips")
+    v = tmp_path / "cut.mp4"
+    v.write_bytes(b"v")
+    lib.put("tips", v, "instagram,tiktok", seconds=45)
+    capsys.readouterr()
+    assert L.main(["--root", root, "time", "tips", "--platform", "instagram", "--at", "2026-12-09T07:30+03:00"]) == 0
+    assert L.main(["--root", root, "results", "tips", "--platform", "instagram", "--views", "1200", "--saves", "30"]) == 0
+    capsys.readouterr()
+    L.main(["--root", root, "export", "tips", "--brand", "creator"])
+    rec = json.loads(capsys.readouterr().out)[0]
+    assert rec["id"] == "tips" and rec["stage"] == "production" and rec["brand"] == "creator"
+    assert rec["times"]["instagram"].startswith("2026-12-09") and rec["results"]["instagram"]["views"] == 1200
+    assert set(rec["platforms"]) == {"instagram", "tiktok"}

@@ -28,7 +28,7 @@ The Studio Hub is one artifact page per user. Its database holds everything Cont
 | `settings/studio.autopilot`, `.connections` | Autopilot defaults and the user's connected accounts (rules in `references/autopilot.md`) | onboarding, publish, the page |
 | `settings/studio.setup` | What the user has and what is missing, the chosen provider per job, and the steps for each missing item (shape in the `setup` skill) | setup |
 | `settings/studio.ai_budget` | `{ "monthly_cap_usd": 5, "spent": { "2026-12": 0.7 } }`: paid AI media spend by month, only written when a paid route runs | ai-media |
-| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.56.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
+| `settings/studio` | `{ "active_profile": "<brand-id>", "default_brand": "<brand-id>", "created": "<iso>", "plugin_version": "0.57.0", "lang": "en" }`; `lang` is `en` or `ar`, set from the page toggle | onboarding, the page |
 
 The user never sees paths, ids or JSON. Talk about "your studio", "your brands", "your briefs".
 
@@ -46,7 +46,7 @@ Do this **once per conversation**, then reuse the slug, the active profile, the 
 2. Declare the page's capabilities with exactly:
    `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "user": {}, "assets": {}, "dictation": {}, "sample": {}, "tts": {}, "comments": {"composer_only": true}, "downloads": true, "desktop": {}}`
    plus `"mcp": {"servers": [...]}` only when `settings/studio.send_routes` exists (see `references/claude-features.md`).
-3. Write `settings/studio` with `created` set to now, `plugin_version` `0.56.0` and `hub_version` from the first line of `assets/hub.html`.
+3. Write `settings/studio` with `created` set to now, `plugin_version` `0.57.0` and `hub_version` from the first line of `assets/hub.html`.
 4. Tell the user in one line that their studio page is ready and that they can open it any time to see brands and briefs.
 
 ## Keep the page up to date
@@ -102,7 +102,7 @@ Every video's files live in one library, in the same order in every chat: `scrip
   - one artifact per video: `library.py page <slug>` writes its `index.html` (a player per platform file, copy buttons for each caption and the alt text, how to post), then `publish_files` with the page and the files, titled with the video's title. Save the link with `library.py link <slug> --url ...`;
   - a stage change is `move_to_folder`. A new cut is a republish of the same artifact, and its earlier versions stay in the artifact's history;
   - the index: `library.py index --html`, published as the `Content Library` artifact at the top of the `Content Studio` folder (the same text as `LIBRARY.md`);
-  - each video's `item.json` is mirrored in the hub as `library/<slug>`, so any chat can rebuild the local copy.
+  - **The board follows the library:** after every change (add, put, move, archive, time, results, link) run `library.py export <slug>` and write the record to `library/<slug>` in the hub. The Studio Hub board (Today and tomorrow, the reserve, the four stages, the date plan) reads only these records, so a skipped mirror means a stale board. On "sync the library", export all and write each one. When a record has `slot_request` (the user approved dates on the board), set each `proposed_slot` with `time`, move it to scheduled after approval and clear the request. Record platform numbers with `results` the day after posting and again after a week.
 - **Without artifact tools:** a connected folder on the user's computer (`device_bash`), else `~/Content Studio Library` in the workspace, copied to the computer or Google Drive at the end.
 - **File names say the platforms:** `<slug>-<platforms>-<seconds>s.mp4`, for example `slopaganda-x-threads-telegram-64s.mp4`. Run `plan` before rendering to see which platforms need their own size or length.
 

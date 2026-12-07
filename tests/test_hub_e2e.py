@@ -565,3 +565,19 @@ def test_morning_brief_card(page):
     assert page.inner_html("#morning") == ""
     page.click("#tTeam")
     assert "Answer the urgent" not in page.inner_text("#teamView")
+
+
+def test_library_dashboard(page):
+    page.wait_for_selector("#lib .board")
+    txt = page.inner_text("#lib")
+    assert "Today and tomorrow" in txt and "Reserve" in txt and "Plan the dates" in txt
+    html = page.inner_html("#lib")
+    assert "<img src=x" not in html and 'href="javascript' not in html
+    cols = page.locator("#lib .col")
+    assert cols.count() == 4
+    assert "Slopaganda" in cols.nth(3).inner_text() and "14.5K views" in cols.nth(3).inner_text()
+    assert "Kuwait spots" in cols.nth(1).inner_text() and "Machboos" in cols.nth(0).inner_text()
+    page.click("button[data-a=lib-plan]")
+    page.wait_for_function("JSON.stringify(window.__writes).includes('proposed_slot')")
+    w = [x for x in page.evaluate("window.__writes") if "proposed_slot" in json.dumps(x)]
+    assert {x["path"] for x in w} >= {"library/kuwait-spots", "library/machboos"}
