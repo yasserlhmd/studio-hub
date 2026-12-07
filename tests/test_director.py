@@ -71,3 +71,34 @@ def test_review_good_and_bad_videos(tmp_path):
     rep = json.loads(bad.with_suffix(".direction.json").read_text())
     whats = " ".join(i["what"] for i in rep["issues"])
     assert rep["verdict"] == "fix" and "no audible sound" in whats and "frozen" in whats
+
+
+REFS = [{"title": "a", "duration": 30, "avg_shot": 2.0, "look": "talking head", "music": "lofi", "structure": "tip list"},
+        {"title": "b", "duration": 35, "avg_shot": 2.5, "look": "talking head", "music": "lofi", "structure": "tip list"},
+        {"title": "c", "duration": 28, "avg_shot": 1.8, "look": "b-roll", "music": "lofi", "structure": "tip list"}]
+
+
+def test_conventions_deviations_and_appetite(tmp_path):
+    c = D.conventions(REFS)
+    assert c["duration_s"] == 30 and c["look"] == "talking head" and c["structure"] == "tip list"
+    brief = {"idea": "5 tips", "direction": {"structure": "a mini drama", "look": "talking head"}}
+    t = D.treatment(brief, [], refs=REFS)
+    assert t["appetite"] == "expected" and t["experiment"].startswith("none")
+    assert any(x["area"] == "structure" and x["big"] for x in t["deviations"]) and t["ask_before_production"]
+    lessons = tmp_path / "l.json"
+    for _ in range(3):
+        D.add_lesson(lessons, {"kind": "taste", "area": "structure", "choice": "creative"})
+    assert D.appetite(D.load_lessons(lessons)) == "bold"
+    t2 = D.treatment(brief, D.load_lessons(lessons), refs=REFS)
+    assert t2["ask_before_production"] == [] and not t2["experiment"].startswith("none")
+
+
+def test_judge_flags_unagreed_departures_and_length():
+    d = D.treatment({"idea": "5 tips", "direction": {"structure": "a mini drama"}}, [], refs=REFS)
+    m = {"duration": 70.0, "has_audio": True, "cuts": [0.5 + 2 * i for i in range(30)], "freezes": [],
+         "audio": {"lufs": -14.0, "peak": -2.0, "silences": []}}
+    whats = " ".join(i["what"] for i in D.judge(m, d, speech={"lines": []}))
+    assert "comparable videos run about 30s" in whats and "has not agreed" in whats
+    d["approved_deviations"] = ["structure", "duration"]
+    whats = " ".join(i["what"] for i in D.judge(m, d, speech={"lines": []}))
+    assert "has not agreed" not in whats and "comparable videos run" not in whats

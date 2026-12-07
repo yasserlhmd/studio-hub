@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.55.0: the Director studies references and learns taste
+
+- Before planning, the Director gathers 3 to 5 comparable videos (the user's best posts, competitors, inspiration boards, top posts of the format) and works out the conventions: the usual length, pace, hook, look, music and structure (`director.py treatment --refs`).
+- Expected first: the plan follows the conventions unless the brief asks otherwise. Any big departure (look, structure, hook) becomes one "keep the usual or try it?" tap question before production. The review fails a video with a departure nobody agreed to, and warns when length or pace is far from comparable videos.
+- Taste learning: each answer is saved as a taste lesson, and the Director learns the user's appetite (expected by default, balanced, or bold). An expected user gets no experiments, and a bold user is asked less.
+
 ## 0.54.0: natural writing, last30days and diagrams
 
 - New `qa/scripts/natural.py`: a natural-writing check in Arabic and English. It flags stock phrases, empty openers and closers, essay connectors, the "not just X, it's Y" frame, hype words and emoji-bullet lists, plus formal Arabic in a dialect profile (Gulf, Levant, Egypt). Scripting runs it before showing a script, and QA adds TXT-4 for every caption and script. The approach is adapted from the open-source Humanizer skill (MIT) and widened for Arabic.
