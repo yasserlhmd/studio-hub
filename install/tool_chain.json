@@ -466,6 +466,16 @@
      }
     },
     {
+     "id": "last30days",
+     "tier": "free_key",
+     "name": "last30days skill: engagement-ranked trends from Reddit, YouTube, X, TikTok and more",
+     "detect": {
+      "s": [
+       "last30days"
+      ]
+     }
+    },
+    {
      "id": "websearch",
      "tier": "free",
      "name": "Claude web search",
@@ -518,6 +528,16 @@
      "detect": {
       "c": [
        "Motion_Creative"
+      ]
+     }
+    },
+    {
+     "id": "last30days",
+     "tier": "free_key",
+     "name": "last30days skill: what the watched accounts and their topics did in the last 30 days",
+     "detect": {
+      "s": [
+       "last30days"
       ]
      }
     },
@@ -694,6 +714,43 @@
      "id": "render_py",
      "tier": "free",
      "name": "Built-in renderer (render.py) with the brand kit",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "diagram",
+   "department": "creative",
+   "section": "design",
+   "name": "Diagrams and infographics for carousels",
+   "bpmn": "P6",
+   "raci": {
+    "R": "production",
+    "A": "expert",
+    "C": [
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "diagram_design",
+     "tier": "free",
+     "name": "Diagram Design skill (brand-styled HTML and SVG, PNG export)",
+     "detect": {
+      "s": [
+       "diagram-design"
+      ]
+     }
+    },
+    {
+     "id": "render_svg",
+     "tier": "free",
+     "name": "render.py and animate.py draw scenes",
      "detect": {
       "b": true
      }

@@ -51,7 +51,7 @@ Write in the brand's language, dialect and tone, following `references/dialect.m
 
 ## Step 5: Self-check (silent)
 
-Check, fix, then continue:
+Run `../qa/scripts/natural.py script.txt caption.txt --dialect <profile dialect>` and rewrite every line it flags the way the user talks (stock phrases, essay connectors, "not just X, but Y", formal Arabic in a dialect post). Then check, fix, and continue:
 - Every fact traces to a claim with an allowed status.
 - Hook is in the first slide, first frame, or first 2 seconds, and makes a promise the body keeps.
 - Lengths fit `structures.md` and `captions.md` limits (count characters for X and Threads).

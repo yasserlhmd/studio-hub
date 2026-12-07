@@ -18,6 +18,7 @@ Follow the `studio-hub` skill and read `watch/<brand-id>`. If the user names an 
 ## Step 2: Gather recent posts
 
 For each account, in this order of trust:
+0. If the `last30days` skill is installed, ask it about each watched account and its topics for the last 30 days, and use the ranked posts it returns with their links.
 1. Screenshots the user shares of the profile grid, a post's insights-visible counts, or the Reels tab (read them first; ask for them when a platform page cannot be read).
 2. The public profile or post pages, when they can be fetched.
 3. Search results that link to specific recent posts.

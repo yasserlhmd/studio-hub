@@ -19,7 +19,7 @@ From the request and the brand profile: brand (or "overall"), region (brand's co
 
 ## Step 2: Scan (search in parallel)
 
-Follow `references/sources.md`. At minimum:
+If the `last30days` skill is installed (chain doer `last30days`), run it first for the niche and region: it ranks the last 30 days across Reddit, YouTube, X, TikTok and others by real engagement. Treat its results as trend candidates for Step 3, with their sources. Then follow `references/sources.md`. At minimum:
 1. Niche news: 2 searches per pillar group, brand language and English, last 7 to 14 days.
 2. Formats and sounds: the newest dated weekly roundups of short-video trends; platform trend pages when reachable.
 3. The user's own world: their best and weakest posts lately (`stats/<brand>`), what watched competitors and creators posted (`watch/<brand>`), and open questions in their comments (`inbox/<brand>`, `faq/<brand>`).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.54.0: natural writing, last30days and diagrams
+
+- New `qa/scripts/natural.py`: a natural-writing check in Arabic and English. It flags stock phrases, empty openers and closers, essay connectors, the "not just X, it's Y" frame, hype words and emoji-bullet lists, plus formal Arabic in a dialect profile (Gulf, Levant, Egypt). Scripting runs it before showing a script, and QA adds TXT-4 for every caption and script. The approach is adapted from the open-source Humanizer skill (MIT) and widened for Arabic.
+- last30days (optional, MIT): when the skill is installed, the trend radar and the competitor watch use it first for engagement-ranked results from the last 30 days across Reddit, YouTube, X, TikTok and more. Without it, nothing changes.
+- Diagram Design (optional, MIT): a new `diagram` job for process, comparison and framework slides. It uses the skill when installed (brand colours, PNG export), otherwise render.py.
+- Reviewed and not added: REA, Ponytail, Onyx (outside content), Hallmark and UI UX Pro Max (Claude Design covers them), Impeccable (web UI only), and Scrapling (its anti-bot features break our public-pages-only rule).
+
 ## 0.53.0: the library lives in Claude's Library
 
 - When the artifact tools are present, the content library uses Claude's own Library on the Artifacts page:

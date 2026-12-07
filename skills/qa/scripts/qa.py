@@ -233,6 +233,17 @@ def main():
         add("TXT-3", "text", "fail", "Arabic content rendered left-to-right", "set brand.dir to rtl")
     else:
         add("TXT-3", "text", "pass", "Text direction matches language")
+    # TXT-4: natural writing (no machine-written tells; the profile's dialect, not formal Arabic)
+    sys.path.insert(0, str(HERE))
+    import natural
+    dial_src = " ".join(str(x) for x in (brand.get("dialect"), (brief.get("audience") or {}).get("dialect") if isinstance(brief.get("audience"), dict) else None) if x).lower()
+    dial = "gulf" if any(w in dial_src for w in ("gulf", "kuwait", "khaleeji", "خليج", "كويت")) else \
+        "levant" if any(w in dial_src for w in ("levant", "shami", "شام")) else "egypt" if any(w in dial_src for w in ("egypt", "مصر")) else None
+    spoken = "\n".join(list(caps.values()) + [t for n, t in texts.items() if re.search(r"caption|script|vo|voice", n, re.I)])
+    nat = natural.check(spoken, dial) if spoken.strip() else {"status": "ok", "tells": []}
+    add("TXT-4", "text", nat["status"] if nat["status"] == "warn" else "pass",
+        ("Sounds machine-written: " + "; ".join(f"'{t['text']}' ({t['why']})" for t in nat["tells"][:5])) if nat["status"] == "warn" else "Reads naturally",
+        "rewrite those lines the way the user talks" if nat["status"] == "warn" else None)
 
     # ---------- ACCESSIBILITY ----------
     feed_imgs = sum(len(s.get("items", [])) for s in design.get("sets", []) if s.get("kind", "carousel") != "story")
