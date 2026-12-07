@@ -76,6 +76,11 @@ def build(snap):
     watch = ""
     if (snap.get("crisis") or {}).get("active"):
         watch = "Crisis mode is on: light posts are on hold"
+    elif snap.get("failed_tasks"):
+        ft = [str(t) for t in snap["failed_tasks"]][:2]
+        watch = "Scheduled task not working: " + ", ".join(ft)
+    elif snap.get("expired_connections"):
+        watch = "Reconnect before the next post: " + ", ".join(str(c) for c in snap["expired_connections"][:3])
     elif todo["inbox_urgent"]:
         watch = f"{todo['inbox_urgent']} urgent message(s) waiting"
     elif down:
@@ -125,7 +130,7 @@ AR = {
     "Pick tomorrow's post": "اختار منشور باجر",
     "Crisis mode is on: light posts are on hold": "وضع الأزمة شغال: المنشورات الخفيفة موقفة",
 }
-AR_PREFIX = [("Check the ads: ", "شيك الإعلانات: "), ("Start the prep for ", "ابدأ التحضير لـ "), ("Make your own take on: ", "سو نسختك من: ")]
+AR_PREFIX = [("Scheduled task not working: ", "مهمة مجدولة ما اشتغلت: "), ("Reconnect before the next post: ", "أعد الربط قبل المنشور الجاي: "), ("Check the ads: ", "شيك الإعلانات: "), ("Start the prep for ", "ابدأ التحضير لـ "), ("Make your own take on: ", "سو نسختك من: ")]
 
 
 def ar(s):

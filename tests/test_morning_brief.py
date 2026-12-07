@@ -56,3 +56,14 @@ def test_watch_from_drop_and_unsafe_url():
          "posts_yesterday": [{"title": "x", "saves": 5, "url": "javascript:alert(1)"}]}
     b = mb.build(s)
     assert "below the 7-day average" in b["watch"] and b["best"]["url"] is None
+
+
+def test_failed_tasks_and_expired_connections_are_the_watch():
+    snap = copy.deepcopy(mb.EXAMPLE)
+    snap["failed_tasks"] = ["Daily reply drafts"]
+    b = mb.build(snap)
+    assert b["watch"].startswith("Scheduled task not working") and "مهمة مجدولة" in mb.ar(b["watch"])
+    snap.pop("failed_tasks")
+    snap["expired_connections"] = ["Instagram"]
+    snap.setdefault("crisis", {})["active"] = False
+    assert mb.build(snap)["watch"].startswith("Reconnect before")

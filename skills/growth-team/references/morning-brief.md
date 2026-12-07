@@ -21,6 +21,7 @@ A 60-second read every morning: what changed, what is due, one thing to do. Neve
    - `inbox`: new and urgent counts (`inbox/<brand>`); `decisions`: open memos to the Owner
    - `days_since_post` per connected channel; `crisis` (settings/crisis)
    - `trends` (latest `trends/<brand>`), `competitor_moves` (last 48 hours from `watch/<brand>`), `occasions` (next 21 days)
+   - `failed_tasks`: names of this studio's scheduled tasks whose last run failed or did not run when due (list them with the scheduling tools); `expired_connections`: channels whose connector needs a new sign-in
    - `ads`: when any campaign is active, yesterday's spend, results, target cost, month spend and cap (`ads/<brand>`, read from the ad managers)
 3. Save it to a temp file and run `python3 scripts/morning_brief.py build --snapshot snap.json --out brief.json` (this skill's folder).
 4. Check: no number without a source, nothing invented, no em-dash. Write the brief to `reports/daily-<brand>-<date>` (set, then never rewritten that day).

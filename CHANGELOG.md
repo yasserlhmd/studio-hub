@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.51.0: the Director, and fewer silent mistakes
+
+- New `director` skill: one owner for the picture and sound of every video. It turns the brief into a treatment (intent, quality bar, pacing, look, motion and sound plan, pronunciations and bans learned before, one small experiment), gives the workers their orders, and reviews the finished video before the user sees it.
+  - `director.py review` checks scene changes and shot length, frozen picture, time to the hook, loudness, clipping, silent gaps, the speech check, the QA report and the storyboard against the bans.
+  - Verdict: approve, fix (orders per worker, up to two rounds), or ask the user only after that.
+  - Quality bars: hollywood (default), brand, client.
+- Lessons: every mistake the user points out (a word said wrong, an effect or background they dislike) becomes a rule in `lessons/<profile>`. Every treatment loads it, and every review fails a video that repeats one.
+- QA:
+  - Every video needs a Director review (DIR-1).
+  - A silent video now fails unless the brief says music is added in the app (`format.sound: in_app`).
+  - New checks for loudness and clipping (AUD-1), broken or cut video files (SPEC-7) and broken links in captions (CAP-5).
+- Publishing:
+  - Connections are tested a day before the slot, so an expired sign-in is fixed early.
+  - A double-post guard checks the account before posting or retrying.
+- The morning brief warns about scheduled tasks that stopped working and connections that need a new sign-in.
+
 ## 0.50.0: live updates inside open chats
 
 - New `install/live.py`: at the first studio request in a chat, Content Studio looks for a newer release on GitHub and, if there is one, uses it for the rest of that chat. Skills are read and scripts run from the new release, so long project chats stay current without starting a new chat. One line tells the user: "Updated to Content Studio X in this chat."

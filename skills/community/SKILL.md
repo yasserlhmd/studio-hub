@@ -1,6 +1,6 @@
 ---
 name: community
-description: Content Studio inbox: comments, DMs and mentions from every channel in one place, replies in the user's style, user approves or ignores, Claude sends approved ones. "check my comments", "inbox", "send replies", "رد على التعليقات".
+description: Content Studio inbox: comments, DMs and mentions in one place, replies in the user's style, sent only once approved. "check my comments", "inbox", "رد على التعليقات".
 ---
 
 # Community: one inbox, replies in the user's style

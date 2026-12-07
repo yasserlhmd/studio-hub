@@ -47,6 +47,10 @@ External approver (`guardrails.approval_required` with `who.approver`): before t
 
 Images and videos for connectors that need a public link (for example Telegram): never send files as text; render or copy the file in the connector platform's workbench and pass its upload link, or use a link an earlier connector step returned.
 
+**Connection check a day ahead:** at the review-ahead step (24 hours before the slot), make one read call per channel (for example the account's latest post). If a connection is expired, send the reconnect card then, not at posting time.
+
+**Never post twice:** right before posting, if `blocks.publish.links` already has this channel, or the account's latest posts show this caption or media, record that post and stop. After an unclear result, check the account before any retry.
+
 If posting fails because a connection is missing or expired, run the `setup` skill for that channel (reconnect card or guide), keep the post pack ready, and never retry in a loop.
 
 Read the brief's profile: its `autopilot.post` (else `settings/studio.autopilot.post`) and its own `accounts` (rules in `../studio-hub/references/autopilot.md` and `../studio-hub/references/profiles.md`). Post only from the account linked to this profile for that channel, never from another profile's account; name the profile and the account in every scheduled-task prompt and message.

@@ -10,7 +10,7 @@ visual.json: optional list of visual checks Claude made by looking at the render
              [{"id": "VIS-1", "area": "arabic", "status": "pass|warn|fail", "detail": "..."}]
 Exit code 0 = pass or warnings only, 1 = at least one fail.
 """
-import argparse, json, re, sys
+import argparse, json, os, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -100,6 +100,7 @@ def main():
                 add("SPEC-2", "specs", "pass", f"{n} slides is within carousel limits")
 
     # ---------- SPEC: videos ----------
+    fmt_all = brief.get("format", {}) or {}
     import subprocess as _sp
     for v in sorted(pack.glob("*.mp4")):
         pr = json.loads(_sp.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(v)],
@@ -125,13 +126,35 @@ def main():
             f"{v.name}: " + ("; ".join(probs) if probs else f"{w}x{h} H.264, {dur:.1f}s"))
         if dur > vspec.get("recommended_max_s", 90):
             add("SPEC-4", "specs", "warn", f"{v.name}: {dur:.0f}s; short-form performs best under {vspec.get('recommended_max_s', 90)}s")
+        silent_ok = bool(fmt_all.get("silent_ok")) or fmt_all.get("sound") == "in_app"  # music added in the app at posting
         if not has_a:
-            add("SPEC-5", "specs", "warn", f"{v.name}: no audio track; some apps reject silent uploads")
+            add("SPEC-5", "specs", "warn" if silent_ok else "fail", f"{v.name}: no audio track",
+                None if silent_ok else "add the narration or music before posting (silent videos reach fewer people and some apps reject them)")
         else:
-            r = _sp.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(v), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
-            mv = re.findall(r"mean_volume:\s+(-?[\d.]+) dB", r.stderr)
-            if mv and float(mv[-1]) < -60:
-                add("SPEC-5", "specs", "warn", f"{v.name}: silent; add a sound in the app (Instagram and TikTok offer licensed music for free)")
+            r = _sp.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(v), "-af", "ebur128=peak=true", "-f", "null", "-"],
+                        capture_output=True, text=True)
+            lufs = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
+            peak = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", r.stderr)
+            li = float(lufs[-1]) if lufs else None
+            tp = float(peak[-1]) if peak and peak[-1] != "-inf" else None
+            if li is None or li < -60:
+                add("SPEC-5", "specs", "warn" if silent_ok else "fail",
+                    f"{v.name}: the audio track is silent" + ("; add music in the app when posting" if silent_ok else ""),
+                    None if silent_ok else "add the narration or music before posting")
+            else:
+                probs_a = []
+                if tp is not None and tp > -0.3:
+                    probs_a.append(f"peaks at {tp:.1f} dBTP (clipping; keep below -1)")
+                if li < -20 or li > -9:
+                    probs_a.append(f"loudness {li:.1f} LUFS (aim for about -14 for phones)")
+                status = "fail" if tp is not None and tp > -0.3 else ("warn" if probs_a else "pass")
+                add("AUD-1", "audio", status, f"{v.name}: " + ("; ".join(probs_a) if probs_a else f"{li:.1f} LUFS, peak {tp if tp is not None else 'n/a'} dBTP"),
+                    "re-run the mix with loudnorm (assemble.py does it) or lower the music" if probs_a else None)
+        dec = _sp.run(["ffmpeg", "-v", "error", "-i", str(v), "-f", "null", "-"], capture_output=True, text=True)
+        errs = [ln for ln in dec.stderr.splitlines() if ln.strip()]
+        add("SPEC-7", "specs", "fail" if errs else "pass",
+            f"{v.name}: " + (f"{len(errs)} decode errors, the file may be cut or broken: {errs[0][:100]}" if errs else "plays to the end with no decode errors"),
+            "export the video again" if errs else None)
 
     # ---------- SPEC: documents ----------
     for d in sorted(pack.glob("*.pdf")):
@@ -167,6 +190,22 @@ def main():
             first = t.strip().split("\n")[0]
             if len(first) > SPECS["instagram"]["caption_first_line_aim"]:
                 add("CAP-3", "captions", "warn", f"Instagram first line is {len(first)} characters; only about 125 show before 'more'")
+    urls = sorted({u.rstrip(").,،") for t in list(caps.values()) + list(texts.values()) for u in re.findall(r"https?://[^\s<>\"']+", t)})
+    if urls and os.environ.get("QA_OFFLINE") != "1":
+        import urllib.error
+        import urllib.request
+        dead = []
+        for u in urls[:15]:
+            try:
+                req = urllib.request.Request(u, method="HEAD", headers={"User-Agent": "Mozilla/5.0 (Content Studio link check)"})
+                urllib.request.urlopen(req, timeout=6)
+            except urllib.error.HTTPError as e:
+                if e.code in (404, 410) or e.code >= 500:
+                    dead.append(f"{u} ({e.code})")
+            except Exception:
+                pass  # offline or blocked here: not a broken link
+        add("CAP-5", "captions", "warn" if dead else "pass", ("Links that look broken: " + ", ".join(dead)) if dead else f"{len(urls)} links open",
+            "fix or remove the link before posting" if dead else None)
     for fname, t in texts.items():
         if "thread" in fname:
             parts = [p.strip() for p in re.split(r"\n-{3,}\n", t) if p.strip()]
@@ -277,6 +316,24 @@ def main():
     elif scripted and (vids or list(pack.glob("*.wav")) or list(pack.glob("*.mp3"))):
         add("SPK-1", "text", "fail", "Speech was not checked against the script",
             "run captions/scripts/speech_check.py check <audio> --timings <file> (or --script script.txt) before building the video")
+
+    # DIR-1: every video was reviewed by the Director (picture and sound) before approval
+    dirs = {}
+    for rf in sorted(pack.rglob("*.direction.json")):
+        try:
+            dirs[rf.name.replace(".direction.json", "")] = json.loads(rf.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+    for v in vids:
+        r = dirs.get(v.stem)
+        if r is None:
+            add("DIR-1", "direction", "warn" if not blocks.get("direction") else "fail", f"{v.name}: no Director review",
+                "run director/scripts/director.py review on the final video")
+        elif r.get("verdict") != "approve":
+            add("DIR-1", "direction", "fail", f"{v.name}: Director verdict {r.get('verdict')} (score {r.get('score')}, needs {r.get('needed')})",
+                "send the orders to the workers and review again")
+        else:
+            add("DIR-1", "direction", "pass", f"{v.name}: Director approved (score {r.get('score')})")
 
     # ---------- CLAIMS ----------
     used = [c for c in claims if c.get("status") in ("verified", "corrected", "user_supplied")]

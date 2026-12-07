@@ -1,6 +1,6 @@
 ---
 name: voice-lab
-description: Content Studio dialect narration from one teleprompter read: keep the user's voice, another voice with the same pronunciation, or a clone for new scripts. "use my voice", "clone my voice", "اقرأ بصوتي", "استنسخ صوتي".
+description: Content Studio dialect narration from one teleprompter read: the user's voice, another voice with the same pronunciation, or a clone. "use my voice", "clone my voice", "اقرأ بصوتي".
 ---
 
 # Voice lab: your dialect, your voice, or another voice with your pronunciation

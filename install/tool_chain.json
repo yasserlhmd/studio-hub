@@ -2024,6 +2024,43 @@
    ]
   },
   {
+   "id": "video_direction",
+   "department": "quality",
+   "section": "qa",
+   "name": "Video direction: treatment, orders, picture and sound review, lessons",
+   "bpmn": "P47",
+   "raci": {
+    "R": "director",
+    "A": "owner",
+    "C": [
+     "production",
+     "voice-lab",
+     "qa"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "director_script",
+     "tier": "free",
+     "name": "director.py treatment and review with ffmpeg",
+     "detect": {
+      "b": true
+     }
+    },
+    {
+     "id": "director_eyes",
+     "tier": "free",
+     "name": "The Director looks at frames and listens with the checklist",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
    "id": "speech_check",
    "department": "quality",
    "section": "qa",

@@ -231,6 +231,16 @@
               }
             }
           }
+        },
+        "sound": {
+          "type": "string",
+          "enum": [
+            "narration",
+            "music",
+            "in_app",
+            "none"
+          ],
+          "description": "how the video gets its sound; in_app: music is added in the app when posting (QA then warns instead of failing a silent video)"
         }
       }
     },

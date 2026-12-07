@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Content Studio setup: checks connectors, plugins and tools, adds only what is missing, guides account linking. Before onboarding, on a missing tool, "check my setup", "connect my accounts", "شنو ناقصني".
+description: Content Studio setup: checks connectors, plugins and tools, adds only what is missing, guides linking. Before onboarding, on a missing tool, "check my setup", "connect my accounts", "شنو ناقصني".
 ---
 
 # Setup: check first, add only what is missing, guide the hard parts

@@ -1,61 +1,64 @@
 {
- "id": "brf-20261203-1631-weekly-ideas",
- "where_when": {
-  "channels": [
-   "instagram",
-   "tiktok",
-   "x"
-  ]
- },
- "guardrails": {
-  "must_include": [],
-  "must_avoid": [],
-  "claims_check": true
- },
- "blocks": {
-  "research": {
-   "claims": [
-    {
-     "claim": "healthy foods list",
-     "status": "verified"
-    },
-    {
-     "claim": "less healthy foods list",
-     "status": "verified"
-    },
-    {
-     "claim": "203k analysis risk",
-     "status": "verified"
-    },
-    {
-     "claim": "quality over processing",
-     "status": "verified"
-    },
-    {
-     "claim": "Nutrients editorial",
-     "status": "verified"
-    },
-    {
-     "claim": "plant burgers not healthy",
-     "status": "corrected"
-    },
-    {
-     "claim": "meat analogs unhealthy",
-     "status": "dropped"
-    }
-   ]
+  "id": "brf-20261203-1631-weekly-ideas",
+  "where_when": {
+    "channels": [
+      "instagram",
+      "tiktok",
+      "x"
+    ]
   },
-  "script": {
-   "captions": [
-    {
-     "channel": "instagram",
-     "text": "نباتي يعني صحي؟ مو دايماً 👇\nالبحوث تفرق بين أكل نباتي صحي (حبوب كاملة، خضار، فواكه، بقوليات، مكسرات) وأكل نباتي مو صحي (مشروبات محلاة، خبز أبيض، حلويات، بطاطس مقلية).\nالأول ارتبط بخطر أقل للسكري وأمراض القلب، والثاني بخطر أعلى.\nاحفظ البوست وارجع له وقت المقاضي.\n\nالمصادر: Nutrients 2026، NUTRITION 2026، Harvard T.H. Chan\n#نباتي #الكويت #تغذية #أكل_صحي"
+  "guardrails": {
+    "must_include": [],
+    "must_avoid": [],
+    "claims_check": true
+  },
+  "blocks": {
+    "research": {
+      "claims": [
+        {
+          "claim": "healthy foods list",
+          "status": "verified"
+        },
+        {
+          "claim": "less healthy foods list",
+          "status": "verified"
+        },
+        {
+          "claim": "203k analysis risk",
+          "status": "verified"
+        },
+        {
+          "claim": "quality over processing",
+          "status": "verified"
+        },
+        {
+          "claim": "Nutrients editorial",
+          "status": "verified"
+        },
+        {
+          "claim": "plant burgers not healthy",
+          "status": "corrected"
+        },
+        {
+          "claim": "meat analogs unhealthy",
+          "status": "dropped"
+        }
+      ]
     },
-    {
-     "channel": "tiktok",
-     "text": "نباتي = صحي؟ مو دايماً. شوف الفرق بين النباتي الصحي والنباتي مو الصحي، واحفظ البوست لين تروح المقاضي.\nالمصادر: Nutrients 2026، NUTRITION 2026، Harvard\n#نباتي #تغذية #أكل_صحي #الكويت"
+    "script": {
+      "captions": [
+        {
+          "channel": "instagram",
+          "text": "نباتي يعني صحي؟ مو دايماً 👇\nالبحوث تفرق بين أكل نباتي صحي (حبوب كاملة، خضار، فواكه، بقوليات، مكسرات) وأكل نباتي مو صحي (مشروبات محلاة، خبز أبيض، حلويات، بطاطس مقلية).\nالأول ارتبط بخطر أقل للسكري وأمراض القلب، والثاني بخطر أعلى.\nاحفظ البوست وارجع له وقت المقاضي.\n\nالمصادر: Nutrients 2026، NUTRITION 2026، Harvard T.H. Chan\n#نباتي #الكويت #تغذية #أكل_صحي"
+        },
+        {
+          "channel": "tiktok",
+          "text": "نباتي = صحي؟ مو دايماً. شوف الفرق بين النباتي الصحي والنباتي مو الصحي، واحفظ البوست لين تروح المقاضي.\nالمصادر: Nutrients 2026، NUTRITION 2026، Harvard\n#نباتي #تغذية #أكل_صحي #الكويت"
+        }
+      ]
     }
-   ]
+  },
+  "format": {
+    "sound": "in_app"
   }
- }
 }

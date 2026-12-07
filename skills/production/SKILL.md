@@ -56,7 +56,7 @@ When the video has speech, run the `captions` skill on the assembled file (most 
 
 For animated or slide-based reels with narration: render the frames (Step 3, kind `reel`), then follow the `voiceover` skill to time each frame to its line and add music. Frames that already carry the message as text need no captions.
 
-**Speech check first:** before any speech goes on a video, run `../captions/scripts/speech_check.py check` (see the voiceover skill) and fix every FIX line; QA fails the post (SPK-1) otherwise.
+**Every video:** the `director` treatment and review, and the speech check (`../captions/scripts/speech_check.py`) before any speech goes on it; QA fails it otherwise (DIR-1, SPK-1).
 
 ## Step 2d: Cinema finish (colour grade and effects)
 

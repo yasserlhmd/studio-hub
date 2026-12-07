@@ -235,3 +235,27 @@ def test_qa_speech_check_gate(pack, tmp_path):
     assert _qa(tmp_path, pack, d, b)["SPK-1"] == "pass"
     (pack / "vo.wav").unlink()
     (pack / "vo.speech.json").unlink()
+
+
+@needs_ffmpeg
+def test_qa_audio_loudness_silence_and_broken_file(pack, tmp_path):
+    d = json.loads((FX / "design.json").read_text())
+    b = json.loads((FX / "brief.json").read_text())
+    b.setdefault("format", {}).pop("sound", None)
+    loud = pack / "loud-reel.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=1080x1920:d=2", "-f", "lavfi", "-i",
+                    "sine=frequency=440:duration=2", "-af", "volume=12", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+                    "-shortest", str(loud)], check=True)
+    s = _qa(tmp_path, pack, d, b)
+    assert s["AUD-1"] == "fail"  # clipping
+    mute = pack / "mute-reel.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=1080x1920:d=2", "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p", str(mute)], check=True)
+    loud.unlink()
+    assert _qa(tmp_path, pack, d, b)["SPEC-5"] == "fail"
+    b["format"]["sound"] = "in_app"
+    assert _qa(tmp_path, pack, d, b)["SPEC-5"] == "warn"
+    data = mute.read_bytes()
+    mute.write_bytes(data[: len(data) // 2])
+    assert _qa(tmp_path, pack, d, b)["SPEC-7"] == "fail"
+    mute.unlink()

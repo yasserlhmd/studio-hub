@@ -1,3 +1,5 @@
+import os
+os.environ.setdefault("QA_OFFLINE", "1")  # no link checks against the internet in tests
 import shutil
 import subprocess
 import sys
