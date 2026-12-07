@@ -23,10 +23,10 @@ CACHE = Path(os.environ.get("CS_HOME", Path.home() / ".cache" / "content-studio"
 TTL = 6 * 3600
 
 SAY = {
-    "en": "Content Studio {latest} is out (this chat has {installed}). In Claude: Customize, Plugins, Check for updates "
-          "on the Content Studio marketplace, then start a new chat.",
-    "ar": "صدرت نسخة جديدة من Content Studio ({latest})، وهذي المحادثة تستخدم {installed}. من Customize ثم Plugins "
-          "اضغط Check for updates على متجر Content Studio، وبعدها افتح محادثة جديدة.",
+    "en": "Content Studio {latest} is out (installed: {installed}). Open chats switch to it by themselves (live updates). "
+          "To install it for new chats sooner: Customize, Plugins, Check for updates on the Content Studio marketplace.",
+    "ar": "صدرت نسخة جديدة من Content Studio ({latest})، والمثبتة {installed}. المحادثات المفتوحة تتحول لها تلقائياً. "
+          "وعشان تتثبت للمحادثات الجديدة أسرع: Customize ثم Plugins ثم Check for updates على متجر Content Studio.",
 }
 
 

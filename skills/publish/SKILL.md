@@ -95,3 +95,7 @@ When the user says they posted, or taps "Mark as posted" on the studio page:
 ## Tools: chain of command
 
 Jobs here: `scheduling`, `posting`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run, recorded in `blocks.<step>.tools` as `{job, doer, tier, why}`; on two failures step down the chain (`why: "stepped_down: <error>"`) and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.
+
+## Live updates
+
+If `install/live.py ensure` returned `live: true` in this chat, a newer release is in its `root`: read `<root>/skills/publish/SKILL.md` and follow it instead of this text, and run scripts from `<root>`.

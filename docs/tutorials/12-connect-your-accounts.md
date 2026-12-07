@@ -132,4 +132,4 @@ When you say "check my setup", Claude also checks how Content Studio was install
 
 If you already installed from the marketplace, Claude only reminds you to check that the sync switch is on.
 
-**Staying on the latest version:** a chat keeps the version it started with, so open a new chat for new work. To pull a new release right away, tap **Check for updates** on the Content Studio marketplace (Customize, Plugins), then start a new chat. Claude also tells you in one line at the start of a chat when a newer version is out.
+**Staying on the latest version:** open chats switch to a new release by themselves (live updates), so you keep working in your project's chat. New chats get it after the marketplace syncs; **Check for updates** (Customize, Plugins) makes that faster.

@@ -88,7 +88,7 @@ Content Studio exists only to create content. Every request, scan or signal (new
 
 ## Housekeeping (silent)
 
-**Latest version, once per chat:** at the first studio request in a chat, run `python3 install/version_check.py --say --lang <user language>` from the plugin folder (no workspace: web fetch `https://raw.githubusercontent.com/yasserlhmd/studio-hub/main/.claude-plugin/plugin.json` and compare its `version` with this plugin's). If it prints a line, add that one line after the answer, never before the user's work and never twice in a chat. Offline or blocked: say nothing.
+**Latest version, once per chat:** at the first studio request in a chat, run `python3 install/live.py ensure` from the plugin folder (skip when `settings/studio.live_updates` is false; the user turns it off or on by asking). If it returns `live: true`, use that `root` for every skill and script for the rest of the chat (each skill's Live updates section) and say once, after the answer: "Updated to Content Studio <version> in this chat." Nothing else for the user to do. No code workspace (phone chat): web fetch `https://raw.githubusercontent.com/yasserlhmd/studio-hub/main/.claude-plugin/plugin.json`; if it is newer, read skills from `https://raw.githubusercontent.com/yasserlhmd/studio-hub/v<version>/skills/<skill>/SKILL.md`. Offline or blocked: carry on with the installed copy, silently.
 
 When the studio is opened, cancel drafts and test briefs with no activity for `settings/studio.autopilot.stale_drafts_days` days (default 14), with `cancelled_reason` saying why; they stay restorable on the page. Mention it in one line only if any were cancelled.
 
@@ -112,3 +112,7 @@ If one message asks for several pieces ("3 posts for next week", "a reel and a d
 ## Tools: chain of command
 
 Jobs here: `files_in`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run, recorded in `blocks.<step>.tools` as `{job, doer, tier, why}`; on two failures step down the chain (`why: "stepped_down: <error>"`) and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.
+
+## Live updates
+
+If `install/live.py ensure` returned `live: true` in this chat, a newer release is in its `root`: read `<root>/skills/intake/SKILL.md` and follow it instead of this text, and run scripts from `<root>`.

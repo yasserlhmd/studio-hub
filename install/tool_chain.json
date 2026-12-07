@@ -123,7 +123,7 @@
    "id": "version_check",
    "department": "operations",
    "section": "records",
-   "name": "Latest version check at the start of each chat",
+   "name": "Newest release in every chat, without a new chat",
    "bpmn": "P31",
    "raci": {
     "R": "intake",
@@ -137,20 +137,17 @@
    },
    "chain": [
     {
-     "id": "version_script",
+     "id": "live_release",
      "tier": "free",
-     "name": "install/version_check.py in the code workspace",
+     "name": "install/live.py: newest release used for the rest of the chat",
      "detect": {
-      "c": [
-       "workspace",
-       "code"
-      ]
+      "b": true
      }
     },
     {
      "id": "web_fetch",
      "tier": "free",
-     "name": "Read the version on GitHub with web fetch (phone chat)",
+     "name": "Read the newest skills from GitHub with web fetch (phone chat)",
      "detect": {
       "b": true
      }

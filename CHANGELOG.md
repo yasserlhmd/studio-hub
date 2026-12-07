@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.50.0: live updates inside open chats
+
+- New `install/live.py`: at the first studio request in a chat, Content Studio looks for a newer release on GitHub and, if there is one, uses it for the rest of that chat. Skills are read and scripts run from the new release, so long project chats stay current without starting a new chat. One line tells the user: "Updated to Content Studio X in this chat."
+- Only official release tags are used (made after all release checks passed), and the release's version must match its tag. Only the newest release is kept in the cache.
+- Phone chats without a code workspace read the newest skills from GitHub directly. Offline or blocked: the installed copy, silently.
+- On by default; the user can turn it off ("turn off live updates", saved as `settings/studio.live_updates`).
+- Every skill has a short Live updates section; guides (English and Arabic) and tutorial 12 explain it.
+
 ## 0.49.0: know when a newer version is out
 
 - New `install/version_check.py`: at the first studio request in a chat, Content Studio compares its version with the latest on GitHub (cached 6 hours, 3 second timeout). If a newer one is out, it adds one line after the answer: Check for updates on the Content Studio marketplace, then open a new chat. Offline or blocked: silent.

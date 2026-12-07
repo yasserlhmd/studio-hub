@@ -59,3 +59,7 @@ It writes `qa-report.json` into the pack folder and exits 1 if anything failed.
 Gate check (fail until fixed): run `python3 install/route.py audit` on the brief with the saved providers; every tool used must be the saved doer or carry `stepped_down`, `fits` or `user_asked`. Also check that each step was done by its RACI owner and that public, paid or personal steps have the Owner's approval.
 
 Jobs here: `quality`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run, recorded in `blocks.<step>.tools` as `{job, doer, tier, why}`; on two failures step down the chain (`why: "stepped_down: <error>"`) and say so in one line. Org chart and RACI: `../setup/references/tool-org.md`.
+
+## Live updates
+
+If `install/live.py ensure` returned `live: true` in this chat, a newer release is in its `root`: read `<root>/skills/qa/SKILL.md` and follow it instead of this text, and run scripts from `<root>`.

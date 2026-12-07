@@ -22,7 +22,7 @@ Skip this step if `settings/studio.setup.checked_at` is within 7 days and the us
 3. **Plugins and skills already installed:** look at the skills list. Note any other content or social media plugin. Never install a second copy of Content Studio, and never install a plugin whose job another installed one already does.
 4. **The code workspace:** only when a workspace step is next (render, video, captions), run `python3 install/check.py --json` from the plugin folder. It reports Python packages, FFmpeg, and whether the model download hosts are reachable. Install missing Python packages and the Chromium browser in the workspace yourself, quietly, the first time a step needs them (`--install`); this needs no permission and costs nothing.
 5. **The user's computer** (only if the desktop bridge is connected): the same check there, with `device_bash`.
-6. **Latest version:** run `python3 install/version_check.py`. If `status` is `update`, add a `missing` item "Update Content Studio": Customize, Plugins, Check for updates on the Content Studio marketplace, then a new chat (a chat keeps the version it started with).
+6. **Latest version:** run `python3 install/version_check.py`. If `status` is `update`, add an `optional` item "Install the new version for new chats": Customize, Plugins, Check for updates. Open chats already switch by themselves with `install/live.py` (off when `settings/studio.live_updates` is false; then set `CS_LIVE=0`).
 7. **How Content Studio itself was installed:** read `install` in the same `check.py --json` result.
    - `marketplace`: added from `yasserlhmd/studio-hub`, so new versions can arrive by themselves. Claude can't see the "Sync automatically" switch, so add one `optional` item: "Check that Sync automatically is on" (guide 12, last step).
    - `org`: an organization owner keeps it updated. Nothing to do.
@@ -94,3 +94,7 @@ Free routes come first in every process. Read `references/paid-options.md` befor
 ## Tools: chain of command
 
 Jobs here: `tool_routing`. Use the doer saved in `settings/studio.setup.providers.<job>`; if none is saved, pick with `install/route.py --job <job>` (the first available that fits: paid the user has, then free with a key, then free). One tool per job run, recorded in `blocks.<step>.tools` as `{job, doer, tier, why}`; on two failures step down the chain (`why: "stepped_down: <error>"`) and say so in one line. Org chart and RACI: `references/tool-org.md`.
+
+## Live updates
+
+If `install/live.py ensure` returned `live: true` in this chat, a newer release is in its `root`: read `<root>/skills/setup/SKILL.md` and follow it instead of this text, and run scripts from `<root>`.
