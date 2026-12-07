@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.49.0: know when a newer version is out
+
+- New `install/version_check.py`: at the first studio request in a chat, Content Studio compares its version with the latest on GitHub (cached 6 hours, 3 second timeout). If a newer one is out, it adds one line after the answer: Check for updates on the Content Studio marketplace, then open a new chat. Offline or blocked: silent.
+- Setup lists "Update Content Studio" when the chat runs an older version.
+- Installation guide (English and Arabic), updates page and tutorial 12 now explain that an open chat keeps the version it started with, how to pull a release right away, and how to ask which version a chat runs.
+
 ## 0.48.0: speech check on every post
 
 - New `captions/scripts/speech_check.py`: after recording or generating a voice, Whisper hears every sentence and compares it word by word with the script before it goes on the video. Each line is ok, listen (spelling-level, often Whisper's own dialect spelling) or fix (a word said differently, missing or wrong), with what was written, what was heard and the time.

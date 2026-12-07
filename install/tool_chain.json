@@ -120,6 +120,44 @@
    ]
   },
   {
+   "id": "version_check",
+   "department": "operations",
+   "section": "records",
+   "name": "Latest version check at the start of each chat",
+   "bpmn": "P31",
+   "raci": {
+    "R": "intake",
+    "A": "director",
+    "C": [
+     "setup"
+    ],
+    "I": [
+     "owner"
+    ]
+   },
+   "chain": [
+    {
+     "id": "version_script",
+     "tier": "free",
+     "name": "install/version_check.py in the code workspace",
+     "detect": {
+      "c": [
+       "workspace",
+       "code"
+      ]
+     }
+    },
+    {
+     "id": "web_fetch",
+     "tier": "free",
+     "name": "Read the version on GitHub with web fetch (phone chat)",
+     "detect": {
+      "b": true
+     }
+    }
+   ]
+  },
+  {
    "id": "scheduling",
    "department": "operations",
    "section": "tools_desk",

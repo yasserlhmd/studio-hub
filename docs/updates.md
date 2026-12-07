@@ -5,6 +5,10 @@
 - **Marketplace install with Sync automatically:** every new version reaches you by itself. This is the recommended way ([installation, Path A](installation.md#2-path-a-phone-only)).
 - **Marketplace without automatic sync:** Customize, then Plugins, then **Check for updates** on the Content Studio marketplace.
 - **File install:** download the new `content-studio.plugin` from the GitHub releases page and upload it the same way.
+- **Your open chat keeps the version it started with.** A chat loads Content Studio once, when it starts, so a new version reaches new chats only. Start each new piece of work in a new chat.
+- **Make sure the newest version arrived:** Customize, then Plugins, then **Check for updates** on the Content Studio marketplace. Do this after a release you want right away, even with Sync automatically on, since automatic sync can lag behind a release.
+- **Claude tells you:** at the start of a chat, Content Studio compares its version with the latest on GitHub. If yours is older, you get one line after your answer: check for updates and open a new chat.
+- **Which version am I on?** Ask in any chat: "Which Content Studio version is this?"
 - **Your data is never touched by an update.** The first time you open your studio after an update, the Studio Hub page republishes itself with the new version and shows a short "New in Content Studio" note once.
 
 ## For maintainers: every change reaches users

@@ -22,13 +22,14 @@ Skip this step if `settings/studio.setup.checked_at` is within 7 days and the us
 3. **Plugins and skills already installed:** look at the skills list. Note any other content or social media plugin. Never install a second copy of Content Studio, and never install a plugin whose job another installed one already does.
 4. **The code workspace:** only when a workspace step is next (render, video, captions), run `python3 install/check.py --json` from the plugin folder. It reports Python packages, FFmpeg, and whether the model download hosts are reachable. Install missing Python packages and the Chromium browser in the workspace yourself, quietly, the first time a step needs them (`--install`); this needs no permission and costs nothing.
 5. **The user's computer** (only if the desktop bridge is connected): the same check there, with `device_bash`.
-6. **How Content Studio itself was installed:** read `install` in the same `check.py --json` result.
+6. **Latest version:** run `python3 install/version_check.py`. If `status` is `update`, add a `missing` item "Update Content Studio": Customize, Plugins, Check for updates on the Content Studio marketplace, then a new chat (a chat keeps the version it started with).
+7. **How Content Studio itself was installed:** read `install` in the same `check.py --json` result.
    - `marketplace`: added from `yasserlhmd/studio-hub`, so new versions can arrive by themselves. Claude can't see the "Sync automatically" switch, so add one `optional` item: "Check that Sync automatically is on" (guide 12, last step).
    - `org`: an organization owner keeps it updated. Nothing to do.
    - `file` (an uploaded `.plugin` file or another catalog): no automatic updates. Add a `missing` item "Automatic updates" with guide 12. Mention it once, after the first useful result, never before the user's first piece.
    - `clone` or `unknown`: say nothing.
-7. **App accounts with no API** (ask once, one tap, multi-select): Google Flow (free with a Google account), ChatGPT, Higgsfield. Save names only in the inventory `accounts` (free apps) or `paid` (paid plans); they unlock hand-off routes where Claude writes the prompt and the user makes the file in the app.
-8. **Profiles:** which channels each profile wants (from the Studio Hub). Only these channels' setup matters.
+8. **App accounts with no API** (ask once, one tap, multi-select): Google Flow (free with a Google account), ChatGPT, Higgsfield. Save names only in the inventory `accounts` (free apps) or `paid` (paid plans); they unlock hand-off routes where Claude writes the prompt and the user makes the file in the app.
+9. **Profiles:** which channels each profile wants (from the Studio Hub). Only these channels' setup matters.
 
 ## Step 2: Decide, without duplicates
 

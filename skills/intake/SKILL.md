@@ -88,6 +88,8 @@ Content Studio exists only to create content. Every request, scan or signal (new
 
 ## Housekeeping (silent)
 
+**Latest version, once per chat:** at the first studio request in a chat, run `python3 install/version_check.py --say --lang <user language>` from the plugin folder (no workspace: web fetch `https://raw.githubusercontent.com/yasserlhmd/studio-hub/main/.claude-plugin/plugin.json` and compare its `version` with this plugin's). If it prints a line, add that one line after the answer, never before the user's work and never twice in a chat. Offline or blocked: say nothing.
+
 When the studio is opened, cancel drafts and test briefs with no activity for `settings/studio.autopilot.stale_drafts_days` days (default 14), with `cancelled_reason` saying why; they stay restorable on the page. Mention it in one line only if any were cancelled.
 
 ## Saving
