@@ -64,6 +64,20 @@ That's it. Say what you want to make, in one sentence. The full guide, with scre
 
 ## See it
 
+### Before and after: one phone video, a few plain requests
+
+<p align="center"><a href="docs/demo/before-after.mp4"><img src="docs/images/before-after.gif" alt="Side by side: on the left a selfie video of an HSE trainer as filmed on a phone; on the right the same take as a vertical reel with word-by-word captions, his name and title, and cards that explain hazard and risk" width="70%"></a><br><sub><a href="docs/demo/before-after.mp4">Watch the full 33 seconds with sound</a></sub></p>
+
+On the left, a trainer's selfie video, straight from his phone. On the right, the same take after Content Studio. No editing app and no timeline, just short requests in a chat, like:
+
+1. "Make this a vertical reel with word-by-word captions."
+2. "Put his name and title on screen at the start."
+3. "Add a card for each term as he explains it: hazard, risk, and risk = likelihood x severity."
+
+Content Studio does the rest: it writes down every word and times it, checks the captions against what was said, designs the cards in your colours, keeps the sound clear and renders the reel. It shows you each step to approve before anything is posted.
+
+### More real output
+
 <p align="center"><img src="docs/images/showcase.jpg" alt="Real output: English and Arabic carousels, captioned vertical videos and colour looks" width="100%"></p>
 
 <table>
