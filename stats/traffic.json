@@ -55,6 +55,30 @@
   "2026-12-05": {
    "count": 302,
    "uniques": 95
+  },
+  "2026-12-06": {
+   "count": 186,
+   "uniques": 74
+  },
+  "2026-12-07": {
+   "count": 100,
+   "uniques": 43
+  },
+  "2026-12-08": {
+   "count": 91,
+   "uniques": 44
+  },
+  "2026-12-09": {
+   "count": 80,
+   "uniques": 41
+  },
+  "2026-12-10": {
+   "count": 47,
+   "uniques": 29
+  },
+  "2026-12-11": {
+   "count": 17,
+   "uniques": 10
   }
  },
  "repo": "yasserlhmd/studio-hub",
@@ -100,6 +124,57 @@
     {
      "count": 1,
      "path": "/yasserlhmd/studio-hub/releases/tag/v0.22.0",
+     "uniques": 1
+    }
+   ],
+   "watchers": 0
+  },
+  {
+   "date": "2026-12-13",
+   "forks": 0,
+   "open_issues": 1,
+   "referrers": [
+    {
+     "count": 2,
+     "referrer": "com.linkedin.android",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "referrer": "github.com",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "referrer": "linkedin.com",
+     "uniques": 1
+    }
+   ],
+   "stars": 0,
+   "top_paths": [
+    {
+     "count": 23,
+     "path": "/yasserlhmd/studio-hub",
+     "uniques": 13
+    },
+    {
+     "count": 2,
+     "path": "/yasserlhmd/studio-hub/pulls",
+     "uniques": 2
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/actions",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/blob/main/docs/demo/before-after.mp4",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/blob/main/docs/installation.md",
      "uniques": 1
     }
    ],
@@ -162,6 +237,30 @@
   "2026-12-05": {
    "count": 27,
    "uniques": 22
+  },
+  "2026-12-06": {
+   "count": 7,
+   "uniques": 3
+  },
+  "2026-12-07": {
+   "count": 5,
+   "uniques": 2
+  },
+  "2026-12-08": {
+   "count": 5,
+   "uniques": 4
+  },
+  "2026-12-09": {
+   "count": 7,
+   "uniques": 6
+  },
+  "2026-12-10": {
+   "count": 1,
+   "uniques": 1
+  },
+  "2026-12-11": {
+   "count": 0,
+   "uniques": 0
   }
  }
 }
