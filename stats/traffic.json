@@ -79,6 +79,38 @@
   "2026-12-11": {
    "count": 17,
    "uniques": 10
+  },
+  "2026-12-12": {
+   "count": 4,
+   "uniques": 4
+  },
+  "2026-12-13": {
+   "count": 7,
+   "uniques": 4
+  },
+  "2026-12-14": {
+   "count": 16,
+   "uniques": 10
+  },
+  "2026-12-15": {
+   "count": 6,
+   "uniques": 3
+  },
+  "2026-12-16": {
+   "count": 8,
+   "uniques": 5
+  },
+  "2026-12-17": {
+   "count": 1,
+   "uniques": 1
+  },
+  "2026-12-18": {
+   "count": 3,
+   "uniques": 3
+  },
+  "2026-12-19": {
+   "count": 6,
+   "uniques": 3
   }
  },
  "repo": "yasserlhmd/studio-hub",
@@ -179,6 +211,52 @@
     }
    ],
    "watchers": 0
+  },
+  {
+   "date": "2026-12-20",
+   "forks": 0,
+   "open_issues": 1,
+   "referrers": [
+    {
+     "count": 2,
+     "referrer": "com.linkedin.android",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "referrer": "lnkd.in",
+     "uniques": 1
+    }
+   ],
+   "stars": 0,
+   "top_paths": [
+    {
+     "count": 21,
+     "path": "/yasserlhmd/studio-hub",
+     "uniques": 14
+    },
+    {
+     "count": 2,
+     "path": "/yasserlhmd/studio-hub/pulls",
+     "uniques": 2
+    },
+    {
+     "count": 2,
+     "path": "/yasserlhmd/studio-hub/tree/main/docs",
+     "uniques": 2
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/actions",
+     "uniques": 1
+    },
+    {
+     "count": 1,
+     "path": "/yasserlhmd/studio-hub/blob/main/docs/demo/before-after.mp4",
+     "uniques": 1
+    }
+   ],
+   "watchers": 0
   }
  ],
  "views": {
@@ -261,6 +339,38 @@
   "2026-12-11": {
    "count": 0,
    "uniques": 0
+  },
+  "2026-12-12": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-12-13": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-14": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-15": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-16": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-17": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-18": {
+   "count": 1,
+   "uniques": 1
+  },
+  "2026-12-19": {
+   "count": 1,
+   "uniques": 1
   }
  }
 }
