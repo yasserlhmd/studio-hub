@@ -87,3 +87,13 @@ def test_audit_catches_out_of_order_tools():
                       "x": {"tools": [{"job": "nope", "doer": "a"}, {"job": "stills", "doer": "photoshop"}]}}}
     errs = rt.audit(bad, prov, DATA)
     assert len(errs) == 3 and any("no reason" in e for e in errs)
+
+
+def test_buffer_free_plan_is_a_free_route_and_never_a_lookalike():
+    buffer = inv(tools=["mcp__Buffer__create_post"])
+    assert pick("posting", buffer) == "buffer_free"
+    assert pick("posting", inv(tools=["mcp__Mapbox__buffer_tool"])) == "post_pack"
+    both = inv(tools=["mcp__Buffer__create_post"], toolkits=["instagram"])
+    r = rt.route(next(j for j in DATA["jobs"] if j["id"] == "posting"), both)
+    assert r["use"]["id"] == "composio_channels" and r["then"][0]["id"] == "buffer_free" and "TikTok" in r["then"][0]["fits"]
+    assert pick("posting", inv(tools=["mcp__Buffer__create_post"], paid=["buffer"])) == "buffer"

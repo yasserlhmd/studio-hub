@@ -9,7 +9,7 @@ Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write on
 
 Output: an approved brief with a posting time, a per-channel post pack on the Studio Hub (files, captions with copy buttons, alt text, steps), a reminder at the posting time, and, after the user posts, `status: published` with the post links. Free. Claude posts through the user's connected accounts when they allowed it (Step 4); otherwise the user posts from the pack with a reminder (Step 4a).
 
-Reference in this skill's folder: `references/best-times.md`.
+References in this skill's folder: `references/best-times.md`, `references/buffer.md` (only when a channel is linked through Buffer).
 
 ## Step 1: Load
 
@@ -57,6 +57,7 @@ If posting fails because a connection is missing or expired, run the `setup` ski
 
 Read the brief's profile: its `autopilot.post` (else `settings/studio.autopilot.post`) and its own `accounts` (rules in `../studio-hub/references/autopilot.md` and `../studio-hub/references/profiles.md`). Post only from the account linked to this profile for that channel, never from another profile's account; name the profile and the account in every scheduled-task prompt and message.
 - `auto` and the channel has an account linked to this profile, and `blocks.approval.approved` is true for the current version: publish at the slot. If the slot is within the next few minutes or already passed by less than 24 hours, publish now; otherwise create a one-time scheduled task at the slot whose prompt publishes this brief (files rebuilt or stored in the connector's storage, caption, alt text per image, crisis check and approval check first, final heads-up one hour before), records `posted_at`, the link and the platform id, and sets the check-ins. Stories that need stickers stay in the post pack for the user.
+- Linked through Buffer (`accounts.<channel>.via` is `buffer`): follow `references/buffer.md`; Buffer posts at the slot by itself, and the checks before and after still run.
 - `ask`, or no account linked to this profile for the channel: the reminder flow below (client projects: the post pack is ready to send to the client). If the user has never been asked and an account is connected, ask the one consent question from the `onboarding` skill once, then continue.
 **Posted means seen live.** An accepted upload is not a post. After each channel, read the post back from the account and check three things: it is public and finished processing, the caption is there, and its Arabic letters and emoji read correctly.
 - YouTube: upload with the video's MIME type (`video/mp4`) and read the processing status until it succeeds. "Processing abandoned", a failed status or a missing video means it never went live.

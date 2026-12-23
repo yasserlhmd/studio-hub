@@ -24,6 +24,17 @@ jobs:
       - name: Release checks
         if: steps.exists.outputs.skip == 'false'
         run: python3 install/validate_plugin.py && python3 install/audit.py
+      - uses: actions/setup-python@v5
+        if: steps.exists.outputs.skip == 'false'
+        with:
+          python-version: "3.12"
+      - name: Tests must pass before anything reaches users
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+          python -m pip install pytest playwright pillow python-pptx pypdf fonttools rembg[cpu] opencv-python-headless
+          python -m playwright install --with-deps chromium
+          python -m pytest -q
       - name: Build the plugin file and release notes
         if: steps.exists.outputs.skip == 'false'
         run: |

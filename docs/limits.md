@@ -13,11 +13,11 @@ Content Studio only uses free tools. Some free tools have small daily limits. Th
 | Dialect spelling | Few open dialect recordings | Teleprompter script spelling; Cohere Transcribe Arabic on Kaggle | Built 0.26 |
 | Gulf narrator voice | Free offline voices have no Gulf accent | Clone your own voice (with consent) on Kaggle, or record and change the voice | Built 0.26 |
 | Remixing a social post | Instagram, TikTok, X and others block simple fetching | yt-dlp (free) reads public posts: caption, creator, date, numbers, video. Screenshots only when it can't | Built 0.27 |
-| TikTok posting | Unaudited apps post privately | Send to your TikTok inbox as a draft; you post it publicly in one tap and paste the caption. Buffer's free plan publishes TikTok videos publicly with no app of your own | Drafts built 0.27; Buffer route not tested here yet |
+| TikTok posting | Unaudited apps post privately | Send to your TikTok inbox as a draft; you post it publicly in one tap and paste the caption. Buffer's free plan publishes TikTok videos publicly with no app of your own | Drafts built 0.27; Buffer route built 0.58, not yet tried on a real account |
 | Model downloads in a cloud chat | huggingface.co may not be on Claude's allowed list | Groq captions need no download; the setup check names the blocked hosts and the free key that avoids each | Built 0.27 |
 | Which free keys you have | Hard to know what is set | `python3 install/check.py` lists each free key, what it unlocks and where to get it | Built 0.27 |
 | Burned Arabic captions | Punctuation on the wrong side | Fixed | Built 0.26 |
-| X posting | X charges per post through its API (about $0.015, $0.20 with a link) | Post pack; your own X app on pay-per-use with a spending limit; or Buffer's free plan (3 channels, 10 queued posts each), which has a Claude connector | Buffer route not tested here yet |
+| X posting | X charges per post through its API (about $0.015, $0.20 with a link) | Post pack; your own X app on pay-per-use with a spending limit; or Buffer's free plan (3 channels, 10 queued posts each), which has a Claude connector | Buffer route built 0.58, not yet tried on a real account |
 | WhatsApp Status and Channels | No official posting API | Post pack; WhatsApp's own channel scheduling; Click-to-WhatsApp ads through Meta | No free fix |
 | Telegram channel | None | Your own bot (free, official) posts after your approval | Built 0.37 |
 | Snapchat and LinkedIn Ads | Need your own developer app; LinkedIn reviews access | Step-by-step guides; Meta, TikTok and Google connect in one tap | Covered |
@@ -91,5 +91,5 @@ The captions tool then uses Groq automatically. Free plan: 2,000 requests and 8 
 ## Still limited
 
 - Kaggle's weekly hours float with demand, and a run takes a few minutes to start, so it suits batches, not instant previews.
-- X and Pinterest have no free posting route of their own. Buffer's free plan covers both (3 channels in all, 10 queued posts each), but Content Studio has not tested it yet.
+- X and Pinterest have no free posting route of their own. Buffer's free plan covers both (3 channels in all, 10 queued posts each), and Content Studio can post through it since 0.58 (not yet tried on a real account).
 - The Groq and Kaggle routes are built and unit tested; each runs for real the first time a user adds their own free key.

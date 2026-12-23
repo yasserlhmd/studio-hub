@@ -94,7 +94,7 @@ RACI: **R** responsible (the skill that does it), **A** accountable (the role th
 
 | Job | R | A | C | I | Chain of command (first available that fits) |
 |---|---|---|---|---|---|
-| Posting and scheduling (`posting`) | `publish` | Accounts Manager | `qa` | Owner | Buffer or Metricool (Paid) > Connected channels through Composio (Free (key)) > Postiz (self-hosted) (Free (key)) > Post pack and reminder (Free) |
+| Posting and scheduling (`posting`) | `publish` | Accounts Manager | `qa` | Owner | Buffer paid plan or Metricool (Paid) > Connected channels through Composio (Free (key)) > Buffer's free plan through its connector (Free (key)) *if TikTok, X, Pinterest, or a channel linked only in Buffer* > Postiz (self-hosted) (Free (key)) > Post pack and reminder (Free) |
 | Read comments, DMs, mentions (`inbox_read`) | `community` | Accounts Manager |  | Owner | Connected channels through Composio (Free (key)) > Windsor.ai social media (read only) (Free (key)) > The user's screenshots (Free) |
 | Send approved replies (`inbox_send`) | `community` | Accounts Manager |  | Owner | Hub Send now through the user's connector (Free (key)) > Claude sends through the connector in chat (Free (key)) > Copy reply and post in the app (Free) |
 | Collab outreach drafts (`outreach`) | `collab` | Ad Buyer |  | Owner | Gmail drafts (never sent without approval) (Free (key)) > Message text in chat (Free) |

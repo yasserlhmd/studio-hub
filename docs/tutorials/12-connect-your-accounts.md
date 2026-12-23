@@ -35,9 +35,24 @@ Claude can post to a Facebook **Page** you manage, not to a personal profile. On
 
 ## 5. X: posting costs money
 
-Posting through X's API is charged per post. Content Studio keeps X on the post pack (video, image and caption ready to post yourself) unless you choose a paid option knowing the price.
+Posting through X's API is charged per post. Content Studio keeps X on the post pack (video, image and caption ready to post yourself) unless you choose a paid option knowing the price, or link X in Buffer's free plan (next step).
+
+## Buffer: the short way for TikTok, X and Pinterest
+
+Buffer's free plan holds 3 channels with 10 waiting posts each. It publishes TikTok videos publicly, so you don't make a developer app.
+
+1. Make a free account on **buffer.com** and connect TikTok, X or Pinterest there.
+2. In Claude in a browser or the desktop app, open **Plugins**, search **Buffer**, tap **Add**, then **Connect**, and approve.
+3. Start a new chat and say "check my setup". Claude shows the channels it found and links each to a profile.
+4. Post one approved piece first and check it is live.
+
+Nothing goes to Buffer before you approve the final version. If Buffer refuses files, open Claude's **Settings**, then **Capabilities**, and allow `uploads.buffer.com`.
+
+This route is new in 0.58 and hasn't been tried on a real account yet.
 
 ## 6. TikTok drafts (optional, about 30 minutes)
+
+Choose this instead of Buffer if you want to add a sound inside TikTok before posting.
 
 TikTok has no one-tap sign-in on the connector, so you make a small free TikTok developer app once. Claude then sends each approved video to your TikTok inbox as a draft; you add a sound and tap Post. Until you do this, you get a post pack.
 

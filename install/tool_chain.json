@@ -1759,7 +1759,7 @@
     {
      "id": "buffer",
      "tier": "paid",
-     "name": "Buffer or Metricool",
+     "name": "Buffer paid plan or Metricool",
      "detect": {
       "paid": "buffer"
      }
@@ -1779,6 +1779,17 @@
        "telegram"
       ]
      }
+    },
+    {
+     "id": "buffer_free",
+     "tier": "free_key",
+     "name": "Buffer's free plan through its connector",
+     "detect": {
+      "c": [
+       "mcp__buffer"
+      ]
+     },
+     "fits": "TikTok, X, Pinterest, or a channel linked only in Buffer"
     },
     {
      "id": "postiz",

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.58.0: post to TikTok, X and Pinterest through Buffer
+
+- New free route: link up to 3 channels in Buffer's free plan, and approved posts go out by themselves at their time. TikTok videos post publicly, with no developer app and with TikTok's AI label when it applies. Not yet tried on a real account: start with one post.
+- Before anything reaches Buffer, a check stops posts that aren't approved, are on hold, repeat an earlier post, go to the wrong account, or would fail (caption too long, missing title or board, wrong file type, full queue), and says why.
+- "Sent" in Buffer isn't taken as proof: Claude opens the link before calling a post live.
+- Crisis mode and "hold" move waiting Buffer posts to draft.
+- Setup guide 13 and tutorial 12 (English and Arabic) show how to connect it.
+- A new release now goes out only after its tests pass.
+
 ## 0.57.1: posted means seen live, and honest help pages
 
 - After posting, Claude now reads each post back: it must be public, finished processing and carry its caption. A YouTube upload that never finished, or a TikTok draft nobody published, is no longer counted as posted; you hear which channel needs you.

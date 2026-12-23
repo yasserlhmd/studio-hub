@@ -47,6 +47,7 @@ If it doesn't work: the Page was not ticked on the permissions screen (reconnect
 ## 6. TikTok, X and Threads: what to expect
 
 - TikTok: apps that TikTok has not audited can only direct-post privately, so Content Studio sends the video to the TikTok inbox as a draft instead (upload with publish off, the AI label set when it applies). TikTok notifies the user; they open it, paste the caption from the post pack and post it publicly. One tap instead of a private post.
+- Easier for TikTok: Buffer's free plan publishes publicly with no developer app (guide 13). The setup below is for users who want drafts in the TikTok inbox, for example to add a trending sound.
 - TikTok setup (tested from a phone, about 30 minutes): on Composio, TikTok has no ready sign-in, so the user makes a free TikTok developer app. Do everything in the **Sandbox** (Production needs verified URLs and TikTok review):
   1. developers.tiktok.com > Manage apps > Create app, type **Other** (cannot be changed later).
   2. Sandbox tab > Create sandbox. In the sandbox: App details (1024 px icon, category, description, terms and privacy links such as the repo's `docs/terms.md` and `docs/privacy.md`, platform Web, Web URL).
@@ -55,7 +56,7 @@ If it doesn't work: the Page was not ticked on the permissions screen (reconnect
   5. Sandbox settings > Target users: add the user's TikTok account. Apply changes.
   6. dashboard.composio.dev > TikTok > Connect account: paste the **sandbox** client key and secret (not the Production ones), Continue, Authorize.
   TikTok's error page names the wrong field (client_key, redirect_uri or scope). Until this is done, the post pack is the default.
-- X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price, or uses a scheduler such as Buffer, whose free plan covers 3 channels with 10 queued posts each (see `paid-options.md`).
+- X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price, or links X in Buffer's free plan (guide 13).
 - Threads setup (tested from a phone, about 25 minutes): Composio needs the user's own Meta app.
   1. developers.facebook.com > Continue with Facebook (the account linked to Instagram) > register as a developer.
   2. My Apps > Create App > use case **Access the Threads API** only > "I don't want to connect a business portfolio yet".
@@ -128,3 +129,16 @@ If it doesn't work:
 - Two copies listed: remove the uploaded one; keep the marketplace one.
 - Claude Code: `/plugin marketplace add yasserlhmd/studio-hub`, then `/plugin install content-studio@content-studio`.
 
+## 13. Buffer: TikTok, X and Pinterest without a developer app
+
+Why: Buffer's free plan (3 channels, 10 waiting posts each) can publish TikTok videos publicly, and covers X and Pinterest. Not needed for a channel that already posts another way.
+1. The user makes a free account at **buffer.com** and connects the channel there (Channels > connect, sign in to TikTok, X or Pinterest, approve). Up to 3. Signing up and approving are theirs to do.
+2. In Claude in a browser or the desktop app: **Plugins**, search **Buffer**, **Add**, then **Connect**, sign in to Buffer and approve. Show the connector card instead when it is available. Add it from the directory, not by address: only that version takes files from the chat.
+3. Start a new chat and say "check my setup". Claude lists the Buffer channels and links each to a profile.
+4. First post: something the user has approved, on one channel. Check it is live before using Buffer for the rest.
+
+If it doesn't work:
+- Files don't reach Buffer: Settings > **Capabilities** > allow file transfers, and add `uploads.buffer.com` to the allowed domains. On Team or Enterprise an owner does this.
+- The connector was added before December 9, 2026: disconnect and connect again, so it can take files.
+- "Requires notification scheduling": the Instagram account is personal (guide 2).
+- A channel says disconnected: reconnect it inside Buffer.

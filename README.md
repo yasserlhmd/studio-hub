@@ -19,7 +19,7 @@ It is a Claude plugin: 30 skills, a set of free tools, and a private dashboard p
 
 <p align="center"><img src="docs/images/how-it-works.png" alt="How it works: you say it, brief, script, make, check, approve, post, learn, in a loop" width="100%"></p>
 
-> **Status: public beta** (the release badge above shows the current version). Covered by more than 180 automated tests. In real use since December 2026, from idea to posting on several platforms. Known weak spots from that use: TikTok posts wait as drafts, and Threads posting is unreliable. See [CHANGELOG.md](CHANGELOG.md) and the [release checklist](docs/release-checklist.md).
+> **Status: public beta** (the release badge above shows the current version). Covered by more than 290 automated tests. In real use since December 2026, from idea to posting on several platforms. Known weak spots from that use: TikTok posts wait as drafts, and Threads posting is unreliable. See [CHANGELOG.md](CHANGELOG.md) and the [release checklist](docs/release-checklist.md).
 
 ## Contents
 
@@ -182,7 +182,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | Designs, videos, captions, grading, motion | Free | Long videos are faster on a computer |
 | Free stock library | Free | Pexels has paused new API keys; Pixabay and Freesound keys are free |
 | AI images and video | Free routes first | Daily free allowances; paid tools only with your setting or your yes, price shown first, monthly cap (default $5) |
-| Automatic posting and results | Free plugin side | Uses a connector (for example Composio, free to start); TikTok gets the video as a draft in your TikTok inbox, ready to post publicly in one tap; X charges per post through its API, so X stays on the post pack by default. Buffer's own free plan (3 channels, 10 queued posts each) can post to TikTok and X through its Claude connector; not yet tested with Content Studio |
+| Automatic posting and results | Free plugin side | Uses a connector (for example Composio, free to start); TikTok gets the video as a draft in your TikTok inbox, ready to post publicly in one tap; X charges per post through its API, so X stays on the post pack by default. Buffer's own free plan (3 channels, 10 queued posts each) can post to TikTok and X through its Claude connector; Content Studio supports it since 0.58, not yet tried on a real account |
 | Captions from speech, free voice | Free | Models download from huggingface.co, which you may need to allow in Claude's settings; the free Arabic voices are not Gulf dialect. A free Groq key gives large-model Arabic captions |
 | Voice clone, voice change, talking character | Free | Hugging Face gives 2 GPU minutes a day without an account, 5 with a free one (PRO not needed). A free Kaggle account gives about 30 GPU hours a week. See [Free limits](docs/limits.md) |
 | Ads | Drafts only | You launch and pay the platform yourself |
