@@ -1,11 +1,11 @@
 ---
 name: analytics
-description: Content Studio results from insight screenshots: compares with past posts, explains what worked, feeds lessons back. 24 h and 7 d check-ins, "how did it do", "weekly report", "شلون سوى البوست".
+description: Content Studio results from connected accounts or screenshots: compares posts, explains what worked, keeps lessons. 24 h and 7 d check-ins, "how did it do", "weekly report", "شلون سوى البوست".
 ---
 
-# Analytics and feedback (easy tier: screenshots)
+# Analytics and feedback
 
-Output: `blocks.metrics` and `blocks.lessons` on each measured brief, a rolling `stats/<brand-id>` document in the Studio Hub, new ideas in the backlog, and updated posting times. Free: no API keys and no analytics service. The user shares screenshots; Claude reads them.
+Output: `blocks.metrics` and `blocks.lessons` on each measured brief, a rolling `stats/<brand-id>` document in the Studio Hub, new ideas in the backlog, and updated posting times. Free: Claude reads the numbers from the connected account when there is one, otherwise from the user's screenshots.
 
 In this skill's folder:
 - `references/metrics.md`: what to read per platform, the formulas, baselines and verdicts.
@@ -27,7 +27,7 @@ For each screenshot: identify the platform, the post (match by image or caption 
 
 1. Write `post.json` for this brief and checkpoint, and `history.json` from the brand's earlier briefs that have `blocks.metrics` (same checkpoint).
 2. Run `python3 scripts/metrics.py --post post.json --history history.json`.
-3. Save `blocks.metrics.<checkpoint> = { "read_at", "channels": { "<channel>": { raw numbers } }, "computed": <script output>, "source": "screenshots" }`.
+3. Save `blocks.metrics.<checkpoint> = { "read_at", "channels": { "<channel>": { raw numbers } }, "computed": <script output>, "source": "connected | screenshots" }`.
 4. At the 7-day checkpoint set `status: measured`.
 
 ## Step 4: Explain (plain words, no jargon)

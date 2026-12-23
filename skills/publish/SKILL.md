@@ -3,11 +3,11 @@ name: publish
 description: Content Studio approval, posting time, post pack, reminder or autopost, then records the live post. After QA, "approve", "schedule it", "remind me to post", "I posted it", "اعتمد", "نزلته".
 ---
 
-# Approval and posting (easy tier: you tap post)
+# Approval and posting
 
 Speed: follow `../studio-hub/references/speed.md` (read once, hub once, write only what changed, no big files as text, parallel calls).
 
-Output: an approved brief with a posting time, a per-channel post pack on the Studio Hub (files, captions with copy buttons, alt text, steps), a reminder at the posting time, and, after the user posts, `status: published` with the post links. Free: no posting service, no API keys. Posting itself is one tap by the user in each app.
+Output: an approved brief with a posting time, a per-channel post pack on the Studio Hub (files, captions with copy buttons, alt text, steps), a reminder at the posting time, and, after the user posts, `status: published` with the post links. Free. Claude posts through the user's connected accounts when they allowed it (Step 4); otherwise the user posts from the pack with a reminder (Step 4a).
 
 Reference in this skill's folder: `references/best-times.md`.
 
@@ -58,7 +58,12 @@ If posting fails because a connection is missing or expired, run the `setup` ski
 Read the brief's profile: its `autopilot.post` (else `settings/studio.autopilot.post`) and its own `accounts` (rules in `../studio-hub/references/autopilot.md` and `../studio-hub/references/profiles.md`). Post only from the account linked to this profile for that channel, never from another profile's account; name the profile and the account in every scheduled-task prompt and message.
 - `auto` and the channel has an account linked to this profile, and `blocks.approval.approved` is true for the current version: publish at the slot. If the slot is within the next few minutes or already passed by less than 24 hours, publish now; otherwise create a one-time scheduled task at the slot whose prompt publishes this brief (files rebuilt or stored in the connector's storage, caption, alt text per image, crisis check and approval check first, final heads-up one hour before), records `posted_at`, the link and the platform id, and sets the check-ins. Stories that need stickers stay in the post pack for the user.
 - `ask`, or no account linked to this profile for the channel: the reminder flow below (client projects: the post pack is ready to send to the client). If the user has never been asked and an account is connected, ask the one consent question from the `onboarding` skill once, then continue.
-After publishing, tell the user in one line with the link; no other action is needed from them.
+**Posted means seen live.** An accepted upload is not a post. After each channel, read the post back from the account and check three things: it is public and finished processing, the caption is there, and its Arabic letters and emoji read correctly.
+- YouTube: upload with the video's MIME type (`video/mp4`) and read the processing status until it succeeds. "Processing abandoned", a failed status or a missing video means it never went live.
+- TikTok draft: it is not posted. Keep that channel as waiting for the user, with the caption to paste, until the account shows it.
+- Not live after the check: retry once by another upload method (after the Never post twice check), then tell the user which channel failed and the one thing that fixes it.
+Save `blocks.publish.live.<channel>` = `live | waiting_user | failed` with the time checked, and record `links` only for channels that are live.
+Then tell the user in one line with the live links, and name any channel that is waiting for them or failed.
 
 Teams that keep a Postiz calendar (optional, free when self-hosted): after approval, also schedule the post there with `scripts/postiz.py`; see `references/postiz.md`.
 
@@ -94,7 +99,7 @@ When the user says they posted, or taps "Mark as posted" on the studio page:
 
 ## Rules
 
-- Never post on the user's behalf in this tier. Never ask for passwords.
+- Post for the user only when `autopilot.post` is `auto`, the account belongs to this profile, and this exact version is approved. Never ask for passwords.
 - Never change approved content after approval; any change means a new approval.
 - Never post anything the user has not reviewed and approved in its final form, ahead of time (Step 3). This holds for autopilot, scheduled tasks, occasions, series and every team member.
 - Never use the em-dash character.

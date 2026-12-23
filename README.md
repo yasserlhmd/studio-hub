@@ -15,11 +15,11 @@
 
 You write one sentence, for example "a reel about our Ramadan offer" or «كاروسيل عن ٣ أخطاء في قراءة الملصق». Content Studio turns it into a finished, on-brand post: researched and fact-checked script, designed slides or an edited video with captions, a quality check, and your approval. Then it posts, or reminds you to post, reads the results after a day and a week, drafts replies to comments, and suggests what to make next.
 
-It is a Claude plugin: 28 skills, a set of free tools, and a private dashboard page (the **Studio Hub**). It works from the Claude phone app; a computer is optional.
+It is a Claude plugin: 30 skills, a set of free tools, and a private dashboard page (the **Studio Hub**). It works from the Claude phone app; a computer is optional.
 
 <p align="center"><img src="docs/images/how-it-works.png" alt="How it works: you say it, brief, script, make, check, approve, post, learn, in a loop" width="100%"></p>
 
-> **Status: v0.21, public beta.** All features are built and covered by 90+ automated tests. Real-world use so far: one carousel taken from intention to automatic posting. See [CHANGELOG.md](CHANGELOG.md) and the [release checklist](docs/release-checklist.md).
+> **Status: public beta** (the release badge above shows the current version). Covered by more than 180 automated tests. In real use since December 2026, from idea to posting on several platforms. Known weak spots from that use: TikTok posts wait as drafts, and Threads posting is unreliable. See [CHANGELOG.md](CHANGELOG.md) and the [release checklist](docs/release-checklist.md).
 
 ## Contents
 
@@ -34,7 +34,7 @@ It is a Claude plugin: 28 skills, a set of free tools, and a private dashboard p
 9. [Profiles, autopilot and setup](#profiles-autopilot-and-setup)
 10. [How updates reach you](#how-updates-reach-you)
 11. [Privacy and your data](#privacy-and-your-data)
-12. [The 28 skills](#the-28-skills)
+12. [The 30 skills](#the-30-skills)
 13. [Documentation](#documentation)
 14. [Contributing and licence](#contributing-and-licence)
 
@@ -56,7 +56,7 @@ Everything below can be done on a phone. You need a Claude plan that includes pl
 1. **Open claude.ai in your phone's browser** (Safari or Chrome), signed in to your Claude account. Plugin management lives on the web and in the desktop app. After installing, you use Content Studio in the normal Claude phone app.
 2. **Open Customize, then Plugins.** Tap the menu to open the sidebar, then Customize, then the Plugins tab. If you don't see it, switch your browser to its desktop-site view and reload.
 3. **Add the marketplace.** In Personal plugins, tap **+**, then **Add marketplace**, and enter `yasserlhmd/studio-hub`.
-4. **Install Content Studio** from the list. Turn on **Sync automatically** for this marketplace so every new version reaches you by itself.
+4. **Install Content Studio** from the list. Turn on **Sync automatically** for this marketplace. If new versions don't arrive, see [How updates reach you](#how-updates-reach-you).
 5. **Check the two settings.** In Settings, then Capabilities: **Code execution and file creation** must be on. Artifacts should be on too, for the Studio Hub page.
 6. **Open the Claude app and say: "set up my brand"** («جهز هويتي»). Before the questions, Claude checks what you already have and quietly installs the free pieces. It then asks three short rounds about you, your audience and your look, and creates your Studio Hub.
 
@@ -147,7 +147,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 
 **Plan**
 - Briefs from one sentence; weekly plans; an idea backlog scored by trends, your pillars and your results.
-- A trend radar for your niche and region, with a crisis mode that pauses light or sales posts when something serious happens.
+- A trend radar for your niche, your own results, your competitors and upcoming moments; serious news shows up only as a respectful idea when it fits. You can pause light or sales posts yourself with crisis mode.
 - Watch up to five creators you admire and learn their patterns, never copy them.
 - Recurring series with a fixed look and numbering.
 - **Inspiration boards** (Pinterest-style): references from Pinterest links and screenshots, Are.na, Behance, Dribbble and LottieFiles, turned into a palette and layout patterns for your brand.
@@ -182,7 +182,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | Designs, videos, captions, grading, motion | Free | Long videos are faster on a computer |
 | Free stock library | Free | Pexels has paused new API keys; Pixabay and Freesound keys are free |
 | AI images and video | Free routes first | Daily free allowances; paid tools only with your setting or your yes, price shown first, monthly cap (default $5) |
-| Automatic posting and results | Free plugin side | Uses a connector (for example Composio, free to start); TikTok gets the video as a draft in your TikTok inbox, ready to post publicly in one tap; X charges per post through its API, so X stays on the post pack by default |
+| Automatic posting and results | Free plugin side | Uses a connector (for example Composio, free to start); TikTok gets the video as a draft in your TikTok inbox, ready to post publicly in one tap; X charges per post through its API, so X stays on the post pack by default. Buffer's own free plan (3 channels, 10 queued posts each) can post to TikTok and X through its Claude connector; not yet tested with Content Studio |
 | Captions from speech, free voice | Free | Models download from huggingface.co, which you may need to allow in Claude's settings; the free Arabic voices are not Gulf dialect. A free Groq key gives large-model Arabic captions |
 | Voice clone, voice change, talking character | Free | Hugging Face gives 2 GPU minutes a day without an account, 5 with a free one (PRO not needed). A free Kaggle account gives about 30 GPU hours a week. See [Free limits](docs/limits.md) |
 | Ads | Drafts only | You launch and pay the platform yourself |
@@ -196,7 +196,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 
 ## How updates reach you
 
-- Install from the marketplace and turn on **Sync automatically**: every new version arrives by itself. Without it, open Customize, then Plugins, and tap **Check for updates**.
+- Install from the marketplace and turn on **Sync automatically**, so Claude can bring you each new version. Known problem: on some personal accounts Claude does not run this sync by itself. If your version stays old, open the marketplace menu and tap **Check for updates**; if it is still old, remove the marketplace, add `yasserlhmd/studio-hub` again and install. Your Studio Hub data is kept, because it lives in your own page, not in the plugin.
 - Each new version is published as a GitHub release with notes and the `.plugin` file, so file installers can see what changed.
 - The first time you open your studio after an update, the Studio Hub page upgrades itself (your data stays) and shows a short "New in Content Studio" note once.
 - For maintainers: every change to shipped files must raise the version, or the checks fail. See [docs/updates.md](docs/updates.md).
@@ -208,7 +208,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 - Claude never asks for passwords or API keys in chat. Keys you create stay in your connector or your own computer.
 - To remove everything: uninstall the plugin, then delete the Studio Hub page from your artifacts.
 
-## The 28 skills
+## The 30 skills
 
 | Skill | What it does |
 |---|---|
@@ -216,13 +216,14 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 | onboarding | Creates a profile: type, language and dialect, tone, audience, channels, pillars, colours, fonts, approval |
 | studio-hub | Your dashboard page: briefs, calendar, trends, ideas, boards, profiles, setup, results, English and Arabic |
 | intake | Turns any request into a brief, with at most two quick questions and the right profile |
-| trend-radar | Trends for your niche and region, judged for stage, fit and risk; crisis mode |
+| trend-radar | Trends for your niche and region, judged for stage, fit and risk; news only as idea sparks |
 | creator-watch | Patterns from up to 5 accounts you admire |
 | series | Recurring series with a fixed name, look and numbering |
 | inspiration | Pinterest-style boards: references, palette, patterns, never copying |
 | ideation | Ranked ideas, weekly plans and an idea backlog |
 | source-analysis | For remixes: why a post works and what may legally be reused |
 | scripting | Fact-checked scripts, hooks, captions, alt text and sources in your dialect |
+| director | One owner for picture and sound: plans every video, reviews it before you see it, and remembers your corrections |
 | shotlist | Shot list, teleprompter and a check on every clip |
 | production | Slides, stories, posts, videos, documents, cinema finish, motion graphics, free stock, cutouts |
 | captions | Speech to word-timed captions in your brand style, plus SRT |

@@ -2,7 +2,8 @@
 
 ## For users
 
-- **Marketplace install with Sync automatically:** every new version reaches you by itself. This is the recommended way ([installation, Path A](installation.md#2-path-a-phone-only)).
+- **Marketplace install with Sync automatically:** Claude brings you each new version. This is the recommended way ([installation, Path A](installation.md#2-path-a-phone-only)).
+- **Your version stays old?** Known problem: on some personal accounts Claude does not run this sync by itself. If your version stays old, open the marketplace menu and tap **Check for updates**; if it is still old, remove the marketplace, add `yasserlhmd/studio-hub` again and install. Your Studio Hub data is kept, because it lives in your own page, not in the plugin. Versions before 0.50 cannot update inside an open chat, so they need this step once.
 - **Marketplace without automatic sync:** Customize, then Plugins, then **Check for updates** on the Content Studio marketplace.
 - **File install:** download the new `content-studio.plugin` from the GitHub releases page and upload it the same way.
 - **Open chats update themselves (live updates).** A chat loads Content Studio once, when it starts. So at the first studio request in every chat, Content Studio checks GitHub for a newer release and, if there is one, uses it for the rest of that chat. No new chat needed, and your project's files and context stay where they are. You see one line: "Updated to Content Studio X in this chat."

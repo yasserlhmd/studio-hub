@@ -55,7 +55,7 @@ If it doesn't work: the Page was not ticked on the permissions screen (reconnect
   5. Sandbox settings > Target users: add the user's TikTok account. Apply changes.
   6. dashboard.composio.dev > TikTok > Connect account: paste the **sandbox** client key and secret (not the Production ones), Continue, Authorize.
   TikTok's error page names the wrong field (client_key, redirect_uri or scope). Until this is done, the post pack is the default.
-- X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price, or uses a paid scheduler (see `paid-options.md`).
+- X: posting through the API costs money per post (about $0.015, or $0.20 with a link). Content Studio keeps X on the post pack unless the user turns automatic posting on for X knowing the price, or uses a scheduler such as Buffer, whose free plan covers 3 channels with 10 queued posts each (see `paid-options.md`).
 - Threads setup (tested from a phone, about 25 minutes): Composio needs the user's own Meta app.
   1. developers.facebook.com > Continue with Facebook (the account linked to Instagram) > register as a developer.
   2. My Apps > Create App > use case **Access the Threads API** only > "I don't want to connect a business portfolio yet".
@@ -123,6 +123,7 @@ Use when `install.source` is `file`, or to confirm the sync switch. Works from a
 Team and Enterprise: an Owner can do this once for everyone in Organization settings, then **Plugins & skills**, then **Sync from GitHub**.
 
 If it doesn't work:
+- The version stays old although Sync automatically is on (a known problem on some personal accounts): marketplace menu > **Check for updates**. Still old: remove the marketplace, add it again (steps 3 and 4), then start a new chat. The Studio Hub data stays.
 - "Cannot access repository": check the spelling; the repository must be public (it is).
 - Two copies listed: remove the uploaded one; keep the marketplace one.
 - Claude Code: `/plugin marketplace add yasserlhmd/studio-hub`, then `/plugin install content-studio@content-studio`.

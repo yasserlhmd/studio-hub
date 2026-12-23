@@ -66,4 +66,4 @@ Stories (`kind: story`) center the content and leave the lower part empty for st
 | checkcross | A green check badge and an orange cross badge | Do and don't |
 | save | A bookmark icon | Save CTAs |
 
-Add new art to `templates/frame.html` only as simple vector shapes in brand colors; never stock photos or AI images in this version.
+Add new art to `templates/frame.html` only as simple vector shapes in brand colors. Photos, stock and AI images go in as `photo` in the design spec, with their source and licence.

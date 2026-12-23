@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.57.1: posted means seen live, and honest help pages
+
+- After posting, Claude now reads each post back: it must be public, finished processing and carry its caption. A YouTube upload that never finished, or a TikTok draft nobody published, is no longer counted as posted; you hear which channel needs you.
+- The help pages say what to do when a new version does not reach you (check for updates, then remove and add the marketplace again).
+- Buffer is listed with its free plan (3 channels, 10 queued posts each), which can post to TikTok, X and Pinterest. Not tested with Content Studio yet.
+- Crisis mode is described as it works: only you switch it on or off.
+- Old rules that contradicted the current steps are gone (stock photos, screenshots only, never posting for you).
+
 ## 0.57.0: the board follows the library
 
 - The Studio Hub board now reads the video library: every stage change in any chat updates it.

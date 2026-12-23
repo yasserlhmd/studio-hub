@@ -133,8 +133,8 @@ When a free route hits a limit or the job is client work, run `scripts/advisor.p
 
 - Keep the brand look consistent across all sets of one brief.
 - Never use the em-dash character in any rendered text or file.
-- Never put a real person's photo, a logo of another company, or copyrighted artwork in a design.
-- Stock photos are not used in this version; designs are typographic with simple vector art.
+- A real person appears only when it is the user, or someone who agreed. Never use another company's logo or copyrighted artwork in a design.
+- Pictures: the user's own first, then free stock with its licence and credit (Step 2i), then AI pictures (Step 2f), else typographic designs with simple vector art.
 
 ## Tools: chain of command
 

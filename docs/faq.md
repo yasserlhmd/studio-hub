@@ -34,7 +34,7 @@ The free Arabic and English voices come from datasets whose licences do not clea
 Yes: a partner brief, a ready message, consent text, disclosure rules and a checklist. Some countries license social media advertising (Kuwait did in 2026, for example); Content Studio reminds you to check your country's rules before paid work.
 
 **What is crisis mode?**
-A pause for light, sales and engagement posts when something tragic happens in your country. The trend radar can switch it on; only you switch it off. See [The Studio Hub page](studio-hub.md).
+A pause for light, sales and engagement posts when something tragic happens in your country. Only you switch it on and off; the trend radar treats news only as a possible idea for a post. See [The Studio Hub page](studio-hub.md).
 
 **How is it different from Content Engine v5?**
 Content Engine v5 is great at quick carousels, covers, copying an English post's design in Arabic, and one-command posting through a paid service. Content Studio covers the whole loop for free: planning, fact-checking, filming, video, captions, quality checks, reminders, results and recycling, with a dashboard.

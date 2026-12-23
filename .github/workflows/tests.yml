@@ -39,4 +39,5 @@ jobs:
           grep -v '^#' install/requirements.txt | sed 's/#.*//' | grep -v pytest | sed '/^\s*$/d' > /tmp/req.txt
           pip-audit -r /tmp/req.txt --progress-spinner off
       - name: Unit and end-to-end tests
+        if: ${{ !cancelled() }}   # a flagged dependency still fails the run, but the tests report too
         run: python -m pytest -q

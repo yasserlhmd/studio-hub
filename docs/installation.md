@@ -36,7 +36,7 @@ This guide covers every way to install Content Studio, what each setting does, h
 
 **Good to know**
 - Plugins are installed to your **account**, so after installing once (on web or desktop) they are available in chat everywhere you sign in, including the phone app.
-- Installing from the **marketplace** gives you automatic updates. Installing from a file does not.
+- Installing from the **marketplace** lets Claude bring you new versions. Installing from a file does not.
 
 ## 2. Path A: phone only
 
@@ -100,7 +100,7 @@ Each step only needs the ones above it. Everything after step 3 is optional, and
 | # | Step | Why | Guide |
 |---|---|---|---|
 | 1 | Settings > Capabilities: Code execution and file creation, Artifacts, web search | Designs, videos and the Studio Hub | Section 9 |
-| 2 | Install from the marketplace, Sync automatically on | Every new version arrives by itself | Path A |
+| 2 | Install from the marketplace, Sync automatically on | New versions reach you | Path A |
 | 3 | New chat: "set up my brand" | Your Studio Hub and first profile | Section 8 |
 | 4 | Instagram professional, Facebook Page admin, YouTube channel verified | Needed before connecting them | Tutorial 12 |
 | 5 | A connector platform (for example Composio), then each channel | Posting and results for you | Tutorial 12 |
@@ -156,7 +156,7 @@ Full walkthrough, including the hard parts and honest limits (TikTok, X): [Tutor
 
 ## 11. Updates
 
-- **Marketplace with Sync automatically:** new versions install by themselves.
+- **Marketplace with Sync automatically:** Claude installs new versions. If yours stays old, see [Troubleshooting](#14-troubleshooting-installation).
 - **Open chats update themselves (live updates).** A chat loads Content Studio once, when it starts. So at the first studio request in every chat, Content Studio checks GitHub for a newer release and, if there is one, uses it for the rest of that chat. No new chat needed, and your project's files and context stay where they are. You see one line: "Updated to Content Studio X in this chat."
 - **Only official releases are used:** version tags made after all release checks passed, never unfinished work.
 - **New chats** get the new version once the marketplace syncs. To speed that up: Customize, then Plugins, then **Check for updates** on the Content Studio marketplace.
@@ -261,7 +261,7 @@ Which one helps with what is in [Free limits and the way around them](limits.md)
 | "Code execution is off" or no images are made | Settings, then Capabilities: turn on Code execution and file creation |
 | No Studio Hub page appears | Turn on Artifacts; then say "open my studio" |
 | Captions or the free voice say a download is blocked | Use Groq captions (section 10), allow `huggingface.co` (section 9), or use the computer tools (section 12), or attach the video and Claude captions from the script |
-| An old version keeps loading | Customize, then Plugins, then Check for updates; if you installed from a file, upload the new file |
+| An old version keeps loading | Customize, then Plugins, then Check for updates on the Content Studio marketplace. Still old: remove the marketplace, add `yasserlhmd/studio-hub` again and install (your Studio Hub data is kept). If you installed from a file, upload the new file |
 | Two copies of Content Studio | Remove the older one in Customize, then Plugins. Your data is not affected |
 
 More: [Troubleshooting](troubleshooting.md) and [FAQ](faq.md).
