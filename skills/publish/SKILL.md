@@ -62,7 +62,7 @@ Read the brief's profile: its `autopilot.post` (else `settings/studio.autopilot.
 - YouTube: upload with the video's MIME type (`video/mp4`) and read the processing status until it succeeds. "Processing abandoned", a failed status or a missing video means it never went live.
 - TikTok draft: it is not posted. Keep that channel as waiting for the user, with the caption to paste, until the account shows it.
 - Not live after the check: retry once by another upload method (after the Never post twice check), then tell the user which channel failed and the one thing that fixes it.
-Save `blocks.publish.live.<channel>` = `live | waiting_user | failed` with the time checked, and record `links` only for channels that are live.
+Save `blocks.publish.live.<channel>` = `{ "state": "live | waiting_user | failed", "at": "<iso>" }`, and record `links` only for channels that are live. The page then shows a waiting channel under "Your next steps" until its state is `live` (the user can tap "I published it"; then find the link yourself). A channel with its own time goes in `blocks.publish.times.<channel>`.
 Then tell the user in one line with the live links, and name any channel that is waiting for them or failed.
 
 Teams that keep a Postiz calendar (optional, free when self-hosted): after approval, also schedule the post there with `scripts/postiz.py`; see `references/postiz.md`.
@@ -89,7 +89,7 @@ If the account is connected, never ask the user whether they posted: look at the
 
 When the user says they posted, or taps "Mark as posted" on the studio page:
 - Ask once for the post links (optional; they help analytics later).
-- Library: `library.py move <slug> --to approval` when the post pack is ready, `--to scheduled --when <slot>` on approval, `--to published --when <posted_at>` once live; captions, alt text and how-to-post go in with `put`.
+- Files: captions, alt text and how-to-post go in with `library.py put`; after every status change run `library.py sync brief.json` (rules in `studio-hub`, The library).
 - Set `status: published`, `blocks.publish.posted_at`, `blocks.publish.links = { "<channel>": "<url>" }`.
 - Mark the idea in the backlog as used if it came from one.
 - Set two check-ins at 24 hours and 7 days after `posted_at` (or after the slot, if the user has not marked it posted yet), using the same reminder method as step 4. The event notes say which insights screens to screenshot per channel. Save them in `blocks.publish.checkins`.

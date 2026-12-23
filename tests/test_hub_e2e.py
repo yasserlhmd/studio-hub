@@ -575,9 +575,17 @@ def test_library_dashboard(page):
     assert "<img src=x" not in html and 'href="javascript' not in html
     cols = page.locator("#lib .col")
     assert cols.count() == 4
+    assert "كيكة التمر" in cols.nth(2).inner_text() and "AI shopping agents" in cols.nth(0).inner_text()  # briefs are the posts
+    assert "Has a brief" not in txt  # its brief is the record
+    assert "tiktok · waiting for you" in cols.nth(3).inner_text() and "instagram ✓" in cols.nth(3).inner_text()
+    assert "Finish the post in the app: tiktok" in page.inner_text("#today")
     assert "Slopaganda" in cols.nth(3).inner_text() and "14.5K views" in cols.nth(3).inner_text()
     assert "Kuwait spots" in cols.nth(1).inner_text() and "Machboos" in cols.nth(0).inner_text()
     page.click("button[data-a=lib-plan]")
     page.wait_for_function("JSON.stringify(window.__writes).includes('proposed_slot')")
     w = [x for x in page.evaluate("window.__writes") if "proposed_slot" in json.dumps(x)]
     assert {x["path"] for x in w} >= {"library/kuwait-spots", "library/machboos"}
+    page.click("button[data-a=ch-live]")
+    page.wait_for_function("!document.querySelector('#today').innerText.includes('Finish the post in the app')")
+    b = [x for x in page.evaluate("window.__writes") if x["path"] == "briefs/b-script"]
+    assert b and b[0]["d"]["where_when"]["slot"]

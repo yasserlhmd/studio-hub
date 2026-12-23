@@ -41,6 +41,10 @@ def seed(now=None):
                           "what": {"topic": "فيديو زبون عن كيكة التمر", "pillar": "products"}, "format": {"family": "video", "source": "real"},
                           "blocks": {"script": {"approved": True}, "collab": {"type": "ugc", "partner": {"handle": "@customer"}, "pay": {"kind": "gifted"},
                                      "rights": {"organic_months": 12, "ads": False}, "checklist": {"brief_sent": True}}}}
+    briefs["b-half"] = {"id": "b-half", "status": "published", "created": d(days=-2), "who": {"account": "creator"}, "why": {"motive_primary": "teach"},
+                        "what": {"topic": "Half out"}, "format": {"family": "short_video", "source": "animated"}, "where_when": {"channels": ["instagram", "tiktok"]},
+                        "blocks": {"script": {"approved": True}, "assets": {"ready": True}, "qa": {"result": "pass"}, "approval": {"approved": True},
+                                   "publish": {"posted_at": d(hours=-5), "live": {"instagram": {"state": "live", "at": d(hours=-5)}, "tiktok": "waiting_user"}}}}
     for i, v in enumerate([0.012, 0.02, 0.009, 0.031]):
         briefs[f"b-meas{i}"] = {"id": f"b-meas{i}", "status": "measured", "created": d(days=-20 + i * 4), "who": {"account": "creator"}, "why": {"motive_primary": "teach"},
                                 "what": {"topic": f"منشور {i+1}", "pillar": "nutrition"}, "format": {"family": "carousel", "source": "animated"},
@@ -74,6 +78,7 @@ def seed(now=None):
             "hungry-audience": {"title": "<img src=x onerror=alert(1)>Hungry audience", "brand": "creator", "stage": "scheduled", "platforms": ["instagram", "tiktok"],
                                 "times": {"instagram": d(hours=20), "tiktok": d(hours=24)}},
             "kuwait-spots": {"title": "Kuwait spots", "brand": "creator", "stage": "approval", "platforms": ["instagram"]},
+            "twin": {"title": "Has a brief", "brand": "creator", "stage": "production", "brief": "b-half"},
             "machboos": {"title": "Machboos ep1", "brand": "creator", "stage": "production"},
             "date-cake": {"title": "Date cake", "brand": "bakery", "stage": "approval"}},
         "settings": {"studio": {"plugin_version": "0.14.0", "library": {"reserve_target": 10, "per_week": 3, "times": ["07:30"], "avoid_days": [5]}}, "crisis": {"active": True, "reason": "Paused from the studio page", "since": d(hours=-1)}},

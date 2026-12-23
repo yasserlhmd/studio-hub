@@ -122,7 +122,7 @@ Open the preview sheet(s) and at least the densest slide at full size. Check: Ar
 
 1. Upload the PNGs and MP4s to the Studio Hub as assets, 10 files per call. If the hub does not support assets yet, re-declare its capabilities with `assets` added (keep `db` and `user` exactly as they are), then upload.
 2. Save `blocks.assets = { "rendered_at", "engine", "ready": true, "files": [ { "name", "set", "w", "h", "asset_id" } ], "pack", "notes" }` and set `status` to `producing`.
-3. File each final in the library (`../studio-hub/scripts/library.py put`, named by platform); send the preview sheet.
+3. Run `../studio-hub/scripts/library.py sync brief.json`, then file each final in the folder it names (`put <slug>`, named by platform); send the preview sheet.
 4. Say in two lines: what is in the pack, and that the files are also on their studio page. Then, if the brief has derivatives in other formats that this run did not render (for example a reel from a carousel), run the `repurpose` skill; then go into the `qa` skill. Keep the production folder (design spec, renders, text files) for both.
 
 ## Paid boosts

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.60.0: one record for every post
+
+- A post now has one record from idea to results. The board, the files and the brief used to be three lists that could disagree; now the files and the board follow the brief.
+- The board shows all your posts, carousels included, and marks each platform: live, waiting for you, or did not go out. A TikTok draft you still have to publish stays under your next steps until it is really out.
+- Approving dates on the board sets them on the posts right away.
+- Older videos join by themselves, with their dates and numbers. Nothing is deleted.
+
 ## 0.59.0: better voices, and voices without the noise
 
 - Four new free narrators, two men and two women, for Arabic and English. They read Gulf words much more clearly than the old voice, shops may use them, and they load in a phone chat because nothing comes from Hugging Face. The Arabic accent is neutral.

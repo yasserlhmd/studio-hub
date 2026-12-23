@@ -8,13 +8,13 @@
   library.py --root LIB put SLUG caption.txt --caption instagram                    (caption-instagram.txt)
   library.py --root LIB put SLUG alt.txt --alt          |   put SLUG steps.md --howto
   library.py --root LIB move SLUG --to approval|scheduled|published|production [--when 2026-12-08T07:30+03:00]
+                                            (only for a video with no brief; a post with a brief moves with `sync`)
   library.py --root LIB archive SLUG
   library.py --root LIB index
   library.py --root LIB page SLUG          (index.html for the video's page in Claude's Library)
   library.py --root LIB index --html       (also LIBRARY.html, the library's own index page)
-  library.py --root LIB time SLUG --platform instagram --at 2026-12-09T07:30+03:00   (each platform's own time)
-  library.py --root LIB results SLUG --platform instagram --views 1200 --likes 80 --shares 12 --saves 30
-  library.py --root LIB export [SLUG]      (records for the Studio Hub dashboard: write each to library/<slug>)
+  library.py --root LIB sync brief.json    (the brief is the post's one record: files follow its status, times and results)
+  library.py --root LIB adopt [SLUG] [--records hub.json] [--brand ID]   (give older videos their one record, once)
 
 Layout under LIB:
   1-in-production/  2-awaiting-approval/  3-approved-scheduled/  4-published/  archive/  LIBRARY.md
@@ -39,6 +39,11 @@ from pathlib import Path
 STAGES = {"production": "1-in-production", "approval": "2-awaiting-approval",
           "scheduled": "3-approved-scheduled", "published": "4-published"}
 ARCHIVE = "archive"
+# The brief's status decides the stage. Nothing else does, so the board, the folders and the brief can't disagree.
+STAGE_OF = {"draft": "production", "confirmed": "production", "ideating": "production", "scripting": "production",
+            "producing": "production", "in_qa": "production", "awaiting_approval": "approval", "scheduled": "scheduled",
+            "published": "published", "measured": "published", "delivered": "published", "cancelled": ARCHIVE}
+STATUS_OF = {"production": "producing", "approval": "awaiting_approval", "scheduled": "scheduled", "published": "published"}
 LABELS = {
     "en": {"production": "In production", "approval": "Awaiting your approval", "scheduled": "Approved and scheduled",
            "published": "Published", "title": "Content library", "cols": ["Video", "When", "Files", "Folder"],
@@ -309,7 +314,7 @@ def index_html(lib):
 
 
 def export(lib, slug=None):
-    """Hub records (library/<slug>): stage, dates, platforms, per-platform times, results, page link."""
+    """What the library itself knows about each video: stage, dates, platforms, per-platform times, results, page link."""
     out = []
     for stage, d in STAGES.items():
         for p in sorted((lib.root / d).glob("*")) if (lib.root / d).exists() else []:
@@ -329,6 +334,88 @@ def export(lib, slug=None):
     return out
 
 
+def latest_results(brief):
+    """Numbers per platform from the newest checkpoint that has any."""
+    m = (brief.get("blocks") or {}).get("metrics") or {}
+    for k in ("7d", "24h", "latest"):
+        ch = (m.get(k) or {}).get("channels")
+        if ch:
+            return ch
+    return {}
+
+
+def sync(lib, brief):
+    """Bring the files in line with the post's brief, and return the few facts the brief needs back (one hub write)."""
+    b = brief.get("blocks") or {}
+    pub, known = b.get("publish") or {}, b.get("library") or {}
+    status = brief.get("status")
+    if not brief.get("id") or status not in STAGE_OF:
+        raise SystemExit(f"this is not a brief with a known status: {status!r}")
+    title = (brief.get("what") or {}).get("topic") or brief["id"]
+    slug = known.get("slug") or next((r["slug"] for r in export(lib) if r["brief"] == brief["id"]), None)
+    if not slug:
+        slug = slugify(title)
+        if lib.find(slug)[1] or (lib.root / ARCHIVE / slug).exists():  # the same title, another post
+            slug = f"{slug}-{slugify(brief['id'])[-8:].strip('-')}"
+    stage, before = STAGE_OF[status], lib.find(slug)[0]
+    if stage == ARCHIVE:
+        return {"slug": slug, "stage": ARCHIVE, "moved": before is not None, "folder": str(lib.archive(slug)) if before else None, "hub": []}
+    if not before:
+        retired = sorted((lib.root / ARCHIVE / slug).glob("retired-*"))
+        if retired and known.get("slug"):  # a cancelled post that came back brings its files back
+            before = json.loads((retired[-1] / "item.json").read_text(encoding="utf-8"))["history"][-1]["stage"]
+            shutil.move(str(retired[-1]), str(lib.root / STAGES[before] / slug))
+    folder = lib.find(slug)[1] or lib.add(slug, title, brief["id"])
+    if folder.parent.name != STAGES[stage]:
+        folder = lib.move(slug, stage)
+    m = lib.meta(folder)
+    slot = pub.get("slot") or (brief.get("where_when") or {}).get("slot")
+    m.update({"title": title, "brief": brief["id"], "brand": (brief.get("who") or {}).get("account"), "scheduled": slot,
+              "posted": pub.get("posted_at"), "times": pub.get("times") or {}, "results": latest_results(brief)})
+    lib.save_meta(folder, m)
+    lib.index()
+    facts = {"slug": slug, "files": [f["name"] for f in m.get("files", []) if f.get("kind") == "video"], "artifact_url": m.get("artifact_url")}
+    same = all(known.get(k) == v for k, v in facts.items())
+    return {"slug": slug, "stage": stage, "moved": before != stage, "folder": str(folder),
+            "hub": [] if same else [{"op": "merge", "path": f"briefs/{brief['id']}", "data": {"blocks": {"library": facts}}}]}
+
+
+def adopt_record(rec, brand=None):
+    """Hub writes that turn an older library record into the post's one record. Nothing is invented: a check that
+    never ran stays open, and numbers keep the date they were read."""
+    slug, now = rec.get("slug") or rec["id"], time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    facts = {"slug": slug, "files": rec.get("files") or [], "artifact_url": rec.get("artifact_url")}
+    pub = {k: v for k, v in {"slot": rec.get("scheduled"), "times": rec.get("times"), "posted_at": rec.get("posted")}.items() if v}
+    blocks = {"library": facts}
+    if rec.get("results"):
+        blocks["metrics"] = {"latest": {"channels": rec["results"], "source": "library"}}
+    bid = rec.get("brief") or f"lib-{slug}"
+    if rec.get("brief"):  # it has a brief already: only add what the brief didn't hold
+        if rec.get("times"):
+            blocks["publish"] = {"times": rec["times"]}
+        op = {"op": "merge", "path": f"briefs/{bid}", "data": {"blocks": blocks}}
+    else:
+        stage = rec.get("stage") if rec.get("stage") in STATUS_OF else "production"
+        blocks["script"] = {"approved": True, "from": "library"}
+        blocks["assets"] = {"ready": bool(facts["files"]), "from": "library"}
+        if stage in ("scheduled", "published"):
+            blocks["approval"] = {"approved": True, "from": "library"}
+        if pub and stage != "production":  # in production there is no post pack yet, only a date
+            blocks["publish"] = pub
+        op = {"op": "set", "path": f"briefs/{bid}", "data": {
+            "id": bid, "version": 1, "status": STATUS_OF[stage], "route": "defined", "created": now, "updated": now,
+            "who": {"account": rec.get("brand") or brand}, "why": {"motive_primary": "teach"},
+            "what": {"topic": rec.get("title") or slug}, "format": {"family": "short_video", "source": "auto"},
+            "where_when": {"channels": rec.get("platforms") or [], "slot": rec.get("scheduled")},
+            "trace": {"from": "library"}, "blocks": blocks}}
+    return bid, [op, {"op": "merge", "path": f"library/{slug}", "data": {"brief": bid}}]
+
+
+def has_brief(lib, slug):
+    folder = lib.find(slug)[1]
+    return lib.meta(folder).get("brief") if folder else None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", required=True, help="the library folder (settings/studio.library.root)")
@@ -346,6 +433,12 @@ def main(argv=None):
     rs.add_argument("--platform", required=True)
     for k in ("views", "likes", "comments", "shares", "saves"):
         rs.add_argument(f"--{k}", type=int)
+    sy = sub.add_parser("sync")
+    sy.add_argument("brief", help="the brief as a JSON file")
+    ad = sub.add_parser("adopt")
+    ad.add_argument("slug", nargs="?")
+    ad.add_argument("--records", help="the hub's library records as a JSON list, when the files are in another chat")
+    ad.add_argument("--brand", help="the profile for videos that name none")
     ex = sub.add_parser("export")
     ex.add_argument("slug", nargs="?")
     ex.add_argument("--brand")
@@ -380,7 +473,24 @@ def main(argv=None):
     ar.add_argument("slug")
     a = ap.parse_args(argv)
     lib = Library(a.root, a.lang)
-    if a.cmd == "init":
+    if a.cmd in ("move", "time", "results") and has_brief(lib, a.slug):
+        raise SystemExit(f"{a.slug} has one record, its brief ({has_brief(lib, a.slug)}): change the brief, then run sync")
+    if a.cmd == "sync":
+        out = sync(lib, json.loads(Path(a.brief).read_text(encoding="utf-8")))
+    elif a.cmd == "adopt":
+        out = {"hub": []}
+        recs = json.loads(Path(a.records).read_text(encoding="utf-8")) if a.records else export(lib, a.slug)
+        for r in recs:
+            r = {**(r.get("data") or {}), **r}
+            r.setdefault("id", r.get("slug"))
+            if a.slug and r["id"] != slugify(a.slug) or r.get("stage") == "archived" or not a.records and r.get("brief"):
+                continue
+            bid, ops = adopt_record(r, a.brand)
+            out["hub"] += ops
+            folder = lib.find(r.get("slug") or r["id"])[1]
+            if folder:
+                lib.save_meta(folder, dict(lib.meta(folder), brief=bid))
+    elif a.cmd == "init":
         out = {"index": str(lib.init())}
     elif a.cmd == "index":
         out = {"index": str(lib.index())}

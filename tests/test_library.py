@@ -2,6 +2,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "studio-hub" / "scripts"))
 import library as L  # noqa: E402
@@ -69,6 +71,73 @@ def test_page_and_index_html_escape_and_link(tmp_path):
     assert 'href="https://claude.ai/artifact/abc"' in idx and "قيد الإنتاج (1)" in idx
     assert "(https://claude.ai/artifact/abc)" in (tmp_path / "lib" / "LIBRARY.md").read_text(encoding="utf-8")
     assert chr(0x2014) not in page + idx
+
+
+def brief(**k):
+    b = {"id": "b-1", "status": "producing", "who": {"account": "creator"}, "what": {"topic": "Tips"}, "where_when": {"channels": ["instagram"]}, "blocks": {}}
+    b.update(k)
+    return b
+
+
+def test_files_follow_the_brief_and_the_brief_gets_only_what_changed(tmp_path):
+    lib = L.Library(tmp_path / "lib")
+    r = L.sync(lib, brief())
+    assert r["slug"] == "tips" and r["stage"] == "production" and r["hub"][0]["path"] == "briefs/b-1"
+    v = tmp_path / "v.mp4"
+    v.write_bytes(b"v")
+    lib.put("tips", v, "instagram", seconds=30)
+    facts = L.sync(lib, brief())["hub"][0]["data"]["blocks"]["library"]
+    assert facts["files"] == ["tips-instagram-30s.mp4"]
+    pub = {"slot": "2026-12-30T07:30+03:00", "times": {"tiktok": "2026-12-30T09:00+03:00"}}
+    r = L.sync(lib, brief(status="scheduled", blocks={"library": facts, "publish": pub}))
+    assert r["moved"] and r["hub"] == [] and "3-approved-scheduled" in r["folder"]
+    done = brief(status="measured", blocks={"library": facts, "publish": dict(pub, posted_at="2026-12-30T07:31+03:00"),
+                                            "metrics": {"24h": {"channels": {"instagram": {"views": 5}}}, "7d": {"channels": {"instagram": {"views": 9}}}}})
+    L.sync(lib, done)
+    rec = L.export(lib, "tips")[0]
+    assert rec["stage"] == "published" and rec["results"]["instagram"]["views"] == 9 and rec["posted"].endswith("07:31+03:00")
+    assert not L.sync(lib, done)["moved"]
+
+
+def test_a_second_status_cannot_be_written(tmp_path):
+    root = str(tmp_path / "lib")
+    L.sync(L.Library(tmp_path / "lib"), brief())
+    for cmd in (["move", "tips", "--to", "published"], ["time", "tips", "--platform", "x", "--at", "2026-12-30T07:30+03:00"]):
+        with pytest.raises(SystemExit, match="one record"):
+            L.main(["--root", root, *cmd])
+
+
+def test_same_title_is_another_post_and_a_cancelled_post_can_come_back(tmp_path):
+    lib = L.Library(tmp_path / "lib")
+    L.sync(lib, brief())
+    other = L.sync(lib, brief(id="b-2"))
+    assert other["slug"] == "tips-b-2"
+    (lib.find("tips")[1] / "keep.txt").write_text("x")
+    known = {"library": {"slug": "tips"}}
+    assert L.sync(lib, brief(status="cancelled", blocks=known))["stage"] == "archive" and lib.find("tips") == (None, None)
+    back = L.sync(lib, brief(status="awaiting_approval", blocks=known))
+    assert back["stage"] == "approval" and (Path(back["folder"]) / "keep.txt").exists()
+
+
+def test_adopt_gives_older_videos_one_record(tmp_path, capsys):
+    root = str(tmp_path / "lib")
+    lib = L.Library(tmp_path / "lib")
+    lib.add("old", "Old one")
+    lib.move("old", "published", when="2026-11-01T07:30+03:00")
+    L.main(["--root", root, "adopt", "--brand", "creator"])
+    ops = json.loads(capsys.readouterr().out)["hub"]
+    b = ops[0]["data"]
+    assert ops[0]["op"] == "set" and b["id"] == "lib-old" and b["status"] == "published" and b["who"]["account"] == "creator"
+    assert "qa" not in b["blocks"] and b["blocks"]["publish"]["posted_at"].startswith("2026-11-01")  # a check that never ran is not claimed
+    assert ops[1] == {"op": "merge", "path": "library/old", "data": {"brief": "lib-old"}}
+    L.main(["--root", root, "adopt"])
+    assert json.loads(capsys.readouterr().out)["hub"] == []
+    assert not L.sync(lib, b)["moved"]
+    recs = tmp_path / "r.json"
+    recs.write_text(json.dumps([{"id": "x", "data": {"title": "X", "stage": "approval", "brief": "b-9", "times": {"x": "t"}}}]))
+    L.main(["--root", root, "adopt", "--records", str(recs)])
+    op = json.loads(capsys.readouterr().out)["hub"][0]
+    assert op["op"] == "merge" and op["path"] == "briefs/b-9" and "status" not in op["data"]
 
 
 def test_time_results_export(tmp_path, capsys):
