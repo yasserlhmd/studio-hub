@@ -1251,6 +1251,14 @@
      }
     },
     {
+     "id": "narrators",
+     "tier": "free",
+     "name": "Narrator voices (narrators.py, business use allowed)",
+     "detect": {
+      "b": true
+     }
+    },
+    {
      "id": "piper",
      "tier": "free",
      "name": "Piper voices offline (from Hugging Face or its GitHub mirror)",

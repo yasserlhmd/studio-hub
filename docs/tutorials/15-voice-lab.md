@@ -18,7 +18,7 @@ Claude lines your reading up with the script. The captions come out spelled exac
 
 ## 3. Pick how it should sound
 
-- **Keep my voice:** your reading, cleaned (less noise and echo, phone-ready loudness). Best for dialect, and nothing is AI-made.
+- **Keep my voice:** your reading, cleaned (noise and background music removed, phone-ready loudness). Best for dialect, and nothing is AI-made.
 - **Another voice, my pronunciation:** a different voice says exactly what you said, the way you said it. Good for a narrator voice, a character or privacy.
 - **My cloned voice, a new script:** next time, skip the recording. Your cloned voice reads a new script. It's very good for standard Arabic and close for dialect; Claude plays it for you first.
 
@@ -30,5 +30,5 @@ If one word comes out wrong in a cloned script, record just that word and Claude
 
 ## Good to know
 
-- Free: cleaning works offline. The voice change and cloning use free Hugging Face Spaces with a small daily allowance; when it runs out, Claude says so and offers later or your computer.
+- Free: cleaning has no daily limit. The voice change and cloning use free Hugging Face Spaces with a small daily allowance; when it runs out, Claude says so and offers later or your computer.
 - Every AI voice gets the platform's AI label, and Claude checks the consent record before posting.

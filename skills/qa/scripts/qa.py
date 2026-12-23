@@ -303,7 +303,7 @@ def main():
             add("ACC-4", "accessibility", "warn", "Video with speech has no captions recorded", "run the captions skill, or record why they are skipped")
     v = blocks.get("voiceover") or {}
     if v.get("draft_voice"):
-        add("LIC-3", "licenses", "fail", "Narration uses the espeak draft voice", "regenerate with a Piper voice or the user's own recording")
+        add("LIC-3", "licenses", "fail", "Narration uses the espeak draft voice", "make it again with a narrator (voiceover.py say --voice man) or the user's own recording")
 
     # SPK-1: every scripted line was heard and compared with the script before it went on the video
     scripted = bool(blocks.get("voiceover")) or bool(blocks.get("script")) and speech
@@ -436,7 +436,7 @@ def main():
         nc_ai += [str(i.get("photo", "?")) for i in ai_imgs if re.search(r"non-?commercial", str(i.get("photo_license", "")), re.I)]
         if nc_ai and commercial:
             add("AI-3", "licensing", "fail", "AI media from a non-commercial model in a commercial post: " + ", ".join(nc_ai),
-                "regenerate with FLUX.1 schnell, Qwen-Image or Wan 2.2 (Apache-2.0) or a paid tool; for a free Fish Audio voice, use a paid Fish plan (FISH_PLAN=paid) or another voice route")
+                "regenerate with FLUX.1 schnell, Qwen-Image or Wan 2.2 (Apache-2.0) or a paid tool; for a free Fish Audio voice, use a paid Fish plan (FISH_PLAN=paid) or another voice route; for a Piper voice, a narrator (voiceover.py say --voice man) or the user's own voice")
         # cloned voices and characters: a consent record must travel with the file
         cloned = [r for r in ai_recs if r.get("route") in ("fish", "elevenlabs", "chatterbox-space", "chatterbox-local", "seed-vc", "chatterbox-vc",
                                                             "qwen-edit", "leaptalk", "still-motion", "wan") and ("voice_sample" in r or "target_voice" in r or "reference" in r or "image" in r)]

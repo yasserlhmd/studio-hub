@@ -6,7 +6,7 @@ Content Studio is a Claude plugin: a folder of skills (`skills/<name>/SKILL.md`)
 
 - **Brain:** Claude, following the skills.
 - **Memory:** the Studio Hub, an artifact page with a small database.
-- **Hands:** free command-line tools (Playwright, FFmpeg, faster-whisper, rembg, Piper).
+- **Hands:** free command-line tools (Playwright, FFmpeg, faster-whisper, rembg, sherpa-onnx).
 
 ## Process map (BPMN summary)
 
@@ -92,6 +92,7 @@ Brief status flow: `draft -> confirmed -> scripting -> producing -> in_qa -> awa
 | `analytics/scripts/hooks.py` | Hook style memory: which styles win for a brand |
 | `captions/scripts/captions.py` | Transcribe, fix, SRT, styled ASS, burn |
 | `clipper/scripts/clip.py` | Transcript plan, cut, reframe, caption, sheet |
+| `voiceover/scripts/narrators.py` | Narrator voices, previews to pick from, noise and music removal |
 | `voiceover/scripts/voiceover.py` | Narration, line timings, slides video, music ducking |
 | `ai-media/scripts/ai_media.py` | Free-first AI images (Cloudflare, Hugging Face, Pollinations), motion from stills, AI clips (Wan 2.2), records for QA |
 | `shotlist/scripts/footage_check.py` | Clip checks: resolution, loudness, clipping |

@@ -31,7 +31,9 @@ Never clone a public figure, a celebrity, a voice actor's work, or anyone who ha
 - Words the speech model heard differently are listed as **suggestions**. Many are recognition mistakes, not pronunciation. Show the user at most 8, in a short table (script word / heard), and add only the ones they confirm: `note --profile ID --add "قال=گال"`. Confirmed notes are written into future scripts so a voice model says them the dialect way.
 - `coverage` under 0.9 means lines were skipped: list `not_said` and ask for those lines only, then `splice` them in.
 
-## Step 3: choose the voice (say these three options plainly)
+## Step 3: use the voice they chose
+
+The choice itself is asked once, in `voiceover` step 1, and saved as `voice.choice`. If it is missing, ask there. Commands:
 
 Whatever the route, every generated or recorded voice gets the speech check before it goes on a video: `../captions/scripts/speech_check.py check vo.wav --script new-script.txt`. Wrong words go back into the pronunciation notes as respellings, and the line is made again.
 
@@ -48,7 +50,8 @@ Then hand the audio to `voiceover` (slide timing, music ducking) or to productio
 
 ## Free routes and limits
 
-- `clean`: FFmpeg only, offline, unlimited.
+- `clean`: removes background noise and music (DPDFNet, Apache-2.0, `pip install sherpa-onnx numpy` and one 11 MB download from GitHub), then levels the voice; unlimited, nothing generated. A clean recording is left alone. The result gives `voice_over_background_db` before and after; if it has `advice`, the background was loud: caption from the original, listen for lost words, and offer a new take of those lines. With `note`, only a light filter ran: say so.
+- For a video, clean its sound and put it back: `clean clip.mp4 --out vo.wav`, then `../voiceover/scripts/voiceover.py mux --video clip.mp4 --audio vo.wav --out clean.mp4`.
 - `convert`: X-VC (MIT), then MeanVC2 (Apache-2.0) on free Hugging Face Spaces, then Seed-VC (GPL-3.0 code), then Kaggle, then Chatterbox VC (MIT) on the user's computer.
 - `say`: Chatterbox Multilingual (MIT, Arabic, zero-shot cloning; outputs carry an inaudible watermark) on a free Space, then the same model on the user's computer (`pip install chatterbox-tts "setuptools<81"`; needs about 6 GB of memory, so the script skips it on smaller machines rather than run for hours).
 - Free Spaces share a small daily GPU allowance. When it runs out, the script says so: offer to try later, to use the user's computer, or to keep the user's own cleaned voice. A free Hugging Face token (set on their computer, never pasted in chat) gives more.

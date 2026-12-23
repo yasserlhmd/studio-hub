@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.59.0: better voices, and voices without the noise
+
+- Four new free narrators, two men and two women, for Arabic and English. They read Gulf words much more clearly than the old voice, shops may use them, and they load in a phone chat because nothing comes from Hugging Face. The Arabic accent is neutral.
+- Arabic is now written for the voice before it is read: Claude adds every short vowel in your dialect and spells out numbers, while your captions stay as you wrote them. In our listening test this halved the misread vowels, and چ گ ڤ پ are now said as themselves. A line without its vowels is stopped before it reaches the voice.
+- One place to choose the voice: your own, a narrator (you hear four samples), another voice with your pronunciation, or your clone. Claude remembers it until you say "change the voice".
+- Voice cleanup now removes background noise and music instead of softening them, no longer muffles the voice, leaves a clean recording alone, and says when the background was so loud that a word may be lost.
+- Every synthetic voice carries its record, so the quality check asks for the AI label and keeps voices with unclear licences out of selling posts.
+- A release now waits for every test to pass.
+
 ## 0.57.1: posted means seen live, and honest help pages
 
 - After posting, Claude now reads each post back: it must be public, finished processing and carry its caption. A YouTube upload that never finished, or a TikTok draft nobody published, is no longer counted as posted; you hear which channel needs you.

@@ -28,7 +28,7 @@ Yes, free first, with no GPU needed. It uses free shared services (Hugging Face,
 No. Posting goes through a connector you already use in Claude, after a one-time yes, and scheduled tasks run in Claude's cloud. Without a connector you get a post pack and a reminder.
 
 **Can I use the synthetic voice for my business?**
-The free Arabic and English voices come from datasets whose licences do not clearly allow commercial use. For a business account, use your own voice; synthetic voices are fine for personal accounts and drafts.
+Yes. The four narrators (two men, two women, Arabic and English) may be used by businesses, as long as the post says the voice is AI. Their Arabic is neutral, with no Gulf accent, so your own voice is still best for a local audience. If only the backup voice can load, Claude keeps it to drafts and non-selling posts.
 
 **Can it help with influencer collabs?**
 Yes: a partner brief, a ready message, consent text, disclosure rules and a checklist. Some countries license social media advertising (Kuwait did in 2026, for example); Content Studio reminds you to check your country's rules before paid work.

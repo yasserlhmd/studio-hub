@@ -307,22 +307,35 @@ def mouth_track(env, secs, fps, text):
 
 
 def speak(text, voice, out):
-    """A line's audio from a free voice. voice = {"engine": "piper|espeak", "voice": "ar_JO-kareem-medium", "pitch": 1.0, "speed": 1.0}.
-    Piper (natural, offline; fetched from Hugging Face or its GitHub mirror) first, espeak-ng draft voice as the fallback.
+    """A line's audio from a free voice. voice = {"voice": "man|man-deep|woman|woman-quick", "pitch": 1.0, "speed": 1.0}.
+    A narrator (voiceover/scripts/narrators.py) first, then Piper, then the espeak-ng draft voice. "engine": "piper|espeak" skips ahead.
     `pitch` above 1 raises the voice (a second host from the same model); for espeak, pitch is 0 to 99."""
     v = dict(voice or {})
     out = Path(out)
-    engine = v.get("engine") or ("espeak" if str(v.get("voice", "")).startswith("mb-") else "piper")
-    if engine == "piper":
+    engine = v.get("engine") or ("espeak" if str(v.get("voice", "")).startswith("mb-") else "auto")
+    if engine != "espeak":
         try:
             import sys
             sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "voiceover" / "scripts"))
             import voiceover
             raw = out.with_suffix(".raw.wav")
-            voiceover.synth_piper(str(text), v.get("voice", "ar_JO-kareem-medium"), raw, float(v.get("speed", 1.0)))
+            todo = voiceover.narrators.check_text(str(text))
+            if todo:
+                print(f"note: this line will be misread, give it a `say`: {'; '.join(todo)}", flush=True)
+            name = v.get("voice") or (voiceover.narrators.DEFAULT if engine != "piper" else "ar_JO-kareem-medium")
+            lang = "ar" if ARABIC.search(str(text)) else "en"
+            errors = []
+            for kind in ([engine] if engine != "auto" else ["narrator", "piper"] if name in voiceover.narrators.NARRATORS else ["piper"]):
+                try:
+                    voiceover.speak_lines([str(text)], name, lang, [raw], float(v.get("speed", 1.0)), kind)
+                    break
+                except Exception as e:
+                    errors.append(str(e)[:80])
+            else:
+                raise RuntimeError("; ".join(errors))
             f = float(v.get("pitch", 1.0) or 1.0)
             if abs(f - 1.0) > 0.01:
-                filt = f"rubberband=pitch={f:.3f}:formant=shifted" if _has_filter("rubberband") else f"asetrate=22050*{f:.3f},aresample=22050,atempo={1 / f:.3f}"
+                filt = f"rubberband=pitch={f:.3f}:formant=shifted" if _has_filter("rubberband") else f"aresample=44100,asetrate=44100*{f:.3f},aresample=44100,atempo={1 / f:.3f}"
                 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", filt, str(out)], check=True)
             else:
                 raw.replace(out)
@@ -332,7 +345,7 @@ def speak(text, voice, out):
             v = {"voice": "mb-ar1" if ARABIC.search(str(text)) else "en", "pitch": 50, "speed": 150}
     exe = shutil.which("espeak-ng") or shutil.which("espeak")
     if not exe:
-        raise SystemExit("no voice engine: give each line an audio file, or install piper-tts or espeak-ng")
+        raise SystemExit("no voice engine: give each line an audio file, or install sherpa-onnx, piper-tts or espeak-ng")
     p = v.get("pitch", 50)
     p = int(p * 50) if isinstance(p, float) and p < 3 else int(p)
     cmd = [exe, "-v", str(v.get("voice", "ar")), "-s", str(int(v.get("speed", 150) if v.get("speed", 150) > 3 else 150)), "-p", str(p), "-w", str(out), str(text)]

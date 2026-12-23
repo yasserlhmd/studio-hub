@@ -27,7 +27,8 @@ PKGS = [  # (import name, pip name, what for, required)
     ("faster_whisper", "faster-whisper", "captions from speech", False),
     ("rembg", "rembg[cpu]", "photo cutouts", False),
     ("cv2", "opencv-python-headless", "face-following crops", False),
-    ("piper", "piper-tts", "offline voiceover", False),
+    ("sherpa_onnx", "sherpa-onnx", "narrator voices, noise and music removal", False),
+    ("piper", "piper-tts", "backup offline voiceover", False),
     ("gradio_client", "gradio_client", "free AI images and video", False),
     ("yt_dlp", "yt-dlp", "read public social posts to remix", False),
     ("kaggle", "kaggle", "free Kaggle GPU for voice clone, lip sync, images", False),
@@ -182,6 +183,12 @@ def models():
         print("cutout model (isnet-general-use, about 180 MB)...")
         from rembg import new_session
         new_session("isnet-general-use")
+    if has("sherpa_onnx"):
+        sys.path.insert(0, str(ROOT / "skills" / "voiceover" / "scripts"))
+        import narrators
+        for kind, what in (("tts", "narrator voices, 129 MB"), ("denoise", "noise and music removal, 11 MB")):
+            print(f"{what}...")
+            narrators.ensure(kind)
     if has("piper"):
         sys.path.insert(0, str(ROOT / "skills" / "voiceover" / "scripts"))
         import voiceover

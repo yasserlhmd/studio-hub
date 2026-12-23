@@ -16,7 +16,7 @@ the script (teleprompter). The recording is the source of truth for pronunciatio
   voicelab.py status
 
 Routes, free first:
-  clean            FFmpeg only. Offline, unlimited.
+  clean            Removes background noise and music (sherpa-onnx, a one-time 11 MB download), then FFmpeg levelling. Unlimited.
   learn            faster-whisper (MIT) in the workspace or on your computer, then script-guided alignment.
   convert          Seed-VC on a free Hugging Face Space (GPL-3.0 code) > Chatterbox VC (MIT) on your computer.
   say              Chatterbox Multilingual (MIT, Arabic, zero-shot cloning, watermarked output) on a free
@@ -38,10 +38,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "captions" / "scripts"))
 import captions  # noqa: E402
+sys.path.insert(0, str(HERE.parents[1] / "voiceover" / "scripts"))
+import narrators  # noqa: E402
 
 STORE = Path(os.environ.get("CS_VOICES", Path.home() / ".content-studio" / "voices"))
 ROUTES = {
-    "clean": {"model": "FFmpeg filters", "licence": "your own recording"},
+    "clean": {"model": "DPDFNet noise removal (Apache-2.0) and FFmpeg filters", "licence": "your own recording"},
+    "clean-basic": {"model": "FFmpeg filters", "licence": "your own recording"},
     "x-vc": {"space": "hugging-apps/x-vc-voice-conversion", "model": "X-VC", "licence": "MIT; Hugging Face Spaces terms", "mcp": True},
     "meanvc2": {"space": "hugging-apps/meanvc2-voice-conversion", "model": "MeanVC2", "licence": "Apache-2.0; Hugging Face Spaces terms", "mcp": True},
     "seed-vc": {"space": "Plachta/Seed-VC", "model": "Seed-VC", "licence": "Seed-VC code GPL-3.0; Hugging Face Spaces terms", "mcp": False},
@@ -114,16 +117,25 @@ def get_consent(profile):
 
 # ---------------------------------------------------------------- clean
 def clean(src, out, lufs=-16):
-    """Same voice, cleaner: rumble cut, gentle noise reduction, de-ess, compression, loudness for phones."""
-    chain = ("highpass=f=80,lowpass=f=12000,afftdn=nf=-25,"
-             "deesser=i=0.4,acompressor=threshold=-20dB:ratio=3:attack=10:release=120:makeup=2,"
-             f"loudnorm=I={lufs}:TP=-1.5:LRA=9")
-    ff("-i", src, "-vn", "-af", chain, "-ar", "48000", "-ac", "1", out)
-    record(out, ai_generated=False, route="clean", source=str(src), **ROUTES["clean"])
+    """Same voice, cleaner: background noise and music removed, rumble cut, softer s sounds, even loudness for phones.
+    Without the noise model here, a light FFmpeg noise filter does what it can, and the result says so."""
+    tmp = Path(tempfile.mkdtemp())
+    info = {}
+    try:
+        info = narrators.denoise(src, tmp / "voice.wav")
+        route, first = "clean", tmp / "voice.wav"
+    except narrators.Unavailable as e:
+        route, first = "clean-basic", src
+        info = {"changed": True, "note": f"noise and music removal unavailable here ({e}); light filter only"}
+    chain = ("highpass=f=70," + ("afftdn=nr=10:nf=-35," if route == "clean-basic" else "")
+             + "deesser=i=0.2,acompressor=threshold=-20dB:ratio=2.5:attack=10:release=120:makeup=2,"
+             + f"loudnorm=I={lufs}:TP=-1.5:LRA=9")
+    ff("-i", first, "-vn", "-af", chain, "-ar", "48000", "-ac", "1", out)
+    shutil.rmtree(tmp, ignore_errors=True)
+    record(out, ai_generated=False, route=route, source=str(src), cleanup=info, **ROUTES[route])
     return out
 
 
-# ---------------------------------------------------------------- learn
 def best_sample(words, src, out, target=(10.0, 20.0)):
     """Pick the cleanest continuous stretch (high confidence, few gaps) of 10 to 20 s as the voice sample."""
     ws = [w for w in words if w.get("end", 0) > w.get("start", 0)]
@@ -627,7 +639,8 @@ def main(argv=None):
         if a.cmd == "consent":
             res = set_consent(a.profile, a.name, a.relation, a.note)
         elif a.cmd == "clean":
-            res = {"out": clean(a.src, a.out)}
+            clean(a.src, a.out)
+            res = {"out": a.out, **json.loads(Path(str(a.out) + ".ai.json").read_text(encoding="utf-8"))["cleanup"]}
         elif a.cmd == "learn":
             words = json.loads(Path(a.words).read_text()) if a.words else None
             res = learn(a.src, a.script, a.profile, a.lang, a.model, _words=words)

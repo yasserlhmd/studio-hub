@@ -19,7 +19,11 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | OpenCV (opencv-python-headless) | Face position for vertical crops | Apache-2.0 (face cascade: OpenCV licence) |
 | rembg (+ onnxruntime) | Background removal | MIT |
 | rembg models (isnet-general-use, u2net family) | Segmentation weights | See each model's source; general-use models are published for free use |
-| piper-tts | Offline narration | GPL-3.0 (v1.3 and later); installed separately, not bundled |
+| numpy | Audio arrays for the voices | BSD-3-Clause |
+| sherpa-onnx | Runs the narrator voices and noise removal on the processor | Apache-2.0; installed separately |
+| Supertonic 3 | Narrator voices (Arabic, English and more) | OpenRAIL-M: business use allowed; say the voice is AI; no impersonation or medical advice |
+| DPDFNet | Removing background noise and music from a voice | Apache-2.0 |
+| piper-tts | Backup offline narration | GPL-3.0 (v1.3 and later); installed separately, not bundled |
 | Piper voices | Voice weights | Varies per voice; several training datasets do not clearly allow commercial use. Check the MODEL_CARD |
 | espeak-ng | Draft narration fallback (robotic, never for posting) | GPL-3.0 |
 | Openverse, Wikimedia Commons | Finding openly licensed photos and sounds | Each file keeps its own licence (CC0, Public Domain, CC BY, CC BY-SA by default); credits recorded |

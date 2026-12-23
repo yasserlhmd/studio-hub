@@ -57,11 +57,22 @@ def test_merge_notes_skips_same_words():
 
 
 @needs_ffmpeg
+def test_clean_says_when_only_the_light_filter_ran(tmp_path, monkeypatch):
+    def gone(*a):
+        raise vl.narrators.Unavailable("no model")
+    monkeypatch.setattr(vl.narrators, "denoise", gone)
+    out = vl.clean(tone(tmp_path / "take.wav"), tmp_path / "clean.wav")
+    rec = json.loads(Path(str(out) + ".ai.json").read_text())
+    assert rec["route"] == "clean-basic" and "light filter only" in rec["cleanup"]["note"]
+
+
+@needs_ffmpeg
 def test_clean_and_splice(tmp_path):
     src = tone(tmp_path / "take.wav")
     out = vl.clean(src, tmp_path / "clean.wav")
     assert vl.duration(out) == pytest.approx(12, abs=0.3)
-    assert json.loads(Path(str(out) + ".ai.json").read_text())["ai_generated"] is False
+    rec = json.loads(Path(str(out) + ".ai.json").read_text())
+    assert rec["ai_generated"] is False and rec["route"] in ("clean", "clean-basic")
     patch = tone(tmp_path / "patch.wav", 1.5, 440)
     fixed = vl.splice(out, "3.0-4.0", patch, tmp_path / "fixed.wav")
     assert vl.duration(fixed) == pytest.approx(12.5, abs=0.3)

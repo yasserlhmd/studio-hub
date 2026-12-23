@@ -203,7 +203,7 @@ python3 install/check.py                     # what is ready
 python3 install/check.py --json              # the same, for Claude (also tests which download sites are reachable)
 ```
 
-First-use downloads: speech model `small` about 500 MB (`medium`, better for dialects, about 1.5 GB); cutout model about 180 MB; each voice about 60 MB; lottie-web about 1 MB.
+First-use downloads: speech model `small` about 500 MB (`medium`, better for dialects, about 1.5 GB); cutout model about 180 MB; narrator voices 129 MB; noise removal 11 MB; each backup voice about 60 MB; lottie-web about 1 MB.
 
 ### 12.5 Try the tools
 

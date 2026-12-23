@@ -11,7 +11,8 @@ Content Studio only uses free tools. Some free tools have small daily limits. Th
 | Character in new pictures | Same Hugging Face limit | FLUX.2 klein 4B (Apache-2.0) on your Kaggle GPU, after the Space | Built 0.27 |
 | Arabic captions | Small local model misspells dialect | Large Whisper on Groq (free key), Kaggle, or the script you read | Built 0.26 |
 | Dialect spelling | Few open dialect recordings | Teleprompter script spelling; Cohere Transcribe Arabic on Kaggle | Built 0.26 |
-| Gulf narrator voice | Free offline voices have no Gulf accent | Clone your own voice (with consent) on Kaggle, or record and change the voice | Built 0.26 |
+| Gulf narrator voice | The free narrators read Gulf words clearly, in a neutral accent; a vowel or a doubled letter can still be off, so listen once | Clone your own voice (with consent) on Kaggle, or record and change the voice | Built 0.26 |
+| Music or noise behind a recorded voice | Older cleanup only softened it and muffled the voice | DPDFNet removes it on any machine; with very loud music a word can suffer, so record that line again | Built 0.59 |
 | Remixing a social post | Instagram, TikTok, X and others block simple fetching | yt-dlp (free) reads public posts: caption, creator, date, numbers, video. Screenshots only when it can't | Built 0.27 |
 | TikTok posting | Unaudited apps post privately | Send to your TikTok inbox as a draft; you post it publicly in one tap and paste the caption. Buffer's free plan publishes TikTok videos publicly with no app of your own | Drafts built 0.27; Buffer route not tested here yet |
 | Model downloads in a cloud chat | huggingface.co may not be on Claude's allowed list | Groq captions need no download; the setup check names the blocked hosts and the free key that avoids each | Built 0.27 |

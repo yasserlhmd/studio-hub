@@ -1,27 +1,33 @@
 #!/usr/bin/env python3
 """Content Studio voiceover: free offline narration for faceless and animated videos.
 
-  voices                                   list known voices and which are installed
-  say  --lines lines.json|--text "..." --voice ar_JO-kareem-medium --out vo.wav [--speed 1.0] [--gap 0.35]
-       lines.json: ["line 1", "line 2", ...] or [{"text": "...", "pause": 0.5}]
+  voices                                   the narrators to choose from, then the older voices
+  say  --lines lines.json|--text "..." --out vo.wav [--voice man|man-deep|woman|woman-quick] [--speed 1.0] [--gap 0.35] [--as-is]
+       lines.json: ["line 1", "line 2", ...] or [{"text": "...", "say": "...", "pause": 0.5}]
+       `text` is what the captions show. `say` is what the voice reads: for Arabic, the same words with their
+       short vowels (references/arabic-lines.md). Arabic without them is refused; --as-is makes a rough draft.
        Writes vo.wav (loudness -16 LUFS) and vo.timings.json (start/end per line, plus words.json
        for captions with evenly spread word timings inside each line).
   slides --frames f1.png f2.png ... --timings vo.timings.json --audio vo.wav --out reel.mp4 [--music bed.mp3]
        One frame per line, each shown for its line's duration, narration on top, optional music ducked.
   mux  --video in.mp4 --audio vo.wav --out out.mp4 [--music bed.mp3]   (narration over an existing video)
 
-Engines: Piper (piper-tts, GPL-3.0 since v1.3; installed by the user, not bundled). Voices download once
-from the rhasspy/piper-voices collection; their training-data licences vary and several do not clearly allow
-commercial use (see each MODEL_CARD). Fallback: espeak-ng (GPL-3.0, robotic, drafts only).
+Voices, best first: a narrator from narrators.py (sherpa-onnx, business use allowed); then Piper (piper-tts,
+GPL-3.0 since v1.3, installed separately), whose voices do not clearly allow commercial use (see each MODEL_CARD);
+then espeak-ng (GPL-3.0, robotic, drafts only). Every synthetic voice gets vo.wav.ai.json for the AI label.
 """
 import argparse
 import json
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 import wave
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import narrators  # noqa: E402
 
 VOICES_DIR = Path.home() / ".cache" / "content-studio" / "voices"
 HF = "https://huggingface.co/rhasspy/piper-voices/resolve/main/{lang}/{loc}/{name}/{q}/{voice}.onnx"
@@ -123,7 +129,7 @@ def synth_piper(text, voice, out_wav, speed=1.0):
 def synth_espeak(text, voice, out_wav, speed=1.0):
     exe = shutil.which("espeak-ng") or shutil.which("espeak")
     if not exe:
-        raise RuntimeError("No voice engine: install piper-tts (pip) or espeak-ng")
+        raise RuntimeError("No voice engine: install sherpa-onnx (pip), piper-tts (pip) or espeak-ng")
     lang = "ar" if voice.startswith("ar") else "en"
     run([exe, "-v", lang, "-s", str(int(150 * speed)), text, "-w", str(out_wav)])
 
@@ -132,29 +138,59 @@ def duration(path):
     return float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]).strip())
 
 
-def say(lines, voice, out, speed=1.0, gap=0.35, engine="auto"):
+FALLBACK = {"ar": "ar_JO-kareem-medium", "en": "en_US-lessac-medium"}
+RECORDS = {  # what goes in vo.wav.ai.json: QA asks for the AI label, and keeps unclear licences out of selling posts
+    "narrator": {"model": "Supertonic 3", "licence": narrators.LICENCE, "commercial_ok": True},
+    "piper": {"model": "Piper voice", "licence": "varies by voice, business use not clearly allowed: see its MODEL_CARD", "commercial_ok": False},
+    "espeak": {"model": "espeak-ng", "licence": "GPL-3.0, draft voice, never for posting", "commercial_ok": False},
+}
+
+
+def speak_lines(texts, voice, lang, files, speed=1.0, engine="auto"):
+    """The whole narration in one voice: when a voice fails on any line, all lines are made again with the next one.
+    Returns (engine, voice) actually used."""
+    chosen = voice if voice in narrators.NARRATORS else None
+    piper = FALLBACK.get(lang, FALLBACK["en"]) if chosen else voice
+    chain = {"auto": (["narrator"] if chosen else []) + ["piper", "espeak"]}.get(engine, [engine])
+    names = {"narrator": chosen or narrators.DEFAULT, "piper": piper, "espeak": piper}
+    make = {"narrator": narrators.synth, "piper": synth_piper, "espeak": synth_espeak}
+    for i, e in enumerate(chain):
+        try:
+            for text, f in zip(texts, files):
+                make[e](text, names[e], f, speed)
+            return e, names[e]
+        except Exception as err:
+            if i == len(chain) - 1:
+                raise
+            print(f"note: {e} voice unavailable ({str(err)[:120]}); trying {chain[i + 1]}", file=sys.stderr)
+
+
+def not_ready(lines):
+    """Lines a voice would misread, with what to change in each one's `say`."""
+    out = []
+    for i, ln in enumerate(lines):
+        todo = narrators.check_text(said(ln))
+        if todo:
+            out.append({"line": i + 1, "say": said(ln), "fix": todo})
+    return out
+
+
+def said(ln):
+    return str((ln.get("say") or ln["text"]) if isinstance(ln, dict) else ln)
+
+
+def say(lines, voice=narrators.DEFAULT, out="vo.wav", speed=1.0, gap=0.35, engine="auto"):
     out = Path(out)
+    texts = [str(ln["text"] if isinstance(ln, dict) else ln) for ln in lines]
+    lang = narrators.language(" ".join(texts)) if voice in narrators.NARRATORS else voice[:2]
     tmp = out.parent / (out.stem + "_parts")
     tmp.mkdir(parents=True, exist_ok=True)
-    used, parts, timings, words, t = None, [], [], [], 0.0
+    raws = [tmp / f"{i:03}.wav" for i in range(len(texts))]
+    used, used_voice = speak_lines([said(ln) for ln in lines], voice, lang, raws, speed, engine)
+    parts, timings, words, t = [], [], [], 0.0
     for i, ln in enumerate(lines):
-        text = ln["text"] if isinstance(ln, dict) else str(ln)
+        text, raw = texts[i], raws[i]
         pause = float(ln.get("pause", gap)) if isinstance(ln, dict) else gap
-        raw = tmp / f"{i:03}.wav"
-        if engine in ("auto", "piper"):
-            try:
-                synth_piper(text, voice, raw, speed)
-                used = "piper"
-            except Exception as e:
-                if engine == "piper":
-                    raise
-                if used != "espeak":
-                    print(f"note: Piper unavailable ({str(e)[:120]}); using espeak-ng draft voice", file=sys.stderr)
-                synth_espeak(text, voice, raw, speed)
-                used = "espeak"
-        else:
-            synth_espeak(text, voice, raw, speed)
-            used = "espeak"
         norm = tmp / f"{i:03}n.wav"
         run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", f"silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,apad=pad_dur={pause}",
              "-ar", "48000", "-ac", "1", str(norm)])
@@ -171,10 +207,12 @@ def say(lines, voice, out, speed=1.0, gap=0.35, engine="auto"):
     cat = tmp / "cat.wav"
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(cat)])
     run(["ffmpeg", "-y", "-v", "error", "-i", str(cat), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", str(out)])
-    meta = {"engine": used, "voice": voice, "duration": round(t, 3), "lines": timings,
+    meta = {"engine": used, "voice": used_voice, "duration": round(t, 3), "lines": timings,
             "draft_voice": used == "espeak"}
+    Path(str(out) + ".ai.json").write_text(json.dumps({"ai_generated": True, "made": time.strftime("%Y-%m-%dT%H:%M:%S"), "file": out.name,
+                                                       "route": used, "voice": used_voice, **RECORDS[used]}, ensure_ascii=False, indent=1), encoding="utf-8")
     Path(str(out.with_suffix("")) + ".timings.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
-    Path(str(out.with_suffix("")) + ".words.json").write_text(json.dumps({"language": voice[:2], "segments": [{"start": 0, "end": t, "text": "", "words": words}]}, ensure_ascii=False, indent=1))
+    Path(str(out.with_suffix("")) + ".words.json").write_text(json.dumps({"language": lang, "segments": [{"start": 0, "end": t, "text": "", "words": words}]}, ensure_ascii=False, indent=1))
     shutil.rmtree(tmp, ignore_errors=True)
     return meta
 
@@ -225,17 +263,24 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("voices")
     s = sub.add_parser("say"); g = s.add_mutually_exclusive_group(required=True); g.add_argument("--lines"); g.add_argument("--text")
-    s.add_argument("--voice", default="ar_JO-kareem-medium"); s.add_argument("--out", required=True); s.add_argument("--speed", type=float, default=1.0)
-    s.add_argument("--gap", type=float, default=0.35); s.add_argument("--engine", default="auto", choices=["auto", "piper", "espeak"])
+    s.add_argument("--voice", default=narrators.DEFAULT); s.add_argument("--out", required=True); s.add_argument("--speed", type=float, default=1.0)
+    s.add_argument("--gap", type=float, default=0.35); s.add_argument("--engine", default="auto", choices=["auto", "narrator", "piper", "espeak"])
+    s.add_argument("--as-is", action="store_true", help="read Arabic without its short vowels: a rough draft, never for posting")
     sl = sub.add_parser("slides"); sl.add_argument("--frames", nargs="+", required=True); sl.add_argument("--timings", required=True); sl.add_argument("--audio", required=True)
     sl.add_argument("--out", required=True); sl.add_argument("--music")
     m = sub.add_parser("mux"); m.add_argument("--video", required=True); m.add_argument("--audio", required=True); m.add_argument("--out", required=True); m.add_argument("--music")
     x = ap.parse_args()
     if x.cmd == "voices":
+        for n, (_, about) in narrators.NARRATORS.items():
+            print(f"{n:24} {about + (' (default)' if n == narrators.DEFAULT else ''):32} {'installed' if narrators.installed() else 'downloads on first use'}")
         for v, d in KNOWN.items():
             print(f"{v:24} {d:32} {'installed' if voice_files(v)[0].exists() else 'downloads on first use'}")
     elif x.cmd == "say":
-        lines = json.loads(Path(x.lines).read_text()) if x.lines else [l for l in x.text.split("\n") if l.strip()]
+        lines = json.loads(Path(x.lines).read_text(encoding="utf-8")) if x.lines else [l for l in x.text.split("\n") if l.strip()]
+        todo = [] if x.as_is else not_ready(lines)
+        if todo:
+            print(json.dumps({"error": "these lines would be misread: write each one's `say` first (references/arabic-lines.md)", "lines": todo}, ensure_ascii=False, indent=1))
+            return 2
         meta = say(lines, x.voice, x.out, x.speed, x.gap, x.engine)
         print(json.dumps({k: meta[k] for k in ("engine", "voice", "duration", "draft_voice")}))
     elif x.cmd == "slides":
@@ -245,4 +290,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
