@@ -42,7 +42,7 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | Pixabay, Pexels | Free stock photos and video (free key) | Pixabay and Pexels licences: free use, credit appreciated, no resale as-is |
 | Freesound | Sound effects (free key) | Each sound keeps its CC licence (CC0, CC BY, CC BY-NC; NC kept out of business posts) |
 | Are.na | Inspiration references only, never posted | Each image belongs to its owner |
-| Chatterbox Multilingual and Chatterbox VC (Resemble AI) | Cloned voice for new scripts, voice conversion on a computer | MIT; outputs carry an inaudible watermark |
+| Chatterbox Multilingual and Chatterbox VC (Resemble AI) | A copy of the user's own voice for new scripts, voice conversion | MIT for code and model, business use allowed; outputs carry an inaudible watermark; installed separately |
 | X-VC, MeanVC2 | Another voice with the same pronunciation, on free Spaces | MIT, Apache-2.0 |
 | Seed-VC | Voice change backup on a free Space | GPL-3.0 code (used as a hosted Space, not bundled) |
 | Bayan Arabic TTS | Arabic narrator voice on a free Space, then voice change | NVIDIA open model licence (see its model card) |

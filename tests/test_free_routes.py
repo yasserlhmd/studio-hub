@@ -179,7 +179,8 @@ def test_split_lines_keeps_sentences():
 def test_voicelab_falls_back_to_kaggle_for_whole_script(tmp_path, monkeypatch):
     sys.path.insert(0, str(ROOT / "skills" / "voice-lab" / "scripts"))
     import voicelab as V
-    monkeypatch.setattr(V, "get_consent", lambda p: {"name": "Me", "relation": "self", "date": "2026-12-05"})
+    monkeypatch.setattr(V, "get_consent", lambda p: {"name": "Me", "relation": "self", "date": "2026-12-05", "online": True})
+    (tmp_path / "v.wav").write_bytes(b"wav")
     monkeypatch.setattr(V, "load_notes", lambda p: {})
 
     def nope(*a):
@@ -191,6 +192,7 @@ def test_voicelab_falls_back_to_kaggle_for_whole_script(tmp_path, monkeypatch):
         Path(out).write_bytes(b"wav")
         return "chatterbox-kaggle"
     monkeypatch.setattr(V, "say_space", nope)
+    monkeypatch.setattr(V, "say_dialect", nope)
     monkeypatch.setattr(V, "say_local", nope)
     monkeypatch.setattr(V, "say_kaggle", fake_kaggle)
     monkeypatch.setattr(V, "record", lambda *a, **k: None)

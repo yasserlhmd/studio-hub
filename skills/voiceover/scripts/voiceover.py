@@ -21,6 +21,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 import wave
@@ -187,9 +188,21 @@ def say(lines, voice=narrators.DEFAULT, out="vo.wav", speed=1.0, gap=0.35, engin
     tmp.mkdir(parents=True, exist_ok=True)
     raws = [tmp / f"{i:03}.wav" for i in range(len(texts))]
     used, used_voice = speak_lines([said(ln) for ln in lines], voice, lang, raws, speed, engine)
+    meta = {"engine": used, "voice": used_voice, **join(raws, lines, out, gap, lang), "draft_voice": used == "espeak"}
+    Path(str(out) + ".ai.json").write_text(json.dumps({"ai_generated": True, "made": time.strftime("%Y-%m-%dT%H:%M:%S"), "file": out.name,
+                                                       "route": used, "voice": used_voice, **RECORDS[used]}, ensure_ascii=False, indent=1), encoding="utf-8")
+    Path(str(out.with_suffix("")) + ".timings.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    shutil.rmtree(tmp, ignore_errors=True)
+    return meta
+
+
+def join(raws, lines, out, gap=0.35, lang="ar"):
+    """One audio file from one recording per line, with the start and end of every line and word. The voice lab uses it too."""
+    out = Path(out)
+    tmp = Path(tempfile.mkdtemp())
     parts, timings, words, t = [], [], [], 0.0
-    for i, ln in enumerate(lines):
-        text, raw = texts[i], raws[i]
+    for i, (ln, raw) in enumerate(zip(lines, raws)):
+        text = str(ln["text"] if isinstance(ln, dict) else ln)
         pause = float(ln.get("pause", gap)) if isinstance(ln, dict) else gap
         norm = tmp / f"{i:03}n.wav"
         run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", f"silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,apad=pad_dur={pause}",
@@ -207,14 +220,9 @@ def say(lines, voice=narrators.DEFAULT, out="vo.wav", speed=1.0, gap=0.35, engin
     cat = tmp / "cat.wav"
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(cat)])
     run(["ffmpeg", "-y", "-v", "error", "-i", str(cat), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", str(out)])
-    meta = {"engine": used, "voice": used_voice, "duration": round(t, 3), "lines": timings,
-            "draft_voice": used == "espeak"}
-    Path(str(out) + ".ai.json").write_text(json.dumps({"ai_generated": True, "made": time.strftime("%Y-%m-%dT%H:%M:%S"), "file": out.name,
-                                                       "route": used, "voice": used_voice, **RECORDS[used]}, ensure_ascii=False, indent=1), encoding="utf-8")
-    Path(str(out.with_suffix("")) + ".timings.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     Path(str(out.with_suffix("")) + ".words.json").write_text(json.dumps({"language": lang, "segments": [{"start": 0, "end": t, "text": "", "words": words}]}, ensure_ascii=False, indent=1))
     shutil.rmtree(tmp, ignore_errors=True)
-    return meta
+    return {"duration": round(t, 3), "lines": timings}
 
 
 def audio_mix_args(music, voice_input_index, music_input_index):

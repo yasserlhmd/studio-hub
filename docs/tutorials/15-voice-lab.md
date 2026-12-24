@@ -20,15 +20,17 @@ Claude lines your reading up with the script. The captions come out spelled exac
 
 - **Keep my voice:** your reading, cleaned (noise and background music removed, phone-ready loudness). Best for dialect, and nothing is AI-made.
 - **Another voice, my pronunciation:** a different voice says exactly what you said, the way you said it. Good for a narrator voice, a character or privacy.
-- **My cloned voice, a new script:** next time, skip the recording. Your cloned voice reads a new script. It's very good for standard Arabic and close for dialect; Claude plays it for you first.
+- **A copy of my voice, any new script:** read a short text once, about half a minute, and from then on a copy of your voice reads your new scripts in your accent. Claude asks you first whether it's your own voice and whether you agree, and plays each narration for you.
 
 ## 4. Teach it your words
 
 After a reading, Claude may show a few words that sounded different from the script, for example "قال" said as "گال". Tap the ones that are really how you speak. Claude then writes those words that way in future scripts, so your cloned voice says them like you. Recognition mistakes are never saved without your yes.
 
-If one word comes out wrong in a cloned script, record just that word and Claude swaps it in.
+If one word comes out wrong, tell Claude which one. It remakes only that line and remembers the word. You can also record just that word and Claude swaps it in.
 
 ## Good to know
 
-- Free: cleaning has no daily limit. The voice change and cloning use free Hugging Face Spaces with a small daily allowance; when it runs out, Claude says so and offers later or your computer.
+- Free, and shops may use it. Half a minute in your copied voice takes about 3 minutes to make, and the first time also downloads the voice model.
+- Your recording stays private: it is used where Claude works and saved only in your own Studio Hub. It goes to a free online service only if Claude can't make the voice there and you say yes.
+- Don't want to record? Four ready voices are always there, two men and two women.
 - Every AI voice gets the platform's AI label, and Claude checks the consent record before posting.

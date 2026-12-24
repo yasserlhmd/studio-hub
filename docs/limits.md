@@ -6,12 +6,12 @@ Content Studio only uses free tools. Some free tools have small daily limits. Th
 
 | Area | Limit | Free fix | Status |
 |---|---|---|---|
-| Voice clone, voice change | Hugging Face gives 2 GPU minutes a day without an account | Your free account (5 minutes), then your free Kaggle GPU (about 30 hours a week), then your computer | Built 0.26 |
+| A copy of your own voice, voice change | About 6 minutes of work per minute of speech, 6 GB of memory, a 3.2 GB download once | Made where Claude works, nothing uploaded. If it can't run there and you agree to an upload: free Hugging Face (2 to 5 GPU minutes a day), then your free Kaggle GPU | Built 0.61 |
 | Talking character (lip sync) | Same Hugging Face limit; fallback was a moving still with no lip sync | LatentSync 1.5 (Apache-2.0) on your Kaggle GPU, after the Space | Built 0.27 |
 | Character in new pictures | Same Hugging Face limit | FLUX.2 klein 4B (Apache-2.0) on your Kaggle GPU, after the Space | Built 0.27 |
 | Arabic captions | Small local model misspells dialect | Large Whisper on Groq (free key), Kaggle, or the script you read | Built 0.26 |
 | Dialect spelling | Few open dialect recordings | Teleprompter script spelling; Cohere Transcribe Arabic on Kaggle | Built 0.26 |
-| Gulf narrator voice | The free narrators read Gulf words clearly, in a neutral accent; a vowel or a doubled letter can still be off, so listen once | Clone your own voice (with consent) on Kaggle, or record and change the voice | Built 0.26 |
+| Gulf narrator voice | The free narrators read Gulf words clearly, in a neutral accent; a vowel or a doubled letter can still be off, so listen once | Read once for half a minute and let a copy of your own voice read in your accent, or record the script yourself | Built 0.61 |
 | Music or noise behind a recorded voice | Older cleanup only softened it and muffled the voice | DPDFNet removes it on any machine; with very loud music a word can suffer, so record that line again | Built 0.59 |
 | Remixing a social post | Instagram, TikTok, X and others block simple fetching | yt-dlp (free) reads public posts: caption, creator, date, numbers, video. Screenshots only when it can't | Built 0.27 |
 | TikTok posting | Unaudited apps post privately | Send to your TikTok inbox as a draft; you post it publicly in one tap and paste the caption. Buffer's free plan publishes TikTok videos publicly with no app of your own | Drafts built 0.27; Buffer route not tested here yet |
@@ -80,7 +80,7 @@ python3 skills/production/scripts/gpu_kaggle.py talk face.mp4 --audio speech.wav
 python3 skills/production/scripts/gpu_kaggle.py image me.png --prompt "the same person at a cafe" --out work/image
 ```
 
-The voice and character labs try the Hugging Face Space first (fast), then Kaggle (a few minutes to start), then your own computer. Your inputs go to a private Kaggle dataset and the notebook is private.
+The character lab tries the Hugging Face Space first (fast), then Kaggle (a few minutes to start), then your own computer. The voice lab works where Claude works first, and goes online only after your yes. Your inputs go to a private Kaggle dataset and the notebook is private.
 
 ## Groq for captions
 

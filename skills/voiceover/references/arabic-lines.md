@@ -15,6 +15,7 @@ A voice model reads the vowels it sees and guesses the ones it doesn't. Measured
 | Latin names and abbreviations in Arabic letters | عرض AI | عَرْض إيه آي |
 | چ گ ڤ پ stay as they are; the script gives the voice a spelling it can say | گهوة | گَهْوَة |
 
+- **A copy of the user's own voice is the exception:** it takes the accent from their recording and reads plain text well. Leave its lines unmarked, write numbers as words, and mark only a word it misread.
 - The most common mistake is writing the grammar book's vowels on dialect words. Say each word aloud in the dialect first, then write what was said.
 - When the user has recorded themselves (voice lab), their recording is the reference for how a word sounds. If they say the reading is wrong but not where, ask for one short recording of the same lines, compare it word by word, fix every `say` that differs, and save the words in `voice.notes`. The dialect examples here come from a Kuwaiti reading; other dialects differ, so go by how that brand's people speak.
 - Keep ة as it is: ه is read as a breath.

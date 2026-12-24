@@ -1343,6 +1343,14 @@
      }
     },
     {
+     "id": "own_copy",
+     "tier": "free",
+     "name": "A copy of the user's own voice, made where Claude works (voicelab.py own, then say; nothing uploaded)",
+     "detect": {
+      "b": true
+     }
+    },
+    {
      "id": "own_clean",
      "tier": "free",
      "name": "The user's own cleaned reading",

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.61.0: narrate in your own voice, from one short reading
+
+- Read a short text once, about half a minute, and a copy of your voice reads every new script in your accent. Free, and shops may use it. Claude asks first whether the voice is yours and whether you agree.
+- Your recording stays private. It is no longer sent to free online services by default; that happens only if you say yes.
+- One wrong word no longer means a whole new narration: Claude remakes only that line and remembers the word.
+- The copied voice says چ and گ, no longer gets stuck on a line, and comes with line timings, so captions and slides follow it like any other voice.
+- Prefer not to record? The four ready voices are still there.
+
 ## 0.60.0: one record for every post
 
 - A post now has one record from idea to results. The board, the files and the brief used to be three lists that could disagree; now the files and the board follow the brief.
