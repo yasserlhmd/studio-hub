@@ -102,3 +102,28 @@ def test_judge_flags_unagreed_departures_and_length():
     d["approved_deviations"] = ["structure", "duration"]
     whats = " ".join(i["what"] for i in D.judge(m, d, speech={"lines": []}))
     assert "has not agreed" not in whats and "comparable videos run" not in whats
+
+
+def test_involvement_their_word_wins_and_habits_only_lead_to_an_offer():
+    inv = D.involvement
+    assert inv([], None, "cover") == {"mode": "ask", "why": "not known yet", "offer_to_stop_asking": False}
+    assert inv([], "decide", "cover")["mode"] == "decide"
+    assert [inv([], {"all": "decide", "cover": "ask"}, a)["mode"] for a in ("cover", "voice")] == ["ask", "decide"]
+    says = [{"kind": "involve", "area": "voice", "choice": c} for c in ("picked", "suggested", "you_decide", "suggested")]
+    got = inv(says, None, "voice")
+    assert got["mode"] == "ask" and got["offer_to_stop_asking"]
+    assert not inv(says[:3], None, "voice")["offer_to_stop_asking"] and not inv(says, None, "cover")["offer_to_stop_asking"]
+    assert not inv([{"kind": "involve", "area": "voice", "choice": "keep_asking"}] + says, None, "voice")["offer_to_stop_asking"]
+
+
+def test_do_it_for_me_asks_nothing_before_production(tmp_path):
+    brief = {"idea": "x", "direction": {"look": "neon", "structure": "reverse"}}
+    refs = [{"look": "clean", "structure": "tips", "hook": "question"}]
+    assert D.treatment(brief, [], refs=refs)["ask_before_production"]
+    t = D.treatment(brief, [], refs=refs, involve="decide")
+    assert t["ask_before_production"] == [] and set(t["approved_deviations"]) == {"look", "structure"}
+    les = tmp_path / "l.json"
+    for _ in range(3):
+        D.main(["lesson", "add", "--lessons", str(les), "--kind", "involve", "--area", "style", "--choice", "suggested"])
+    assert D.involvement(D.load_lessons(les), None, "style")["offer_to_stop_asking"]
+    D.main(["involve", "--lessons", str(les), "--setting", '{"style": "ask"}'])

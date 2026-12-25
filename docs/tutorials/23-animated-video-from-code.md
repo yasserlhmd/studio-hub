@@ -15,8 +15,17 @@ No camera, no AI generator, no paid app: Claude writes the animation as code and
    - **Bar chart**, **checklist**, **quote** with a highlighter sweep.
    - **Before and after** wipe, **logo** burst, **ticker** band, **call to action** with a pulsing button.
    - **Drawings:** any icon or a built-in shape draws itself in.
-4. You get a fast draft first, then the full video and a cover frame.
+   - **Tiles** that arrive one by one, and a **line between places** on a simple map.
+4. You get a page that plays the video on your phone before it is made. On it you can:
+   - tap a style and see it on your own words: big words, tiles, cut paper, documentary, 3D glass or hand drawn. The ones that fit your topic come first.
+   - change a word, make a scene longer or shorter, move it or remove it
+   - write anything else you want in your own words
+   Send or copy your changes, and Claude puts them in. When you like it, the full video and a cover frame are made, once.
 5. Add narration (your voice or a narrator) and each scene is timed to its line. Until then, a soft beat can sit under it.
+
+## "Ask me" or "do it all for me"
+
+Say **"ask me"** and Claude shows you two or three options, with one it suggests. Say **"do it all for me"** and it chooses, and you see the result. You can mix: "do it all, but ask me about covers". If you say nothing, it asks at first and learns from what you pick. Posting and spending always wait for you.
 
 ## Good to know
 

@@ -40,4 +40,14 @@ jobs:
           pip-audit -r /tmp/req.txt --progress-spinner off
       - name: Unit and end-to-end tests
         if: ${{ !cancelled() }}   # a flagged dependency still fails the run, but the tests report too
+        env:
+          PICTURES: ${{ runner.temp }}/pictures
         run: python -m pytest -q
+      - name: Keep the pictures of every look
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7
+          if-no-files-found: ignore

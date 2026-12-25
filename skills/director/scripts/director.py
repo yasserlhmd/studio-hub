@@ -7,6 +7,8 @@
   python director.py lesson add --lessons lessons.json --kind pronunciation --wrong "..." --right "..." [--respell "..."]
   python director.py lesson add --lessons lessons.json --kind ban --thing "glitch transition" --why "cheap for this brand"
   python director.py lesson list --lessons lessons.json
+  python director.py lesson add --lessons lessons.json --kind involve --area style --choice picked|suggested|you_decide|keep_asking
+  python director.py involve --lessons lessons.json [--setting ask|decide] [--area style]
 
 treatment: turns the brief into a direction sheet (intent, quality bar, pacing, look, motion, sound plan,
            pronunciations and bans learned before) that every worker follows.
@@ -82,7 +84,7 @@ def load_lessons(path):
 def add_lesson(path, lesson):
     items = load_lessons(path)
     key = (lesson.get("kind"), (lesson.get("wrong") or lesson.get("thing") or "").strip().lower())
-    if lesson.get("kind") != "taste":  # taste answers add up over time; the others replace an older copy
+    if lesson.get("kind") not in ("taste", "involve"):  # these answers add up over time; the others replace an older copy
         items = [x for x in items if (x.get("kind"), (x.get("wrong") or x.get("thing") or "").strip().lower()) != key]
     items.append(dict(lesson, added=time.strftime("%Y-%m-%d")))
     Path(path).write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -135,6 +137,32 @@ def appetite(lessons):
     return "expected"
 
 
+AREAS = ("style", "cover", "voice", "music", "colours", "script")
+
+
+def involvement(lessons, setting=None, area=None):
+    """How much this user wants to be asked. Their own words (setting) win: "ask", "decide", or a dict per area.
+    Without them it is learned from what they did with earlier choices: three times in a row "you decide" or our
+    suggestion means we may offer to stop asking; one pick of their own means keep asking."""
+    if area is None:
+        return {a: involvement(lessons, setting, a) for a in AREAS}
+    said = (setting.get(area) or setting.get("all")) if isinstance(setting, dict) else setting
+    if said in ("ask", "decide"):
+        return {"mode": said, "why": "they said so", "offer_to_stop_asking": False}
+    seen = [x.get("choice") for x in lessons or [] if x.get("kind") == "involve" and x.get("area") == area]
+    last = seen[-3:]
+    easy = len(last) == 3 and all(x in ("suggested", "you_decide") for x in last)
+    asked = "keep_asking" in seen
+    return {"mode": "ask", "why": "learned" if seen else "not known yet", "offer_to_stop_asking": easy and not asked}
+
+
+def setting(text):
+    """The profile's `involve` value from the command line: a word or a JSON object."""
+    if not text or not text.strip().startswith("{"):
+        return text or None
+    return json.loads(text)
+
+
 def deviations(brief_dir, conv, look, tone):
     """Where this plan differs from what most people expect. Big ones need the user's yes before production."""
     if not conv:
@@ -149,7 +177,7 @@ def deviations(brief_dir, conv, look, tone):
     return out
 
 
-def treatment(brief, lessons=(), bar=None, refs=None):
+def treatment(brief, lessons=(), bar=None, refs=None, involve=None):
     d = brief.get("direction") or {}
     tone = d.get("tone") or pick_tone(brief)
     bar = bar or d.get("bar") or ("client" if brief.get("profile_kind") == "client" else "hollywood")
@@ -162,7 +190,9 @@ def treatment(brief, lessons=(), bar=None, refs=None):
     conv = conventions(refs)
     app = appetite(lessons)
     devs = deviations(d, conv, look, tone)
-    ask = [x for x in devs if x["big"] and app != "bold"]
+    inv = involvement(lessons, involve)
+    hands_off = inv["style"]["mode"] == "decide"
+    ask = [x for x in devs if x["big"] and app != "bold" and not hands_off]
     experiment = d.get("experiment") or ("none: this user prefers the expected result" if app == "expected" and not d.get("experiment")
                                          else "one small new touch in a safe place (an opening line style or a transition), never the core")
     out = {
@@ -184,7 +214,8 @@ def treatment(brief, lessons=(), bar=None, refs=None):
         "arc": ARC,
         "rhythm": "vary shot lengths (long, short, short, long) instead of an even beat; cut on movement and on the beat",
         "cover": "a face looking toward the headline or product guides the eye to it; looking at the camera holds the eye on the face",
-        "conventions": conv, "appetite": app, "deviations": devs,
+        "conventions": conv, "appetite": app, "deviations": devs, "involvement": inv,
+        "approved_deviations": [x["area"] for x in devs] if hands_off else [],
         "ask_before_production": [f"Most videos like this use {x['usual']} for the {x['area']}; the plan is {x['plan']}. Keep the usual, or try it?" for x in ask],
         "experiment": experiment,
         "checks": ["speech check passed", "QA passed", "director review approved"],
@@ -367,6 +398,7 @@ def main(argv=None):
     t.add_argument("--lessons")
     t.add_argument("--bar", choices=sorted(BARS))
     t.add_argument("--refs", help="JSON list of comparable videos: title, url, source, duration, avg_shot, hook, look, music, structure")
+    t.add_argument("--involve", help="what the profile says: ask, decide, or JSON per area")
     t.add_argument("--out", required=True)
     r = sub.add_parser("review")
     r.add_argument("video")
@@ -374,17 +406,23 @@ def main(argv=None):
     for k in ("story", "speech", "qa", "lessons", "viral"):
         r.add_argument(f"--{k}")
     r.add_argument("--round", type=int, default=1)
+    iv = sub.add_parser("involve", help="ask this user, or decide for them?")
+    iv.add_argument("--lessons")
+    iv.add_argument("--setting", help='what the profile says: ask, decide, or JSON such as {"all": "decide", "cover": "ask"}')
+    iv.add_argument("--area", choices=AREAS)
     le = sub.add_parser("lesson")
     le.add_argument("action", choices=["add", "list"])
     le.add_argument("--lessons", required=True)
-    le.add_argument("--kind", choices=["pronunciation", "ban", "prefer", "taste"])
+    le.add_argument("--kind", choices=["pronunciation", "ban", "prefer", "taste", "involve"])
     for k in ("wrong", "right", "respell", "thing", "why", "area", "choice"):
         le.add_argument(f"--{k}")
     a = ap.parse_args(argv)
     rd = lambda p: json.loads(Path(p).read_text(encoding="utf-8")) if p else None  # noqa: E731
     if a.cmd == "treatment":
-        out = treatment(rd(a.brief), load_lessons(a.lessons), a.bar, rd(a.refs))
+        out = treatment(rd(a.brief), load_lessons(a.lessons), a.bar, rd(a.refs), setting(a.involve))
         Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif a.cmd == "involve":
+        out = involvement(load_lessons(a.lessons), setting(a.setting), a.area)
     elif a.cmd == "review":
         direction = rd(a.direction)
         lessons = load_lessons(a.lessons)

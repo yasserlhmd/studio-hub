@@ -3,6 +3,9 @@
 
   animate.py render story.json --out reel.mp4 [--html reel.html] [--audio vo.wav] [--timings vo.timings.json] [--beat 100]
                                [--still 1.5 --out cover.png] [--fps 30] [--draft]
+  animate.py looks --about "<topic>" [--used paper]   the looks that fit this content, best first
+  animate.py preview story.json --out preview.html [--audio vo.wav]   play and edit it on any phone, nothing rendered
+  animate.py apply story.json changes.txt --out story.json           put the edits from that page into the story
   animate.py scenes                      list scene types, styles, backgrounds and transitions
   animate.py example --out story.json    write a starter storyboard
 
@@ -13,6 +16,7 @@ page: open it in a browser to preview, publish it as a page, or render it again 
 no account, no Node build step.
 
 Storyboard: {"size": "1080x1920", "fps": 30, "theme": {"bg", "ink", "accent", "accent2", "font"},
+             "look": "clean|tiles|paper|docu|glass|doodle",
              "background": "solid|drift|grid|dots|grain", "transition": "fade|slide|wipe|zoom|none",
              "scenes": [{"type": "...", "seconds": 3, ...}]}
 """
@@ -23,13 +27,15 @@ import re
 import shutil
 import subprocess
 import tempfile
+from importlib import import_module as _im
 from pathlib import Path
 
 try:
     import anime_scene
+    import looks
 except ImportError:
-    from importlib import import_module as _im
     anime_scene = _im("skills.production.scripts.anime_scene")
+    looks = _im("skills.production.scripts.looks")
 try:
     from motion import _font_face, _ink_for, size_of
 except ImportError:  # imported as a module from elsewhere
@@ -48,6 +54,8 @@ SCENES = {
     "quote": "A quote with a highlighter sweep behind a phrase. Fields: text, highlight, by.",
     "split": "Before and after panels with a sliding wipe. Fields: before, after, before_label, after_label.",
     "logo": "Circle burst reveals a name and a line. Fields: name, line.",
+    "tiles": "Boxes that arrive one by one, the first one wide. Fields: title, tiles [{value, label}] (up to 5).",
+    "route": "A line travels between places on a drawn map (positions only, no country borders). Fields: title, points [{label, lat, lon}] or [{label, x, y}] with x and y from 0 to 100.",
     "ticker": "A moving band of repeated words over a headline. Fields: band, text.",
     "cta": "Call to action with a pulsing button and a nudging arrow. Fields: text, button.",
     "presenter": "A cartoon or anime presenter from the cast speaks to camera with lip sync, name tag and captions. Fields: speaker, text, audio (wav) or say (spoken text), title.",
@@ -384,84 +392,136 @@ def talk_html(sc, start, W, H, th, cast):
     return f'{title}<div class="caps">{caps}</div><div class="stage">{"".join(chars)}</div>', who
 
 
-def scene_html(sc, i, start, dur, W, H, th):
-    """One scene: markup with every animation delay counted from the start of the video."""
+def scene_html(sc, i, start, dur, W, H, th, n=1, title="", look="clean", every=False):
+    """One scene. Every animation counts from the start of the scene; data-at says when the scene itself starts,
+    so a scene can be moved or made longer without touching what is inside it."""
     k = sc.get("type", "kinetic")
-    d0 = start + 0.15
+    d0 = 0.15
     big = int(W * 0.11)
     if k == "kinetic":
         style = sc.get("style", "pop") if sc.get("style") in STYLES else "pop"
-        n = max(1, len(str(sc.get("text", "")).split()))
-        step = min(0.35, max(0.12, (dur * 0.6) / n))
-        body = f'<h1 dir="{_dir(sc.get("text"))}" class="kin" style="font-size:{big}px">{_words(sc.get("text"), sc.get("emphasis"), d0, step, style)}</h1>'
+        step = min(0.35, max(0.12, (dur * 0.6) / max(1, len(str(sc.get("text", "")).split()))))
+        body = f'<h1 data-f="text" dir="{_dir(sc.get("text"))}" class="kin" style="font-size:{big}px">{_words(sc.get("text"), sc.get("emphasis"), d0, step, style)}</h1>'
     elif k == "typewriter":
         txt = str(sc.get("text", ""))
         cps = float(sc.get("cps", 18))
         tdur = max(0.3, len(txt) / cps)
-        body = (f'<div class="twr" dir="{_dir(txt)}"><h1 class="tw" style="font-size:{int(big * 0.8)}px;--n:{len(txt)};animation:tw {tdur:.2f}s steps({max(1, len(txt))}) {d0:.2f}s both">'
+        body = (f'<div class="twr" dir="{_dir(txt)}"><h1 class="tw" data-f="text" style="font-size:{int(big * 0.8)}px;--n:{len(txt)};animation:tw {tdur:.2f}s steps({max(1, len(txt))}) {d0:.2f}s both">'
                 f'{_t(txt)}</h1><i class="cur" style="animation-delay:{d0:.2f}s"></i></div>')
     elif k == "scramble":
         txt = str(sc.get("text", ""))
         if ARABIC.search(txt):
-            return scene_html({**sc, "type": "kinetic", "style": "mask"}, i, start, dur, W, H, th)
-        body = (f'<h1 class="scr" style="font-size:{big}px" data-text="{_t(txt)}" data-start="{d0:.3f}" data-dur="{min(1.6, dur * 0.6):.3f}">'
+            return scene_html({**sc, "type": "kinetic", "style": "mask"}, i, start, dur, W, H, th, n, title, look, every)
+        body = (f'<h1 class="scr" data-f="text" style="font-size:{big}px" data-text="{_t(txt)}" data-start="{d0:.3f}" data-dur="{min(1.6, dur * 0.6):.3f}">'
                 f'{_t(txt)}</h1>')
     elif k == "counter":
         to, fr = int(sc.get("to", 100)), int(sc.get("from", 0))
         style = "arabic-indic" if sc.get("digits") == "arabic" else "decimal"
         body = (f'<div class="cnt" style="font-size:{int(W * 0.22)}px"><span>{_t(sc.get("prefix", ""))}</span>'
-                f'<b style="--a:{fr};--b:{to};--st:{style};animation:cnt {min(2.2, dur * 0.7):.2f}s cubic-bezier(.2,.7,.2,1) {d0:.2f}s both"></b>'
+                f'<b data-f="to" style="--a:{fr};--b:{to};--st:{style};animation:cnt {min(2.2, dur * 0.7):.2f}s cubic-bezier(.2,.7,.2,1) {d0:.2f}s both"></b>'
                 f'<span>{_t(sc.get("suffix", ""))}</span></div>'
-                f'<p class="lab rise" style="animation-delay:{d0 + 0.3:.2f}s" dir="{_dir(sc.get("label"))}">{_t(sc.get("label", ""))}</p>')
+                f'<p class="lab rise" data-f="label" style="animation-delay:{d0 + 0.3:.2f}s" dir="{_dir(sc.get("label"))}">{_t(sc.get("label", ""))}</p>')
     elif k == "bars":
         items = [x for x in sc.get("items", []) if isinstance(x, dict)][:6]
         mx = max([float(x.get("value", 0) or 0) for x in items] + [1])
         rows = "".join(
-            f'<div class="bar"><span dir="{_dir(x.get("label"))}">{_t(x.get("label", ""))}</span><i><u style="--w:{float(x.get("value", 0) or 0) / mx * 100:.1f}%;'
+            f'<div class="bar"><span data-f="items.{j}.label" dir="{_dir(x.get("label"))}">{_t(x.get("label", ""))}</span><i><u style="--w:{float(x.get("value", 0) or 0) / mx * 100:.1f}%;'
             f'animation-delay:{d0 + 0.3 + j * 0.18:.2f}s"></u></i><b class="rise" style="animation-delay:{d0 + 0.8 + j * 0.18:.2f}s">'
             f'{_t(x.get("value", ""))}{_t(sc.get("unit", ""))}</b></div>' for j, x in enumerate(items))
-        body = f'<h2 class="rise" style="animation-delay:{d0:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2><div class="bars">{rows}</div>'
+        body = f'<h2 class="rise" data-f="title" style="animation-delay:{d0:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2><div class="bars">{rows}</div>'
     elif k == "draw":
         svg = sc.get("svg") or SHAPES.get(sc.get("shape", "check"), SHAPES["check"])
         if not str(svg).lstrip().startswith("<") and Path(str(svg)).exists():
             svg = Path(str(svg)).read_text(encoding="utf-8")
         svg = re.sub(r"<script.*?</script>", "", str(svg), flags=re.S | re.I)
         body = (f'<div class="drw" style="width:{int(W * 0.5)}px;height:{int(W * 0.5)}px;--d0:{d0:.2f}s">{svg}</div>'
-                f'<p class="lab rise" style="animation-delay:{d0 + 1.1:.2f}s" dir="{_dir(sc.get("label"))}">{_t(sc.get("label", ""))}</p>')
+                f'<p class="lab rise" data-f="label" style="animation-delay:{d0 + 1.1:.2f}s" dir="{_dir(sc.get("label"))}">{_t(sc.get("label", ""))}</p>')
     elif k == "list":
         items = [str(x) for x in sc.get("items", [])][:6]
         step = min(0.6, max(0.25, (dur * 0.6) / max(1, len(items))))
-        rows = "".join(f'<li class="rise" style="animation-delay:{d0 + 0.4 + j * step:.2f}s" dir="{_dir(x)}"><i class="tick" style="animation-delay:{d0 + 0.55 + j * step:.2f}s"></i>{_t(x)}</li>'
+        rows = "".join(f'<li class="rise" style="animation-delay:{d0 + 0.4 + j * step:.2f}s" dir="{_dir(x)}"><i class="tick" style="animation-delay:{d0 + 0.55 + j * step:.2f}s"></i><span data-f="items.{j}">{_t(x)}</span></li>'
                        for j, x in enumerate(items))
-        body = f'<h2 class="rise" style="animation-delay:{d0:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2><ul class="lst">{rows}</ul>'
+        body = f'<h2 class="rise" data-f="title" style="animation-delay:{d0:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2><ul class="lst">{rows}</ul>'
     elif k == "quote":
         txt, hl = str(sc.get("text", "")), str(sc.get("highlight", ""))
         q = _t(txt)
         if hl and hl in txt:
             q = q.replace(_t(hl), f'<mark style="animation-delay:{d0 + 0.7:.2f}s">{_t(hl)}</mark>', 1)
-        body = (f'<blockquote class="rise" style="animation-delay:{d0:.2f}s;font-size:{int(big * 0.7)}px" dir="{_dir(txt)}">{q}</blockquote>'
-                f'<p class="lab rise" style="animation-delay:{d0 + 1.2:.2f}s">{_t(sc.get("by", ""))}</p>')
+        body = (f'<blockquote class="rise" data-f="text" style="animation-delay:{d0:.2f}s;font-size:{int(big * 0.7)}px" dir="{_dir(txt)}">{q}</blockquote>'
+                f'<p class="lab rise" data-f="by" style="animation-delay:{d0 + 1.2:.2f}s">{_t(sc.get("by", ""))}</p>')
     elif k == "split":
-        body = (f'<div class="spl"><div class="pa"><small>{_t(sc.get("before_label", "Before"))}</small><p dir="{_dir(sc.get("before"))}">{_t(sc.get("before", ""))}</p></div>'
-                f'<div class="pb" style="animation-delay:{d0 + 0.6:.2f}s"><small>{_t(sc.get("after_label", "After"))}</small><p dir="{_dir(sc.get("after"))}">{_t(sc.get("after", ""))}</p></div></div>')
+        body = (f'<div class="spl"><div class="pa"><small>{_t(sc.get("before_label", "Before"))}</small><p data-f="before" dir="{_dir(sc.get("before"))}">{_t(sc.get("before", ""))}</p></div>'
+                f'<div class="pb" style="animation-delay:{d0 + 0.6:.2f}s"><small>{_t(sc.get("after_label", "After"))}</small><p data-f="after" dir="{_dir(sc.get("after"))}">{_t(sc.get("after", ""))}</p></div></div>')
     elif k == "logo":
-        body = (f'<div class="burst" style="animation-delay:{d0:.2f}s"></div><h1 class="logo" style="font-size:{int(big * 1.1)}px;animation-delay:{d0 + 0.35:.2f}s" dir="{_dir(sc.get("name"))}">{_t(sc.get("name", ""))}</h1>'
-                f'<p class="lab rise" style="animation-delay:{d0 + 0.8:.2f}s" dir="{_dir(sc.get("line"))}">{_t(sc.get("line", ""))}</p>')
+        body = (f'<div class="burst" style="animation-delay:{d0:.2f}s"></div><h1 class="logo" data-f="name" style="font-size:{int(big * 1.1)}px;animation-delay:{d0 + 0.35:.2f}s" dir="{_dir(sc.get("name"))}">{_t(sc.get("name", ""))}</h1>'
+                f'<p class="lab rise" data-f="line" style="animation-delay:{d0 + 0.8:.2f}s" dir="{_dir(sc.get("line"))}">{_t(sc.get("line", ""))}</p>')
+    elif k == "tiles":
+        tiles = [x for x in sc.get("tiles", []) if isinstance(x, dict)][:5]
+        step = min(0.45, max(0.18, dur * 0.5 / max(1, len(tiles))))
+        cells = "".join(f'<div class="tl rise" style="animation-delay:{d0 + 0.3 + j * step:.2f}s" dir="{_dir(str(x.get("value", "")) + str(x.get("label", "")))}">'
+                        f'<b data-f="tiles.{j}.value">{_t(x.get("value", ""))}</b><span data-f="tiles.{j}.label">{_t(x.get("label", ""))}</span></div>' for j, x in enumerate(tiles))
+        body = f'<h2 class="rise" data-f="title" style="animation-delay:{d0:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2><div class="tls n{len(tiles)}">{cells}</div>'
+    elif k == "route":
+        body = route_html(sc, d0, dur, W, H)
     elif k == "ticker":
         band = (" " + _t(sc.get("band", "")) + " ✦") * 8
-        body = (f'<div class="tk"><div class="tkin" style="animation-duration:{max(4.0, dur * 1.6):.2f}s;animation-delay:{start:.2f}s">{band}{band}</div></div>'
-                f'<h1 class="kin" style="font-size:{big}px" dir="{_dir(sc.get("text"))}">{_words(sc.get("text"), [], d0 + 0.2, 0.18, "rise")}</h1>')
+        body = (f'<div class="tk"><div class="tkin" data-f="band" style="animation-duration:{max(4.0, dur * 1.6):.2f}s;animation-delay:0s">{band}{band}</div></div>'
+                f'<h1 class="kin" data-f="text" style="font-size:{big}px" dir="{_dir(sc.get("text"))}">{_words(sc.get("text"), [], d0 + 0.2, 0.18, "rise")}</h1>')
     elif k == "cta":
-        body = (f'<h1 class="kin" style="font-size:{int(big * 0.85)}px" dir="{_dir(sc.get("text"))}">{_words(sc.get("text"), [], d0, 0.16, "rise")}</h1>'
-                f'<div class="btn" style="animation-delay:{d0 + 0.6:.2f}s,{d0 + 1.2:.2f}s" dir="{_dir(sc.get("button"))}">{_t(sc.get("button", ""))}<span class="arw">→</span></div>')
+        body = (f'<h1 class="kin" data-f="text" style="font-size:{int(big * 0.85)}px" dir="{_dir(sc.get("text"))}">{_words(sc.get("text"), [], d0, 0.16, "rise")}</h1>'
+                f'<div class="btn" style="animation-delay:{d0 + 0.6:.2f}s,{d0 + 1.2:.2f}s" dir="{_dir(sc.get("button"))}"><span data-f="button">{_t(sc.get("button", ""))}</span><span class="arw">→</span></div>')
     elif k in ("presenter", "dialogue"):
-        body, _ = talk_html(sc, start, W, H, th, sc.get("_cast") or {})
+        body, _ = talk_html(sc, 0.0, W, H, th, sc.get("_cast") or {})
     else:
         raise SystemExit(f"unknown scene type {k}; choose from {', '.join(SCENES)}")
-    return f'<section class="sc" style="animation-delay:{start:.3f}s;animation-duration:{dur:.3f}s">{body}</section>'
+    plain = k in ("presenter", "dialogue")  # people and settings fill the frame: a look would cover them
+    if not plain and (every or look != "clean"):
+        main = next((sc[x] for x in ("text", "title", "label", "name", "after") if sc.get(x)), "")
+        body = f'<div class="lk" dir="{_dir(main)}">{body}</div>{looks.extras(i, n, _t(title), every, look)}'
+    return f'<section class="sc{" plain" if plain else ""}" data-i="{i}" data-at="{start:.3f}" data-dur="{dur:.3f}" style="animation-duration:{dur:.3f}s">{body}</section>'
 
 
-def css(W, H, th, bg_mode, trans):
+def _places(points, tall=120):
+    """Where each point sits in a box 100 wide and `tall` high: from latitude and longitude, or from x and y."""
+    out = []
+    for p in points:
+        try:
+            out.append((float(p["lon"]), -float(p["lat"])) if "lat" in p else (float(p["x"]), float(p["y"])))
+        except (KeyError, TypeError, ValueError):
+            raise SystemExit("route points need a label with lat and lon, or x and y")
+    if "lat" not in points[0]:
+        return [(12 + max(0, min(100, x)) * 0.76, tall * (0.12 + max(0, min(100, y)) * 0.0076)) for x, y in out]
+    xs, ys = [x for x, _ in out], [y for _, y in out]
+    span = max(max(xs) - min(xs), (max(ys) - min(ys)) / (tall / 100), 1e-6)
+    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    return [(50 + (x - cx) / span * 72, tall / 2 + (y - cy) / span * 72) for x, y in out]
+
+
+def route_html(sc, d0, dur, W, H):
+    pts = [p for p in sc.get("points", []) if isinstance(p, dict)][:6]
+    if len(pts) < 2:
+        raise SystemExit("a route scene needs at least two points")
+    tall = 120 if H > W else 56
+    pos = _places(pts, tall)
+    legs, d = [], f"M{pos[0][0]:.1f} {pos[0][1]:.1f}"
+    for (x0, y0), (x1, y1) in zip(pos, pos[1:]):
+        length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        legs.append(length * 1.03 + 0.01)
+        d += f" Q{(x0 + x1) / 2 - (y1 - y0) * 0.16:.1f} {(y0 + y1) / 2 + (x1 - x0) * 0.16:.1f} {x1:.1f} {y1:.1f}"
+    mw = int(min(W * 0.72, H * 0.38) if H > W else H * 0.86)
+    travel, dots, gone = max(0.8, dur * 0.62), "", 0.0
+    for j, (p, (x, y)) in enumerate(zip(pts, pos)):
+        at = d0 + 0.3 + travel * gone / sum(legs)
+        gone += legs[j] if j < len(legs) else 0
+        side = "end" if x > 60 else "start"
+        dots += (f'<div class="pin {side}" style="left:{x:.1f}%;top:{y / tall * 100:.1f}%;animation-delay:{at:.2f}s"><i></i>'
+                 f'<b data-f="points.{j}.label" dir="{_dir(p.get("label"))}">{_t(p.get("label", ""))}</b></div>')
+    return (f'<h2 class="rise" data-f="title" style="animation-delay:{d0:.2f}s" dir="{_dir(sc.get("title"))}">{_t(sc.get("title", ""))}</h2>'
+            f'<div class="map" style="width:{mw}px;height:{int(mw * tall / 100)}px"><svg viewBox="0 0 100 {tall}"><path class="way" d="{d}"/><path class="go" pathLength="1" d="{d}" '
+            f'style="animation:draw {travel:.2f}s cubic-bezier(.45,0,.3,1) {d0 + 0.3:.2f}s both"/></svg>{dots}</div>')
+
+
+def css(W, H, th, bg_mode, trans, look="clean", every=False):
     ink, acc, acc2, bg = th["ink"], th["accent"], th["accent2"], th["bg"]
     pad = int(W * 0.08)
     lab = int(W * 0.054)
@@ -482,7 +542,7 @@ def css(W, H, th, bg_mode, trans):
     return f"""{_font_face()}
 @property --n{{syntax:'<integer>';inherits:false;initial-value:0}}
 *{{box-sizing:border-box;margin:0}}
-html,body{{width:{W}px;height:{H}px;overflow:hidden;background:{bg};color:{ink};font-family:{th['font']},'Readex Pro','IBM Plex Sans Arabic','Noto Sans Arabic',system-ui,sans-serif}}
+html,body{{overflow:hidden}}.cv{{position:relative;width:{W}px;height:{H}px;overflow:hidden;background:{bg};color:{ink};font-family:{th['font']},'Readex Pro','IBM Plex Sans Arabic','Noto Sans Arabic',system-ui,sans-serif}}
 .bg{{position:absolute;inset:-10%;overflow:hidden}}{bgs}
 .sc{{position:absolute;inset:0;padding:{pad}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:{int(H * 0.025)}px;
   opacity:0;animation-name:scene;animation-timing-function:linear;animation-fill-mode:both}}
@@ -500,7 +560,7 @@ h1{{font-weight:700;line-height:1.12;letter-spacing:-.01em}}h2{{font-size:{int(W
 @keyframes tw{{from{{width:0}}to{{width:auto}}}}
 .cur{{display:inline-block;width:.08em;height:{int(W * 0.08)}px;background:{acc};animation:blink .8s steps(1) infinite}}@keyframes blink{{50%{{opacity:0}}}}
 .scr{{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}}
-.cnt{{font-weight:700;color:{acc};display:flex;align-items:baseline;gap:.05em;line-height:1}}.cnt span{{font-size:.45em;color:{ink}}}
+.cnt{{font-weight:700;color:{acc};display:flex;align-items:baseline;gap:.05em;line-height:1}}.cnt span{{font-size:.45em;color:{ink}}}.cv:not(.look-clean) .cnt span{{color:inherit}}
 .cnt b{{counter-reset:n var(--n)}}.cnt b::after{{content:counter(n,var(--st))}}
 @keyframes cnt{{from{{--n:var(--a)}}to{{--n:var(--b)}}}}
 .bars{{width:100%;display:grid;gap:{int(H * 0.02)}px}}.bar{{display:grid;grid-template-columns:28% 1fr 18%;align-items:center;gap:12px;font-size:{lab}px;text-align:start}}
@@ -512,6 +572,12 @@ h1{{font-weight:700;line-height:1.12;letter-spacing:-.01em}}h2{{font-size:{int(W
 @keyframes draw{{to{{stroke-dashoffset:0}}}}
 .lst{{list-style:none;padding:0;display:grid;gap:{int(H * 0.022)}px;font-size:{int(lab * 1.15)}px;text-align:start;width:100%}}
 .lst li{{display:flex;align-items:center;gap:.6em}}
+.tls{{display:grid;grid-template-columns:1fr 1fr;gap:{int(W * 0.022)}px;width:100%}}.tl{{background:{ink}16;border-radius:{int(W * 0.035)}px;padding:{int(W * 0.045)}px;display:flex;flex-direction:column;gap:.2em;text-align:start;font-size:{int(lab * 0.85)}px;line-height:1.3}}
+.cv.look-clean .tls{{zoom:{1 if H >= W else 0.62}}}.tl b{{font-size:1.9em;line-height:1.1;color:{acc}}}.tls.n1 .tl:first-child,.tls.n3 .tl:first-child,.tls.n5 .tl:first-child{{grid-column:1/-1}}.cv:not(.look-clean) .tl b{{color:inherit}}.cv:not(.look-clean) .tl{{background:color-mix(in srgb,currentColor 10%,transparent)}}
+.map{{position:relative;flex:none;margin-bottom:{int(W * 0.04)}px}}.map svg{{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;overflow:visible}}.way{{stroke-width:.5;stroke-dasharray:1.4 1.8;opacity:.5}}
+.go{{stroke:{acc};stroke-width:1.3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}}
+.pin{{position:absolute;width:0;height:0;animation:pop .5s cubic-bezier(.2,.8,.2,1) both}}.pin i{{position:absolute;left:{int(-W * 0.014)}px;top:{int(-W * 0.014)}px;width:{int(W * 0.028)}px;height:{int(W * 0.028)}px;border-radius:50%;background:{acc};box-shadow:0 0 0 {int(W * 0.008)}px {acc}44}}
+.pin b{{position:absolute;top:{int(W * 0.022)}px;white-space:nowrap;font-size:{int(lab * 0.82)}px}}.pin.start b{{left:{int(-W * 0.014)}px}}.pin.end b{{right:{int(-W * 0.014)}px}}
 .tick{{flex:none;width:1.1em;height:1.1em;border-radius:50%;background:{acc};animation:pop .5s cubic-bezier(.2,.8,.2,1) both}}
 blockquote{{font-weight:700;line-height:1.3}}
 mark{{color:inherit;background:linear-gradient({acc2},{acc2}) no-repeat 0 85%/0% 40%;animation:hl .8s ease-out both}}
@@ -541,13 +607,15 @@ mark{{color:inherit;background:linear-gradient({acc2},{acc2}) no-repeat 0 85%/0%
 .ttl{{position:absolute;top:8%;left:6%;right:6%}}
 @keyframes drift{{to{{transform:translate(18%,22%) scale(1.2)}}}}
 {anime_scene.css(W, H, lab)}@keyframes pan{{to{{background-position:{int(W / 6)}px {int(W / 6)}px}}}}
-"""
+{looks.page_css(look, W, H, th, every) if every or look != "clean" else ""}"""
 
 
-SEEK_JS = """(t) => {
-  const ms = t * 1000;
-  for (const a of document.getAnimations()) { a.pause(); a.currentTime = ms; }
-  for (const el of document.querySelectorAll('.scr')) {
+SEEK_JS = """(tt) => {
+  const R = window.__root || document;
+  const at = el => { const s = el && el.closest && el.closest('.sc'); return s ? +s.dataset.at : 0; };
+  for (const a of R.getAnimations()) { a.pause(); a.currentTime = (tt - at(a.effect && a.effect.target)) * 1000; }
+  for (const el of R.querySelectorAll('.scr')) {
+    const t = tt - at(el);
     const s = +el.dataset.start, d = +el.dataset.dur, txt = el.dataset.text, p = Math.max(0, Math.min(1, (t - s) / d));
     const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+';
     let out = '';
@@ -558,9 +626,10 @@ SEEK_JS = """(t) => {
     }
     el.textContent = out;
   }
-  document.querySelectorAll('.drw svg *').forEach(e => { if (!e.getAttribute('pathLength')) e.setAttribute('pathLength', '1'); });
+  R.querySelectorAll('.drw svg *').forEach(e => { if (!e.getAttribute('pathLength')) e.setAttribute('pathLength', '1'); });
   for (const [id, segs] of Object.entries(window.__talk || {})) {
-    const el = document.getElementById(id); if (!el) continue;
+    const el = R.getElementById(id); if (!el) continue;
+    const t = tt - at(el);
     let f = null, on = false, fr = 0;
     for (const g of segs) { if (t >= g[0] && t < g[1]) { on = true; const env = window.__env[g[2]] || []; fr = Math.floor((t - g[0]) * window.__fps); f = env[fr] || null; } }
     const mx = +(el.dataset.mx || 100), my = +(el.dataset.my || 143), ey = +(el.dataset.ey || 104);
@@ -619,7 +688,8 @@ def beat_wav(path, seconds, cuts, bpm=100, sr=22050):
     return path
 
 
-def build(story, timings=None):
+def build(story, timings=None, live=False):
+    """The page, its length and its size. live=True carries every look and does not start by itself (preview.py drives it)."""
     W, H = size_of(story.get("size", "1080x1920"))
     t = story.get("theme") or {}
     th = {"bg": _c(t.get("bg"), "#123A2C"), "ink": _c(t.get("ink"), ""), "accent": _c(t.get("accent"), "#EDB44A"),
@@ -627,6 +697,7 @@ def build(story, timings=None):
     th["ink"] = th["ink"] or _ink_for(th["bg"])
     bg_mode = story.get("background", "drift") if story.get("background") in BACKGROUNDS else "drift"
     trans = story.get("transition", "fade") if story.get("transition") in TRANSITIONS else "fade"
+    look = story.get("look") if story.get("look") in looks.LOOKS else "clean"
     scenes = [s for s in story.get("scenes", []) if isinstance(s, dict)]
     if not scenes:
         raise SystemExit("the storyboard has no scenes")
@@ -644,7 +715,7 @@ def build(story, timings=None):
             lines = [s] if s.get("type") == "presenter" else [x for x in s.get("lines", []) if isinstance(x, dict)]
             if not lines:
                 raise SystemExit("a dialogue scene needs lines")
-            t = start + 0.5
+            t = 0.5
             s["_lines"], s["_cast"], s["_idx"] = [], cast, i
             order = list(cast)
             who = sorted({str(x.get("speaker") or next(iter(cast), "host")) for x in lines}, key=lambda k: order.index(k) if k in order else 99)
@@ -656,21 +727,24 @@ def build(story, timings=None):
                 env, secs = wav_env(wav, fps)
                 envs.append(mouth_track(env, secs, fps, ln.get("say") or ln.get("text", "")))
                 s["_lines"].append({**ln, "speaker": sp, "_t0": t, "_t1": t + secs, "_env": len(envs) - 1})
-                audio_items.append((str(wav), t))
+                audio_items.append((str(wav), start + t))
                 talk.setdefault(f"c{i}_{who.index(sp) if who.index(sp) < 2 else 1}", []).append([round(t, 3), round(t + secs, 3), len(envs) - 1])
                 t += secs + float(ln.get("pause", 0.35))
-            s["seconds"] = max(float(s.get("seconds", 0) or 0), t - start + 0.5)
+            s["seconds"] = max(float(s.get("seconds", 0) or 0), t + 0.5)
         dur = max(0.8, float(s.get("seconds", 3)))
-        parts.append(scene_html(s, i, start, dur, W, H, th))
+        parts.append(scene_html(s, i, start, dur, W, H, th, len(scenes), story.get("title", ""), look, live))
         if s.get("_cam"):
             cams.append({"id": f"w{i}", "keys": s["_cam"]})
         start += dur
     page = (f'<!doctype html><html><head><meta charset="utf-8"><title>{_t(story.get("title", "Content Studio animation"))}</title>'
-            f'<style>{css(W, H, th, bg_mode, trans)}</style></head><body><div class="bg"></div>{"".join(parts)}'
+            f'<style>{css(W, H, th, bg_mode, trans, look, live)}</style></head><body style="margin:0">'
+            f'{looks.FILTERS if live or look == "doodle" else ""}<div class="cv look-{look}"><div class="bg"></div>{"".join(parts)}</div>'
             f'<script>window.__duration={start:.3f};window.__fps={fps};window.__env={json.dumps(envs)};window.__talk={json.dumps(talk)};window.__cams={json.dumps(cams)};window.__W={W};window.__H={H};window.__seek={SEEK_JS};'
-            f'if(!navigator.webdriver){{const t0=performance.now();(function f(){{window.__seek(((performance.now()-t0)/1000)%window.__duration);requestAnimationFrame(f)}})()}}'
+            f'if(!navigator.webdriver&&!{json.dumps(bool(live))}){{const t0=performance.now();(function f(){{window.__seek(((performance.now()-t0)/1000)%window.__duration);requestAnimationFrame(f)}})()}}'
             f'window.__ready=true;</script></body></html>')
     build.audio_items = audio_items
+    build.parts = {"css": css(W, H, th, bg_mode, trans, look, live), "look": look, "scenes": scenes, "fps": fps, "theme": th,
+                   "body": f'<div class="bg"></div>{"".join(parts)}', "env": envs, "talk": talk, "cams": cams}
     return page, start, (W, H)
 
 
@@ -768,10 +842,34 @@ def main(argv=None):
     r.add_argument("--fps", type=int)
     r.add_argument("--draft", action="store_true", help="half size, 15 fps: a fast preview")
     r.add_argument("--beat", type=int, nargs="?", const=100, help="add a soft procedural beat at this BPM (default 100) when there is no --audio")
+    lk = sub.add_parser("looks", help="the looks by their plain names, the ones that fit this content first")
+    lk.add_argument("--about", default="", help="the topic or script")
+    lk.add_argument("--used", nargs="*", default=[], help="looks of this profile's last videos, newest first")
+    pv = sub.add_parser("preview")
+    pv.add_argument("--used", nargs="*", default=[], help="looks of this profile's last videos, newest first")
+    pv.add_argument("story")
+    pv.add_argument("--out", required=True)
+    pv.add_argument("--audio", help="the narration, so the page plays with sound")
+    pv.add_argument("--timings")
+    pv.add_argument("--lang", choices=["en", "ar"], help="language of the buttons (default: the language of the video)")
+    ed = sub.add_parser("apply")
+    ed.add_argument("story")
+    ed.add_argument("changes", help="a file holding what the preview page gave, or - to read it from the input")
+    ed.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "looks":
+        print(json.dumps([{"look": k, **looks.LOOKS[k], "suggested": n < 3} for n, k in enumerate(looks.suggest(a.about, a.used))], ensure_ascii=False, indent=1))
+        return
+    if a.cmd in ("preview", "apply"):
+        try:
+            import preview
+        except ImportError:
+            preview = _im("skills.production.scripts.preview")
+        print(json.dumps(preview.command(a), ensure_ascii=False, indent=1))
+        return
     if a.cmd == "scenes":
         print(json.dumps({"scenes": SCENES, "styles": STYLES, "backgrounds": BACKGROUNDS, "transitions": TRANSITIONS,
-                          "shapes": list(SHAPES)}, ensure_ascii=False, indent=1))
+                          "shapes": list(SHAPES), "looks": looks.LOOKS}, ensure_ascii=False, indent=1))
         return
     if a.cmd == "example":
         Path(a.out).write_text(json.dumps(EXAMPLE, ensure_ascii=False, indent=1), encoding="utf-8")

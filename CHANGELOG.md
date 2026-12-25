@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.62.0: see it, fix it, then make the video
+
+- Animated videos now open on a page you can play on your phone before anything is made. Change a word, make a part longer, move it, remove it, or write what you want in your own words. Only then is the video made, once.
+- Six styles, shown on your own words so you never need their names: big words, tiles, cut paper, documentary, 3D glass and hand drawn. All free, in your colours, in Arabic and English.
+- Two new kinds of scene: tiles, and a line that travels between places on a map.
+- "Ask me" or "do it all for me": tell Claude how you like to work, for everything or just for covers, voices or styles. If you don't say, it learns from what you pick. Choices are shown, not named, with one suggestion that fits the post. Posting and spending always wait for you.
+
 ## 0.61.0: narrate in your own voice, from one short reading
 
 - Read a short text once, about half a minute, and a copy of your voice reads every new script in your accent. Free, and shops may use it. Claude asks first whether the voice is yours and whether you agree.

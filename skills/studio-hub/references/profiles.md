@@ -13,6 +13,7 @@ Everything in `../onboarding/references/brand-profile.template.json`, plus:
 | `client` | For `client` profiles: `{ name, contact, ends, billing_note }`. |
 | `voice` | From the voice lab: `{ "consent": {"name", "relation", "date"}, "sample_asset": "<hub asset>", "notes": { "script word": "spoken spelling" }, "choice": "own" | "narrator" | "converted" | "cloned", "narrator": "man" | "man-deep" | "woman" | "woman-quick" }`. Chosen in one place, `voiceover` step 1. Notes are only the ones the user confirmed. |
 | `characters` | From the character lab: `[ { "id", "name", "relation": "self" | "consented" | "original", "consent_note", "refs": ["<hub asset>"], "describe" } ]`. Never shared with another profile. |
+| `involve` | How much this person wants to be asked: `ask`, `decide`, an object per area, or empty (still learning). See `choices.md`. |
 | `accounts` | The social accounts this profile posts from and reads results from: `{ "<channel>": { "via": "<connector>", "handle": "@x", "account_id": "<id>" } }`. Only accounts listed here are used for this profile. |
 | `autopilot` | Settings for this profile only (same keys as `settings/studio.autopilot`). Anything not set here uses the studio defaults. |
 

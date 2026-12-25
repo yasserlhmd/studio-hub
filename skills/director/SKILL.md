@@ -16,7 +16,7 @@ Read the brief, the profile (tone, colours, voice, audience) and `lessons/<profi
 - `brand`: polished but simpler, for everyday posts.
 - `client`: exactly what the client asked; their brief wins over taste.
 
-If the brief leaves a real taste choice open (for example two very different tones), ask one tap question now. Otherwise decide.
+If the brief leaves a real taste choice open, follow `../studio-hub/references/choices.md`: show two or three options and ask, or decide, as this person likes. Otherwise decide.
 
 ## Step 1b: Study references (what most people expect)
 
@@ -26,7 +26,7 @@ Before planning, find 3 to 5 videos comparable to this request: the user's own b
 
 ## Step 2: Treatment (the direction sheet)
 
-`director.py treatment --brief brief.json --lessons lessons.json --refs refs.json --out direction.json`, then adjust by hand where the brief needs it. Save it as `blocks.direction`. If `ask_before_production` is not empty, ask those questions now, as tap choices ("Keep the usual" / "Try it"), before any work starts. Record the answers: an agreed departure goes into `approved_deviations`, and each answer becomes a taste lesson (below). It holds the intent, pacing, look and motion vocabulary, the sound plan (music mood, which effects and how many, voice first with music ducked, loudness), the pronunciations and bans learned before, and one small experiment.
+`director.py treatment --brief brief.json --lessons lessons.json --refs refs.json --involve <profile.involve> --out direction.json`, then adjust by hand where the brief needs it. Save it as `blocks.direction`. If `ask_before_production` is not empty, ask those questions now, as tap choices ("Keep the usual" / "Try it"), before any work starts. Record the answers: an agreed departure goes into `approved_deviations`, and each answer becomes a taste lesson (below). It holds the intent, pacing, look and motion vocabulary, the sound plan (music mood, which effects and how many, voice first with music ducked, loudness), the pronunciations and bans learned before, and one small experiment.
 
 ## Step 2b: Feeling, arc and rhythm
 

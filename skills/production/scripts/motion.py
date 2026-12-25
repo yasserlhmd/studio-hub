@@ -126,13 +126,14 @@ def _ink_for(bg):
 
 
 def _font_face():
-    """@font-face for a cached free font (Readex Pro), so labels match the brand fonts."""
+    """@font-face for the free Readex Pro font (a cached copy, else the one in the plugin), so Arabic looks the same everywhere."""
     import os
     cache = Path(os.environ.get("CS_CACHE", Path.home() / ".cache" / "content-studio")) / "fonts"
-    for f in (sorted(cache.glob("ReadexPro*.ttf")) + sorted(cache.glob("readexpro*.ttf"))) if cache.exists() else []:
+    shipped = Path(__file__).resolve().parents[3] / "assets" / "src" / "ReadexPro-VF.ttf"
+    for f in ((sorted(cache.glob("ReadexPro*.ttf")) + sorted(cache.glob("readexpro*.ttf"))) if cache.exists() else []) + ([shipped] if shipped.exists() else []):
         import base64
         data = base64.b64encode(f.read_bytes()).decode()
-        return f"@font-face{{font-family:'Readex Pro';src:url(data:font/ttf;base64,{data})}}"
+        return f"@font-face{{font-family:'Readex Pro';font-weight:160 700;src:url(data:font/ttf;base64,{data})}}"
     return ""
 
 

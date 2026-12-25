@@ -30,6 +30,7 @@ Ask with tap options plus free text:
 - Tone (pick up to 3): Friendly, Educational, Formal, Funny, Inspiring, Bold, Calm, Premium
 - Who it's for: offer 4 to 6 audience options inferred from Round 1, multi-select
 - "Anything you never want to say or show?" (free text, optional)
+- "How do you like to work?" Show me a few options and I pick (`ask`) / Do it all, I only see the result before it is posted (`decide`) / Start, and learn what I like (leave empty). Save it as `involve`; what it means: `../studio-hub/references/choices.md`.
 
 ## Round 3: look (one message)
 

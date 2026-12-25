@@ -201,7 +201,8 @@ def css(W, H, lab):
 
 SEEK_JS = """
   for (const sc of (window.__cams || [])) {
-    const w = document.getElementById(sc.id); if (!w) continue;
+    const w = R.getElementById(sc.id); if (!w) continue;
+    const t = tt - at(w);
     let k = null;
     for (const c of sc.keys) { if (t >= c[0] && t < c[1]) { k = c; break; } }
     if (!k) k = t < sc.keys[0][0] ? sc.keys[0] : sc.keys[sc.keys.length - 1];

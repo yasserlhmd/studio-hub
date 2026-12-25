@@ -12,7 +12,8 @@ pytest.importorskip("playwright")
 
 ALL = {"size": "540x960", "fps": 12, "background": "drift", "transition": "slide",
        "scenes": [{"type": k, "seconds": 1.2, "text": "Hello motion", "to": 42, "items": [{"label": "A", "value": 3}, {"label": "B", "value": 5}],
-                   "name": "Brand", "before": "x", "after": "y", "band": "NEW", "button": "Go", "highlight": "motion"} for k in an.SCENES if k not in ("presenter", "dialogue")]}
+                   "name": "Brand", "before": "x", "after": "y", "band": "NEW", "button": "Go", "highlight": "motion",
+                   "tiles": [{"value": "9", "label": "A"}], "points": [{"label": "A", "x": 10, "y": 10}, {"label": "B", "x": 90, "y": 80}]} for k in an.SCENES if k not in ("presenter", "dialogue")]}
 
 
 def test_every_scene_type_builds_and_escapes():
