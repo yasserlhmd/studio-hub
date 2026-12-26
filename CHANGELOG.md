@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.63.0: one food photo becomes a post people stop for
+
+- The two-box post: your real food photo in the top post, a cartoon person in the post below, and something crosses between them. The sauce drips out of the photo into their mouth, or they climb up and take a bite.
+- Send one photo and say "make a two-box post". Claude cuts the food out, picks the idea that suits the dish and shows you eight moments on one picture before the video is made.
+- The person is drawn for you: hair, hijab, beard, skin, clothes and apron, in your brand colours. No drawing service and no credits.
+- Music, sounds and a voice are always in, in Arabic or English, or in your own voice. The build-up is slow and the best moment lands just before the reaction is spoken.
+- It looks like an ordinary post on purpose: no price, no offer, no logo at the end.
+
 ## 0.62.0: see it, fix it, then make the video
 
 - Animated videos now open on a page you can play on your phone before anything is made. Change a word, make a part longer, move it, remove it, or write what you want in your own words. Only then is the video made, once.

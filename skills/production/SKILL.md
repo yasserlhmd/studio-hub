@@ -79,6 +79,7 @@ For animated explainers, faceless reels and story stickers, add motion with `scr
   - `--draft` is a fast half-size video for your own check; `--still <seconds> --out cover.png` gives one frame (also the cover).
   - Sound: videos get narration or music before posting. Make the narration with `voiceover` (one line per scene), then `--audio vo.wav --timings vo.timings.json` sets each scene to its line. Without audio the render is a silent preview only.
   - `--html` saves the composition as one page, to hand to HyperFrames if the user wants a cloud project.
+- **Two-box post** (one food photo, a cartoon person in the post below it, the sauce drips or the person climbs across; free, no browser): follow `references/feed-post.md` with `scripts/feed_post.py`. Offer it whenever a food business has one good photo of a dish.
 - Keep motion short (1 to 3 seconds per element), and never animate the main headline so much that it cannot be read in the first second.
 
 ## Step 2f: No photo or footage? Generate it

@@ -6,7 +6,7 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 |---|---|---|
 | Playwright + Chromium | Rendering slides, stories, PDFs; Arabic text shaping | Apache-2.0 (Chromium: BSD-style) |
 | FFmpeg | Video edits, captions burn-in, loudness, covers | LGPL/GPL depending on build |
-| Pillow | Preview sheets, image checks, cutout layouts | MIT-CMU |
+| Pillow | Preview sheets, image checks, cutout layouts, the two-box post | MIT-CMU |
 | python-pptx | Editable PowerPoint decks (right to left) | MIT |
 | pypdf | PDF checks | BSD-3-Clause |
 | fontTools | Converting open fonts for captions | MIT |
@@ -19,7 +19,7 @@ Content Studio's own files are MIT licensed. It uses these free tools. None of t
 | OpenCV (opencv-python-headless) | Face position for vertical crops | Apache-2.0 (face cascade: OpenCV licence) |
 | rembg (+ onnxruntime) | Background removal | MIT |
 | rembg models (isnet-general-use, u2net family) | Segmentation weights | See each model's source; general-use models are published for free use |
-| numpy | Audio arrays for the voices | BSD-3-Clause |
+| numpy | Audio arrays for the voices, the sauce and sounds of the two-box post | BSD-3-Clause |
 | sherpa-onnx | Runs the narrator voices and noise removal on the processor | Apache-2.0; installed separately |
 | Supertonic 3 | Narrator voices (Arabic, English and more) | OpenRAIL-M: business use allowed; say the voice is AI; no impersonation or medical advice |
 | DPDFNet | Removing background noise and music from a voice | Apache-2.0 |

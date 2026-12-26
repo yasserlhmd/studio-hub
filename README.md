@@ -163,6 +163,7 @@ From then on, your job is one sentence and two taps. When you're not sure what t
 - **Cinema finish:** 11 colour grades (film, teal and orange, golden, moody, vintage, black and white and more), auto exposure, stabilizing, film grain, vignette, letterbox, 16 transitions, slow motion. Export the look as a `.cube` file for CapCut or LumaFusion.
 - **Motion graphics:** animated icons (pop, draw, float and more) and Lottie animations rendered frame by frame.
 - **Animated videos you can fix first:** play the video on your phone before it is made, change words, order and length, and try six styles on your own text: big words, tiles, cut paper, documentary, 3D glass and hand drawn.
+- **The two-box post:** one real food photo, and a cartoon person in the post below. The sauce drips down to them, or they climb up and take a bite. Free, with music and a voice.
 - Shorts from long videos with a face-following crop; narration with a free voice; product photos with the background removed.
 - **Voice lab:** read the script once on the teleprompter and your reading sets the pronunciation, even in dialect. Keep your voice (cleaned), switch to another voice with the same pronunciation, or let your cloned voice read new scripts.
 - **Character lab:** you, someone who agreed in writing, or an original character in new images, lip-synced talking videos and short clips. Consent first, AI label always.

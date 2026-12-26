@@ -23,6 +23,15 @@ No camera, no AI generator, no paid app: Claude writes the animation as code and
    Send or copy your changes, and Claude puts them in. When you like it, the full video and a cover frame are made, once.
 5. Add narration (your voice or a narrator) and each scene is timed to its line. Until then, a soft beat can sit under it.
 
+## The two-box post: one food photo is enough
+
+Send one good photo of a dish and say **"make a two-box post"**. Your photo sits in the top post, a cartoon person sits in the post below, and something crosses between them:
+
+- **The drip:** the sauce melts down the food, leaves the photo and lands in their mouth. For anything with a sauce.
+- **The climb:** they jump, miss, climb into the photo and take a bite. For food you hold.
+
+Claude shows you eight moments on one picture first. Say what to change: "a woman in a green hijab", "slower", "caramel, not chocolate", "in my voice". Then you get a video of about 9 seconds with music, sounds and two short spoken lines. A photo on a plain background works best. It has no price and no logo ending, because it should feel like an ordinary post.
+
 ## "Ask me" or "do it all for me"
 
 Say **"ask me"** and Claude shows you two or three options, with one it suggests. Say **"do it all for me"** and it chooses, and you see the result. You can mix: "do it all, but ask me about covers". If you say nothing, it asks at first and learns from what you pick. Posting and spending always wait for you.
